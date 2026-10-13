@@ -35,6 +35,25 @@ authorization. Use only its normal route for the exact granted effect; denial
 ends the attempt without repeated escalation, Full Access/config changes, or
 bypass. This checklist does not establish trusted reviewer context or approval.
 
+## Adopted same-task publication pointer
+
+The exact five-path `2026-10-08-explicit-publication-bundle` workflow received
+independent FULL_PASS and owner acceptance on 2026-10-08; its
+[adoption record](../../specs/2026-10-08-explicit-publication-bundle/spec.md#adoption-record--2026-10-08)
+and sole local routing owner,
+[`executor-workflow.md`](../agents/executor-workflow.md#explicit-publication-bundle--adopted-workflow-2026-10-08),
+define the adopted prospective topology. This pointer does not adopt the rest
+of this candidate checklist, any other inactive runbook or observer selection,
+or renew any terminal grant. For a future expressly selected bundle, master
+may bind one fresh executor
+and separate commit, push and readback grants with exact initial and ordered
+successor states, direct owner provenance when runtime requires it, per-action
+permission routes and finite capture budgets. Already-staged state excludes
+stage/restage. A pending approval keeps only the unchanged request open; a
+denial closes the attempt and excludes every remaining effect. No automatic
+retry, policy/config change or retrospective reuse is eligible. Preserve native
+commit identity, push transport and exact remote ref observation separately.
+
 ## Executor return
 
 Report only observed checkout/fixed-point facts, action and authority actually

@@ -80,6 +80,15 @@ Previously issued action-specific grants keep their literal rules. Git,
 publication, provider execution, deployment, pilot, production, and external
 actions remain separate. Worktree selection creates no authority.
 
+The exact five-path `2026-10-08-explicit-publication-bundle` workflow received
+independent FULL_PASS and owner acceptance on 2026-10-08, recorded in its spec.
+A future owner may expressly select one publication executor with separately
+named commit, push and remote readback grants.
+[Executor workflow](../agents/executor-workflow.md#explicit-publication-bundle--adopted-workflow-2026-10-08)
+alone owns that adopted prospective same-task exception, pending/denied approval
+handling, successor guards and terminal stops. Master only dispatches and
+receives evidence; prior and closed grants retain their original boundaries.
+
 Master control alone dispatches those tasks under exact owner grants.
 Executors perform the isolated task received; they never create, fork, hand
 off, or send another task, or reselect their checkout. Reading this document

@@ -3,13 +3,76 @@
 ## State Metadata
 
 - state schema: `yini-governance-v2`
-- recorded date: `2026-10-07`
+- recorded date: `2026-10-08`
 - repository profile: `provider-eval`
 - semantic owner: this document owns current work, accepted evidence, risks,
   blockers, and the next owner decision; live repository and external-system
   facts remain with their owning systems
 
+## Current Scoped Summary — 2026-10-08
+
+- current work: documentary registration of the accepted explicit-publication
+  workflow and reconciliation of the separately closed corpus documents;
+  this six-path candidate is pending independent review and owner disposition.
+- workflow closure: the exact five-path `2026-10-08-explicit-publication-bundle`
+  candidate received independent FULL_PASS and owner acceptance (“acepto ese
+  candidato”) in master chat `01a11bd8-91c2-7663-a37c-fa784f5929fd`. The
+  [adoption record](../../specs/2026-10-08-explicit-publication-bundle/spec.md#adoption-record--2026-10-08)
+  binds the reviewed identities and evidence. This records received acceptance;
+  it does not accept this new registration/reconciliation candidate.
+- corpus documentary closure: independent `DOC-CLOSE-NARROW-F1-F2` reported
+  NARROW_DELTA_PASS, resolving the two documentary findings without P0–P3
+  findings or required gaps in that narrow scope. The owner accepted the exact
+  five original documents (“acepto el candidato”): this execution-state file,
+  operational-readiness `plan.md`, `requirements.md`, `validation.md` and
+  `specs/roadmap.md`. Source report:
+  `/private/tmp/yini-doc-close-narrow-a5nu0cdy/report.md`, SHA-256
+  `a2d2d987d611d45876d4c1dae2d05584130b65d6b6aed8096512480370f189c8`.
+  That closure is documentary; it is not independent review or acceptance of
+  the IMPL-3 code/test candidate.
+- historical publication snapshot: on 2026-10-08 the separately granted
+  fixed-commit task reported native P5 revalidation, one successful normal
+  push and one exact remote `refs/heads/main` readback equal to
+  `473038c6267e119dedd33f50661cbbdb4b5f2ed1`. Stable receipt source:
+  [publication chat](codex://threads/01a11df8-fa1d-7050-bb30-6cd9366ca229),
+  turn `01a11e0a-59fc-7db1-b560-7bf0294171b5`; external Full receipt
+  `/private/tmp/yini-fixedcommit-publish-ffoa7nli/full-receipt.json`, SHA-256
+  `2e51fa71afc0c9e0f148af38aa6a58795f7920f8a2b01d66ab789841a315b9a6`.
+  This is a point-in-time received remote observation, not live remote truth,
+  provider health, deployment or successor authority.
+- retained failed attempt: the earlier bundle created the native commit but
+  ended `STOP_HARNESS_DEFECT_P5_STATUS_ORDER`; push and readback were not
+  attempted there. Its Full receipt remains unchanged, SHA-256
+  `140f2f2d449fe63603dbb5b3a35c4a541e2834ed0912d65e7d063bdb3f9fa2aa`,
+  at `/private/tmp/yini-publication-bundle-direct-01a11df0/full-receipt.json`.
+  The later fresh P5 revalidation and publication do not cure that failure or
+  its recorded post-stop local endpoint-read deviation. Direct human
+  confirmations occurred in the respective commit and push/readback executors;
+  these outcomes do not demonstrate wholly master-only runtime approval or
+  a repaired configuration/provenance layer.
+- evidence ceiling: adoption and documentary closure are static/documentary;
+  existing 419 composed local passes are not a clean full-suite result, and
+  the selected 40 PASS remain local rung-2 evidence. `make test-release` has
+  not been run. Publication identity, transport and remote equality remain
+  distinct observations; no product, provider or hosted readiness follows.
+- unresolved older gates: W-O1/v3 coverage-selection adoption, the separate
+  F1–F3 final package decision, F4 and other inactive runbook/mechanism bodies
+  retain their own pending dispositions. The Oct8 closures do not adopt them.
+- next semantic gate: independent review of these six new documentary bytes,
+  then owner disposition. Recommended product follow-on is bounded planning
+  of readiness and an inventory of remaining review/safe-input prerequisites
+  before a whole local `make test-release` run. Providers follow only under
+  later exact contracts, data and cost bounds; no execution is selected here.
+
+The older sections below preserve their historical snapshot and unresolved
+work. Their former DOC-CLOSE-1 review/acceptance gate is superseded only by the
+scoped Oct8 corpus documentary closure above. No other pending gate is silently
+closed, and their historical failures and evidence limits remain in force.
+
 ## Current Semantic Stage
+
+This is a preserved historical snapshot, not the current semantic state; the current summary appears above.
+
 
 - lifecycle: post-MVP operational maintenance
 - roadmap: phases 0 through 19 complete
@@ -40,6 +103,9 @@
   the evidence ceiling. Git and external phases retain distinct authority.
 
 ## Active Work
+
+This is a preserved historical pending-work snapshot; it does not replace the current active-work summary above.
+
 
 - delivery objective: prepare the four-path W-O1 coverage-selection adoption
   candidate and preserve the completed F1–F3 freeze/routing assessments and
@@ -172,6 +238,9 @@ unauthorized. Details and sanitized artifact hashes are in the
 
 ## Evidence Available
 
+This records evidence available at the earlier snapshot and does not replace the current evidence summary above.
+
+
 - The owner accepted exact C1 bytes after R2 task
   `01a0ef6a-e917-7a03-8986-338baca1a20c` returned `NARROW_DELTA PASS` with
   no P0–P3 findings. The accepted
@@ -253,6 +322,9 @@ unauthorized. Details and sanitized artifact hashes are in the
 
 ## Evidence Ceiling
 
+This records the evidence ceiling at the earlier snapshot; the current ceiling appears above.
+
+
 - C1 reaches rung 2 through accepted local deterministic observer tests. Its
   documentary publication scenarios do not demonstrate runtime permission
   enforcement or live staged-v2 integration.
@@ -271,7 +343,7 @@ unauthorized. Details and sanitized artifact hashes are in the
   or production readiness. Historical transport retains its historical
   meaning.
 
-## Risks and Blockers
+## Risks and Blockers Retained from Earlier Snapshot
 
 - Observer scans are nonatomic: ABA changes, malicious concurrent writers,
   compromised runtime/script identities and tool bypass remain outside the
@@ -295,21 +367,17 @@ unauthorized. Details and sanitized artifact hashes are in the
 
 ## Next Owner Decision
 
-Dispatch fresh independent documentary review of the exact W-O1 four-path
-candidate, then obtain the owner's disposition and the separate final F1–F3
-package acceptance decision. Retain the completed freeze/routing assessments
-and W-R1's closure of the routing validation gap; do not reopen those unchanged
-surfaces solely for closeout. The provisional package intent is 23 inventoried
-paths excluding `tasks/lessons.md`; the historical whole-file publication
-approval for the five staged-preflight documents did not itself accept v3 or
-W01–W10 implementation. That implementation was subsequently separately
-owner-accepted through W-I1 after W-R1 `FULL_PASS`; W-O1 adoption remains
-inactive pending its own independent documentary review and owner acceptance.
-F3 remains accepted with its application and
-correction deviations retained as failures. Do not reapply the consumed
-candidate. F4 and global closure remain pending; external transfer and later
-Git/publication need separately named grants. Pending product
-operational-readiness work next needs independent review of the exact
-`DOC-CLOSE-1` documentary candidate and owner disposition. The four-command
-release gate remains unrun; provider and external protocol execution remain
-unauthorized.
+Independently review the exact six-path adoption-registration and state
+reconciliation candidate, then accept or reject those new bytes. The already
+received five-path workflow adoption and five-document corpus closure are
+historical decisions, not self-acceptance of this delta. Git staging and
+publication remain separately authorized later phases.
+
+After disposition, the recommended follow-on is a bounded readiness planning
+and prerequisite inventory: distinguish any remaining IMPL-3 independent
+review/owner decision from the closed corpus documentary review, identify
+safe-input and local release-gate requirements, and retain the unresolved
+older governance gates by name. Do not reopen completed unchanged assessments
+merely for ceremony or invent prerequisite gates. A whole local
+`make test-release` run remains a future separately selected validation;
+provider work comes later with exact contracts, data and cost limits.

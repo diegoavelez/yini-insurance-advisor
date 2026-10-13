@@ -44,6 +44,13 @@ These rules apply to every task unless explicitly overridden.
   `references/authority-grants.md` contract. Independent review, owner
   acceptance, Git, provider, deployment, pilot, production, and external
   actions remain separate. Internal subagents never replace visible tasks.
+- The exact five-path `2026-10-08-explicit-publication-bundle` workflow
+  received independent FULL_PASS and owner acceptance on 2026-10-08, as
+  recorded in its spec. A future owner may expressly select its publication
+  bundle in one fresh executor task. Commit, push, and remote readback retain
+  separately named single-use grants and runtime review.
+  `docs/agents/executor-workflow.md` owns this adopted prospective exception;
+  prior or terminal grants keep their literal rules and cannot restart.
 - `docs/operations/metrics-contract.md` owns metric definitions;
   `docs/operations/receipt-policy.md` and
   `docs/operations/receipts/index.md` own the local receipt projection and

@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Executor tasks perform one bounded lifecycle action under an explicit owner
-grant. They do not act as master control, choose the next strategic unit,
+Executor tasks normally perform one bounded lifecycle action under an explicit
+owner grant. They do not act as master control, choose the next strategic unit,
 self-review formally, self-accept, or inherit successor authority.
 
 ## Visible Task Topology
@@ -16,6 +16,12 @@ in that same executor task, under the installed plugin's
 grant keeps its literal fresh-task rule. Git actions, publication, provider
 execution, deployment, pilot, production, and external actions remain separate
 authorities. Task and worktree selection create no authority.
+
+The adopted Explicit Publication Bundle below adds a narrowly selected
+same-task topology for future expressly owner-bound grants. Its exact five-path
+workflow received independent review and owner acceptance on 2026-10-08,
+recorded in its spec. It does not combine action authority, select the local
+objective bundle, or reinterpret a previously issued or terminal grant.
 
 Master control is the sole administrative dispatcher under an exact owner
 grant. An executor performs the task it received; it never creates, forks,
@@ -268,10 +274,82 @@ hidden normal gates.
 Owner approval gates are not executor tasks. A grouped lifecycle decision may
 name spec acceptance plus delivery, owner-disposed correction plus conditional
 fresh review, or final acceptance plus separately named close/Git actions.
-Each named grant keeps distinct task identity, fixed point or ordered successor
-precondition, scope, stops, consumption, and receipt. Master control may
+Each named grant keeps its declared task identity, fixed point or ordered
+successor precondition, scope, stops, consumption, and receipt. Master control may
 administratively dispatch an already-authorized task but may not perform this
 executor work.
+
+### Explicit Publication Bundle — Adopted Workflow (2026-10-08)
+
+The exact five-path workflow received independent documentary FULL_PASS and
+owner acceptance on 2026-10-08; the
+[adoption record](../../specs/2026-10-08-explicit-publication-bundle/spec.md#adoption-record--2026-10-08)
+binds that received decision to the reviewed bytes. Default fresh-task rules
+remain effective unless a future owner expressly selects this prospective
+Yini topology exception. It uses only explicit bundles of separately named
+grants from the installed plugin's `references/authority-grants.md` and grants
+no action by itself. This registration delta needs its own independent review
+and owner disposition.
+
+The owner may select one fresh publication executor under
+master dispatch with separate commit, push, and remote-readback grants. Name
+owner authorization provenance, work unit, executor and dispatch_owner,
+principal physical checkout/common-dir, starting full HEAD/ref, complete index
+and candidate maps, accepted bytes/modes, protected foreign inventory, exact
+commands/executables/environment, remote identity and credential-free effective
+endpoint, target ref, output/time/read budgets, per-action permission routes,
+ordered successor predicates and terminal stops. The bundle begins from exact
+already-staged state; stage, restage, implementation and correction are excluded.
+
+The publication preflight and native P3/P5 checks retain their separately
+accepted coverage, fixed bounds and complete comparisons. A prior P3 is
+historical evidence, not a substitute for this fresh grant's required preflight.
+Commit acts once on the verified index under its own grant. Capture the full
+native OID only after success, then prove the bound parent, complete tree and
+changed path/mode/blob map, expected index/worktree evolution and preserved
+foreign bytes. If a future OID cannot be bound literally at dispatch, the push
+and readback grants must expressly name only that unique verified P5 successor
+and its exact predicates; capture does not permit rebinding any expected bytes.
+Unknown or mismatched identity stops before push. Only the resolved full native
+OID may be used in the exact push command; no ambient HEAD selector.
+
+One normal push may follow only under its still-current separate grant and
+matching local and declared remote preconditions. No force, tags, other remote,
+fetch to repair divergence or retry. Successful push proves transport only.
+The separately granted readback then observes the exact credential-free
+endpoint/ref once without fetch or ref writes, using the bound native read-only
+`git ls-remote --refs <bound-endpoint> <bound-full-ref>` command and limits.
+Require native exit 0, one complete exact ref/OID record and equality with the
+verified pushed OID. Return transport and remote observation
+as distinct evidence; remote ref equality proves no deployment or provider state.
+
+If runtime requires direct current-user provenance, establish the bounded
+human confirmation in this same still-open executor before requesting the
+first governed effect. Do not replace it with a quoted transcript, tool output
+or an executor's assertion of consent. Existing owner authorization need not be asked twice without a concrete
+runtime requirement; owner authorization never guarantees runtime approval.
+Keep the effective sandbox and reviewer, and request only the normal permission
+route for the exact granted effect. No config, Full Access or review-policy
+change is included. Approval-state handling is:
+
+| Event | Same-task disposition |
+|---|---|
+| Runtime approval genuinely pending; no terminal result or unknown effect | Keep the attempt open and await that request's decision; do not launch a duplicate request or action |
+| Owner confirms the unchanged bounded action before a runtime decision | Record that provenance; continue only if the normal runtime permits the action |
+| Runtime permits exact effect and all preconditions hold | Run only that effect once under its grant; proceed solely to already named matching successors |
+| Permission denied, cancelled, action failed, unknown effect, drift, scope mismatch or budget exhausted | Close the whole publication attempt; no remaining grant becomes eligible and no repair, retry, alternate route or successor action follows |
+| Owner writes approval after denial or terminal close | Preserve the closed result; return to master for a new task and fresh owner-bound grants against newly observed state |
+
+Each grant is consumed only by its own first attempt under the installed
+contract. A terminal bundle closes eligibility of every remaining step without
+claiming unused steps ran. Completion means all expressly required effects and
+observations succeeded; partial commit/transport evidence remains partial.
+Return one terminal Capsule with per-action grants, runtime decisions, native
+exits and reached evidence; external-publication Full handling and any receipt
+persistence remain governed and separately authorized. This exception does not
+include independent review, owner acceptance, provider/deployment actions or
+post-publication documentary reconciliation. Closed historical grants are not
+revived by adoption, a receipt, or a later direct authorization.
 
 ## Retry and Harness Contingencies
 
