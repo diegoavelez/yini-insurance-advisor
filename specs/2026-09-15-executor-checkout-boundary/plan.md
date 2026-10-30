@@ -1,21 +1,24 @@
 # Executor and Checkout Boundary — Plan
 
-## Prospective v3 coverage-selection adoption candidate (2026-10-03)
+## Adopted v3 coverage-selection pointer — 2026-10-30
 
-`YINI-W3-ADOPTION-1` proposes a minimal addition to the sole canonical
-[executor coverage-selection rule](../../docs/agents/executor-workflow.md#prospective-v3-coverage-selection-adoption-candidate-2026-10-03):
-after separate independent documentary review and owner acceptance, a fresh
-owner-bound grant may select the staged observer's v3 for the proposed
+W-O1 adoption of `YINI-W3-ADOPTION-1` is received through
+[master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd) after
+the separate independent documentary
+[review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+`FULL_PASS` without P0–P3 findings or gaps. Under the sole canonical
+[executor coverage-selection rule](../../docs/agents/executor-workflow.md#v3-coverage-selection--adopted-2026-10-30),
+a fresh owner-bound grant may select the staged observer's v3 for the
 principal `main`, repository-format-0, absent-only `config.worktree` coverage.
 The exact closed fields, inherited v2 limits, unsupported present/linked
 configuration, and no-probing/no-fallback rule are stated at that canonical
 pointer and in the [W1–W4 requirements](../2026-09-29-staged-preflight-and-publication/requirements.md#w1--candidate-contract-v3-and-compatibility).
 
-This pointer is an inactive adoption candidate. Until its own independent
-review and owner acceptance, accepted v1/v2 selection remains in force. V1 and
-v2 contracts and their historical recipes below retain their exact meaning;
-this addition grants no observer execution, review, acceptance, Git,
-publication, provider or successor authority.
+This pointer records received adoption at rung 1 documentary evidence only;
+it establishes no live v3 integration or provider evidence. V1 and v2 contracts
+and all historical recipes below retain their exact meaning. This addition
+grants no observer execution, review, acceptance, Git, publication, provider
+or successor authority.
 
 ## O1 staged coverage amendment — 2026-09-29
 

@@ -132,3 +132,37 @@ Prune this lesson when those canonical controls are stable and independent
 regression evidence covers complete oversize, incomplete recovery, real errors,
 drift, exhausted total budgets, and no mutation replay. Documentary/local
 evidence does not promise future compliance or zero failures.
+
+## O1 harness recovery — 2026-09-30
+
+O1-R1 `01a0ef82-e632-72b3-952b-1ffe79b31b67` failed because `/usr/bin/realpath`
+was unavailable and a later command's exit status masked the failure. O1
+recovery `01a0efe3-3ee2-7cc3-9763-af19f3e1ad32` compared diff hunks and
+added/removed-line lists from `difflib` with `nativefileChange`; different
+blank-line alignment does not prove different file content. The documenter
+`01a0f009-3793-7dc0-959e-d7c3451a9d8e` reported an `apply_patch` context
+mismatch. A later hash confirms the file was intact, but the master did not
+receive native patch output, so that report is not native observed evidence.
+
+Verify executable and runtime identities before use, and inspect each command's
+exit independently. Compare file identity by exact bytes, SHA-256, and mode
+before and after; diff presentation is not an identity test. A matching hash
+does not replace semantic review, and this lesson does not weaken whitespace
+oracles. For a patch, read the current literal context and use a short exact
+EOF anchor; do not reconstruct context. Preserve evidence and stops, and use
+retry or repair budgets only when the owner authorizes them. This documentation
+is neither a guarantee of compliance nor an automatic test. Prune it when a
+stable mechanism and regression evidence cover these causes.
+
+In review `01a0f2d3-69ad-77c2-9e6e-897f170b3025`, postflight command
+`exec-8aa31879-35f7-4bcd-a0bf-34da9bfd7600` compared complete `stat_result`
+values after checking file identities; its assertion failed without identifying
+the differing field. The evidence does not show that `atime` differed or rule
+out relevant metadata drift. Future diagnostics should compare only fields the
+contract requires and report the mismatching field, expected value, and observed
+value without sensitive data. `atime` is not a contract identity condition and
+may change on reads. Preserve byte, SHA-256, mode, type, link, and all required
+identity/race checks; do not weaken the oracle or add whole-`stat_result`, hunk
+identity, or timestamp equality as a new condition. The STOP remains in force;
+this harness failure does not demonstrate a product defect, and this lesson is
+not a guarantee.

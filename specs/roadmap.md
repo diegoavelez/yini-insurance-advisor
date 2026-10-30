@@ -2111,7 +2111,24 @@ Current status:
   [executor workflow](../docs/agents/executor-workflow.md#deterministic-preflight-and-bounded-recovery)
   owns coverage selection and publication pointers. This adds no product
   readiness claim or standing Git/publication authority.
-- `execution-fluency-roadmap` records the F1 transport candidate bytes as
+- W-O1 coverage-selection adoption (`YINI-W3-ADOPTION-1`) is received on
+  `2026-10-30` through
+  [master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd), after
+  its separate four-axis independent documentary
+  [review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+  `FULL_PASS` without P0–P3 findings or gaps. The
+  [executor workflow](../docs/agents/executor-workflow.md#v3-coverage-selection--adopted-2026-10-30)
+  owns the adopted selection; [execution state](../docs/operations/execution-state.md#current-scoped-summary--2026-10-30)
+  owns current semantics and the next narrow review of the activation delta.
+  W-O1 remains rung 1 documentary evidence. W-I1/W-R1's accepted 94/88 local
+  checks do not establish live v3 integration or provider readiness. Final
+  F1–F3 package acceptance, F4, other inactive mechanism/runbook bodies and
+  Git/publication phases remain separate. This records received adoption,
+  without granting Git or successor authority.
+- Preserved historical `execution-fluency-roadmap` snapshot: its W-O1 pending
+  review/adoption and future-v3 statements below are superseded only by the
+  received W-O1 adoption above; other pending gates and failures retain their
+  original meaning. It records the F1 transport candidate bytes as
   owner-accepted after independent narrow review, and its controlled
   read-only integration as separately reviewed and owner-accepted evidence.
   F2-O's canonical

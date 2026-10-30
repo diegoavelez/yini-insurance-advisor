@@ -69,22 +69,26 @@ select the mechanism from the grant's declared coverage before invocation:
   `staged_regular` state under the closed
   [v2 coverage and contract](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#r2--closed-contract-v2-schema)
   and [result-v2](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#r4--closed-result-v2).
-  Under the accepted v1/v2 selection, nonempty ordinary regular-file staging
-  requires v2; partial staged/worktree bytes and mode-only changes retain
-  their separately bound identities. A later accepted v3 selection applies
-  only to its explicitly bound v3 coverage.
+  Nonempty ordinary regular-file staging requires v2 or the explicitly
+  coverage-selected v3 below; partial staged/worktree bytes and mode-only
+  changes retain their separately bound identities. V3 selection applies only
+  to its explicitly bound coverage.
 
-### Prospective v3 Coverage-Selection Adoption Candidate (2026-10-03)
+<a id="prospective-v3-coverage-selection-adoption-candidate-2026-10-03"></a>
 
-Candidate for `YINI-W3-ADOPTION-1`; inactive pending its own independent
-documentary review and owner acceptance of these exact bytes. Until both gates
-pass, the accepted v1/v2 selection above remains in force and v3 is not a
-procedural choice. This candidate records received W-I1 implementation
-acceptance after W-R1 `FULL_PASS`; it does not repeat either decision or accept
-the adoption candidate itself.
+### V3 Coverage-Selection — Adopted 2026-10-30
 
-After adoption, select v3 only when the owner-bound grant explicitly requires
-the proposed principal, absent-only `config.worktree` coverage and supplies a
+W-O1 adoption of `YINI-W3-ADOPTION-1` is received from the owner through
+[master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd),
+after the separate four-axis independent documentary
+[review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+`FULL_PASS` with no P0–P3 findings or validation gaps. This registers the
+received adoption decision and activates the reviewed selection clause;
+it does not repeat W-I1 implementation acceptance or W-R1 review. W-O1 remains
+rung 1 documentary evidence, without live v3 integration or provider evidence.
+
+Select v3 only when the owner-bound grant explicitly requires
+the principal, absent-only `config.worktree` coverage and supplies a
 closed
 [`contract-v3`](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#w1--candidate-contract-v3-and-compatibility)
 contract binding repository format 0, `extension_worktree_config` as null,
@@ -114,8 +118,8 @@ substitution. `MATCH` establishes only the bounded local observation; the
 named task action still needs its separate authority and matching fixed point.
 Selection is never version probing: missing coverage or an unavailable
 mechanism stops before invocation, and a failed invocation has no alternate
-observer, ad hoc substitute or rebound expectation. Mandatory use begins only
-after O1 review and owner acceptance; this candidate does not self-accept,
+observer, ad hoc substitute or rebound expectation. O1 and W-O1 review and
+owner acceptance are received as recorded above. Their adoption does not
 change v1 meaning or renew an earlier grant.
 
 Publication follows the separately granted
@@ -125,9 +129,9 @@ preflight (P0), authorized stage if needed (P1), expressly authorized
 successor capture (P2), verify-index (P3) with the single version selected by
 the accepted coverage rule at P0, commit (P4), native full OID and
 parent/tree/path verification (P5), then push (P6) under its own grant and
-receipt (P7). For the accepted v1/v2 selection, P3 uses only the selected
-v1 or v2 contract and its complete version-specific result; the prospective
-v3 clause governs P0/P3 only after its own review and owner acceptance. Never
+receipt (P7). P3 uses only the coverage-selected v1, v2 or v3 contract and its
+complete version-specific result; the adopted v3 clause governs P0/P3 only
+within its explicitly bound coverage. Never
 require a second observer version for the same P0/P3 transition. The installed
 authority contract owns grant forms; these pointers add no publication runner
 or authority. Normal named
@@ -408,8 +412,8 @@ adoption candidate under the
 The owner accepted the F1 candidate after its narrow review and accepted its
 controlled read-only integration after independent F1-LR review. This text
 remains inactive until independent documentary review and owner acceptance of
-these exact bytes. Until then, existing v1/v2 selection and exact dispatch
-remain in force; this v1-only transport does not cover v2 or future v3.
+these exact bytes. Until then, the coverage-selection rule above and exact
+dispatch remain in force; this v1-only transport does not cover v2 or v3.
 
 For an eligible v1 request after that adoption gate, the canonical transport
 pointer is [`scripts/execution_contract.py`](../../scripts/execution_contract.py).
@@ -421,7 +425,7 @@ observer and does not certify its own bootstrap. Unsupported coverage stops
 before invocation. An invoked observer `STOP`, nonzero exit, invalid result,
 or drift is terminal: no replay, repair, fallback or changed expectation.
 The pointer adds no authority or runtime enforcement; the installed
-`references/authority-grants.md` owns universal grant rules. V2 and future v3
+`references/authority-grants.md` owns universal grant rules. V2 and v3
 remain on their separately selected mechanisms and contracts.
 
 Master prepares exact source bytes and externally bound digests, native source

@@ -3,13 +3,49 @@
 ## State Metadata
 
 - state schema: `yini-governance-v2`
-- recorded date: `2026-10-08`
+- recorded date: `2026-10-30`
 - repository profile: `provider-eval`
 - semantic owner: this document owns current work, accepted evidence, risks,
   blockers, and the next owner decision; live repository and external-system
   facts remain with their owning systems
 
-## Current Scoped Summary — 2026-10-08
+## Current Scoped Summary — 2026-10-30
+
+- current work: documentary materialization of the received W-O1 adoption of
+  `YINI-W3-ADOPTION-1` across its four authorized canonical surfaces. The
+  activation delta returns for narrow documentary review; this does not
+  reopen or repeat the completed adoption-candidate review.
+- received decision: the owner expressly authorized W-O1 adoption conditional
+  on completing independent review. The separate four-axis
+  [review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+  `FULL_PASS` with no P0–P3 findings or gaps, satisfying that condition, as
+  transmitted by [master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd).
+  The [executor workflow](../agents/executor-workflow.md#v3-coverage-selection--adopted-2026-10-30)
+  owns the now-adopted v1/v2/v3 selection and P0/P3 pointers. Each fresh grant
+  must bind its own supported coverage; adoption permits no probing, fallback,
+  retry, configuration change or renewal of a terminal grant.
+- evidence ceiling: W-O1 is rung 1 static/documentary. Previously received
+  W-I1 acceptance after W-R1 `FULL_PASS`, with 94 observer and 88 routing checks
+  passing, remains rung 2 local deterministic evidence. Neither establishes
+  live v3 integration, provider readiness or runtime permission enforcement.
+- retained history and risks: all earlier snapshots and failed attempts below
+  retain their original results and ceilings. Their W-O1 pending-review and
+  pending-adoption statements are historical, superseded only for W-O1 by the
+  received decision above. Nonatomic scans, trusted tools, exclusive checkout
+  use and runtime approval remain limitations. The final F1–F3 package decision,
+  F4, other inactive runbook/mechanism bodies and product/provider gates remain
+  separate; no such gate is closed by W-O1 adoption.
+- next gate: narrow documentary review of this four-path activation delta,
+  followed by the separately bounded Git/publication phases under current
+  owner authority. This projection is not a Git grant or live Git record;
+  it performs no staging, commit, push or remote readback and creates no
+  successor authority. Completed W-I1/W-R1 and unchanged lessons review need
+  no repeat for this documentary activation.
+
+## Historical Scoped Summary — 2026-10-08
+
+This snapshot and the older sections below preserve their original pending
+gates and evidence. The current W-O1 disposition appears above.
 
 - current work: documentary registration of the accepted explicit-publication
   workflow and reconciliation of the separately closed corpus documents;
