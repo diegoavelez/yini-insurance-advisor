@@ -70,6 +70,30 @@ model/tier returns the decision to the owner. Silent substitution is forbidden.
 The directive is not a benchmark, reusable quality evidence, a savings claim,
 an execution grant, or successor authority.
 
+### Optional Terra 6.1 Supplement — Candidate
+
+Prepared under the owner's 2026-10-30 authority, pending acceptance of these
+exact bytes. This optional, provisional, revocable Yini-only supplement leaves
+`docs/agents/executor-workflow.md` as owner of the base routing matrix.
+`gpt-6.1-terra / medium` may be explicitly selected for drafting or synthesis
+from clear sources, visual tasks, and applications with verifiable results;
+it is also an initial alternative for small code fixes with closed scope and
+available regression checks. Sol remains the ordinary engineering default.
+
+Preserve Astra/Sol/Luna defaults and deterministic-first dispatch. Architecture,
+authority, public contracts, and material risk retain the applicable Sol/Astra
+routes. Insurance coverage, exclusions, deductibles, and recommendations remain
+source-grounded and human-reviewed. Data, privacy, provider, evaluation,
+publication, validation, and task-authority controls remain unchanged.
+
+No automatic migration or active-chat model change follows, and Terra High
+is not a default. This candidate establishes no superiority, quality equivalence,
+or savings claim. Observe quality and material rework through existing receipts,
+without new benchmarks, gates, or telemetry. Verify the exact model ID and
+reasoning tier before future use; an unavailable or inadequate route returns
+to the owner without silent substitution. This supplement grants no execution
+or successor authority.
+
 ## Visible Task Topology
 
 Each executor objective and later independent review or lifecycle phase uses
