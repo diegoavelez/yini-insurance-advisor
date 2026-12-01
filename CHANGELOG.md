@@ -1,8 +1,55 @@
 # Changelog
 
+## 2026-11-04
+
+- Add optional GPT-6.1 Terra Medium routing to the Master Control guidance for small, bounded engineering fixes.
+
+## 2026-10-30
+
+- Adopt v3 read-only preflight coverage selection and record recovery lessons across the executor workflow, staged-preflight plan, execution state, and project lessons.
+
+## 2026-10-13
+
+- Adopt the reviewed publication workflow and reconcile accepted evidence across repository governance, delegated-publication guidance, and the explicit-publication bundle spec.
+
+## 2026-10-08
+
+- Record bounded local corpus-evaluation evidence and its limits in execution state, operational-readiness docs, and the roadmap.
+
+## 2026-10-06
+
+- Simplify the delegated-publication workflow and add its operator-facing runbook.
+- Isolate local readiness checks from corpus evaluation in Make, pytest configuration, fixtures, and focused tests.
+
+## 2026-10-05
+
+- Publish the accepted execution workflow and deterministic preflight package, including observer scripts, governance contracts, specs, and focused validation coverage.
+
+## 2026-09-26
+
+- Accept the operational-readiness evidence plan and synchronize its requirements, validation record, execution state, and roadmap.
+
+## 2026-09-25
+
+- Adopt GPT-6 routing and AgentOps objective continuity across repository instructions, governance guidance, the master-control validator, and its tests.
+
+## 2026-09-17
+
+- Clarify that bounded capture size and evidence completeness are separate controls in the executor contract and lessons.
+- Specify the deterministic read-only preflight contract, plan, tasks, and validation.
+
+## 2026-09-16
+
+- Establish the executor checkout and bounded-recovery contract across repository instructions, routing guidance, the master control, and its spec bundle.
+
+## 2026-09-14
+
+- Adopt AgentOps 0.12 routing and harness lessons across the ADR, workflow guidance, execution state, validator, and focused tests.
+
 ## 2026-08-30
 
 - Deliver the Level 2 governance cadence and selective CompactHandoff v3 contract: distinguish owner gates from executor tasks, preserve separately named lifecycle grants inside grouped decisions, require v3 only at material candidate-bound boundaries, add ADR 0002, and extend focused deterministic validator coverage; independent review, acceptance, Git, provider, and external actions remain separate.
+- Finalize the governance closeout by recording the publication receipt in the prospective index, updating execution state, and completing master-control validator coverage.
 
 ## 2026-08-28
 
@@ -14,12 +61,17 @@
 - Add the requirements, plan, and validation bundle for the narrow autos deductible evidence-prioritization and confidence-remediation correction, without implementing the correction.
 - Adopt the accepted repository-local AgentOps policy `1.4` workflow with the `provider-eval` profile, linked to the existing master control and validated locally.
 
+## 2026-07-17
+
+- Add mobility-deductible QA coverage with a focused evaluation set, curated retrieval equivalences, a dated spec bundle, and retrieval regression coverage.
+- Establish the repository master-control topology through executor workflow guidance, semantic execution state, the read-only master-control doc, and validator tests.
+
 ## 2026-06-22
 
 - Refine the hosted Hugging Face Spaces review layout by moving `Citas clave` into a compact collapsed accordion beneath `Respuesta sugerida`, adding stronger wide-table affordances with reserved scrollbar gutter space and a sticky first column, and syncing the manual QA checklist, README, roadmap traceability, focused UI regression coverage, and the dated spec bundle for that UI-only slice.
 - Align the hosted smoke expectation with the Spanish public UI confidence label so `make test-release` passes again after the public review-surface localization work.
 - Translate the public `README.md` to Spanish, add a compatibility `requirements.txt` exported from the runtime dependency set in `pyproject.toml`, and document a concrete local Docker reproduction flow with `docker build` and `docker run` commands.
-- Add a durable Spanish project handoff document in `docs/documentacion-proyecto-yini-es.md` and publish the corresponding delivery PDF artifact in `output/pdf/Yini-documentacion-del-proyecto.pdf` for external sharing and submission.
+- Add a durable Spanish project handoff document in `docs/documentacion-proyecto-yini-es.md` and publish the corresponding delivery PDF artifact in [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-1733a3a9c6c78ef0) for external sharing and submission.
 
 ## 2026-06-21
 
@@ -58,7 +110,7 @@
 
 - Extract the post-onboarding runtime seam by moving embedding/Qdrant/Groq backend availability checks, provider bridges, Groq client and SentenceTransformer loading, offline asset warmup helpers, and embedding/completion generation into `rag/runtime_providers.py`, while updating the roadmap to close that seam and document `rag-cli-command-adapter-and-request-lifecycle-seam-extraction` as the next narrow coupling gap.
 - Close the current MVP category-acceptance pass by adding the `mvp-current-category-acceptance-matrix`, documenting and validating the `EPS/PAC` asegurabilidad recovery plus the `MOVILIDAD` retrieval corrections for `VIAJES`, `UTILITARIO Y PESADOS`, `TRANSVERSALES/choque simple`, `PV`, `FINANCIACION`, and `SUSCRIPCION`, and updating the roadmap so those families now trace as accepted with live retrieval and grounded-answer evidence.
-- Recover financing-guide evidence ordering by adding `movilidad-financiacion-heading-stub-priority-recovery`, extending deterministic reranking so `Paso a paso` outranks the `Procedimientos:` stub inside `instructivo financiacion de polizas v1.pdf`, and locking the behavior with focused retrieval regression coverage.
+- Recover financing-guide evidence ordering by adding `movilidad-financiacion-heading-stub-priority-recovery`, extending deterministic reranking so `Paso a paso` outranks the `Procedimientos:` stub inside [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-8e1dcb0640de6908), and locking the behavior with focused retrieval regression coverage.
 
 ## 2026-06-14
 
@@ -77,7 +129,7 @@
 - Reclassify `UTILITARIO Y PESADOS` from a mistaken `MOVILIDAD/TRANSVERSALES` cohort into its own canonical category by adding dedicated product normalization and overlays, updating roadmap/spec traceability plus ingestion/retrieval regression coverage, and validating the canonical reingestion/embedding/index/retrieval flow against the live Qdrant corpus.
 - Add a preventive `rag` lexical-normalization seam by extracting the shared term-equivalence helpers into `rag/term_equivalences.py`, preserving retrieval-time query/filter normalization behavior through focused regression coverage, and documenting the corrective slice in the roadmap/spec bundle so new category onboarding does not keep growing `rag/ingestion.py` coupling.
 - Add the ARL corrective retrieval sequence by validating the four-document cohort live in Qdrant/Groq, normalizing the RUI FAQ into question-shaped evidence with exact citation narrowing, cleaning both commissions/account-update guides and constraining their grounded-answer evidence to the direct guide family, deduplicating and compacting remuneration-policy heading scaffolds, aligning broad remuneration retrieval toward the correct policy family, and refining overview-vs-table ordering so broad schema questions now lead with the explanatory `Clientes nuevos (venta)` chunk while explicit percentage queries still prefer `Pago de comisiones por Atracción`.
-- Add the `suscripción` mobility transversal corrective retrieval sequence by onboarding `politicas de suscripcion de movilidad.pdf`, normalizing its semantic section structure, diversifying broad policy retrieval away from heading stubs and repeated `14.1` chunks, preserving normalized `14.6.1`/`14.6.2` lineage, aligning collective-billing intent ahead of individual financing content, restoring supported `facturación por asegurado` and renewal billing-mode answers to the `14.6.2` subtree, recovering direct `13.11` financing-individual retrieval, and tightening financing-evidence precision so live grounded answers now cite only the direct financing sections instead of lateral collective-policy material.
+- Add the `suscripción` mobility transversal corrective retrieval sequence by onboarding [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-bdb82f3468b2796a), normalizing its semantic section structure, diversifying broad policy retrieval away from heading stubs and repeated `14.1` chunks, preserving normalized `14.6.1`/`14.6.2` lineage, aligning collective-billing intent ahead of individual financing content, restoring supported `facturación por asegurado` and renewal billing-mode answers to the `14.6.2` subtree, recovering direct `13.11` financing-individual retrieval, and tightening financing-evidence precision so live grounded answers now cite only the direct financing sections instead of lateral collective-policy material.
 - Add the `movilidad/transversales` leading-preamble normalization slice by promoting stable root headings for `proceso atencion choque simple v2` and `proceso recobro choque simple v2`, removing the noisy leading preamble chunk surface, and restoring semantic first-chunk section metadata for both guides without reopening the broader transversal corpus.
 - Add the `utilitarios y pesados` mobility transversal onboarding slice by documenting the narrow two-document cohort, running ingestion/embeddings/Qdrant indexing for the guide+policy pair, and recording the resulting roadmap/spec traceability for the now-operational baseline corpus.
 - Add the follow-on `utilitarios y pesados` guide-family corrective slice by curating a `document_name` filter rule for explicit benefit/assistance queries, extending focused retrieval regression coverage for normalization/Qdrant/local-lexical paths, and validating live that guide retrieval now stays inside `Seguro de Autos Utilitarios y Pesados` while the policy path remains unchanged.
@@ -95,11 +147,11 @@
 - Add the `MUEVETE LIBRE` and `MOVILIDAD/TRANSVERSALES` mobility slices by onboarding both corpora into the shared `movilidad` taxonomy, extending supported-scope and term-equivalence normalization for `choque simple`, and documenting the new roadmap/spec bundles.
 - Add the follow-on `choque simple` corrective retrieval and evidence-structuring slices by routing those queries toward transversal `guide` evidence, suppressing circular-specific boilerplate, promoting stronger semantic sections, and enforcing the normalized `movilidad + guide` scope through hybrid local lexical recall so live retrieval no longer leaks `auto`/`moto` policy chunks ahead of the transversal circular.
 - Add the follow-on `MUEVETE LIBRE` quality slices by biasing coverage-intent retrieval toward explicit policy coverage sections, balancing breadth across distinct coverage sections, and preferring richer intra-section evidence over reminder-style chunks.
-- Add the `MOVILIDAD/SOAT` baseline corpus slice by curating overlay metadata for `clausulado soat.pdf` and `tarifas soat 2026.pdf`, extending canonical `soat` query/filter normalization and supported-scope admission, and validating local ingestion plus real embeddings/Qdrant retrieval for the new category.
+- Add the `MOVILIDAD/SOAT` baseline corpus slice by curating overlay metadata for [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-d315ff1df5108e02) and [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-c38d9c6bd77f040c), extending canonical `soat` query/filter normalization and supported-scope admission, and validating local ingestion plus real embeddings/Qdrant retrieval for the new category.
 - Add the first `SOAT` corrective retrieval slice by introducing narrow operator-curated intent-to-`document_type` alignment so coverage questions default toward `policy` evidence while tariff questions default toward `guide` evidence without overriding explicit caller filters.
 - Add the follow-on `SOAT` quality slice by strengthening deterministic reranking for the summary heading `SECCIÓN I ¿Qué cubre este seguro?`, so real coverage retrieval now prioritizes the clausulado summary block and grounded answers lead with the complete coverage list instead of lateral detail chunks.
 - Add the `MOVILIDAD/MOTOS` baseline corpus slice by curating overlay metadata for the first four source PDFs, extending `comparativo` path inference to `document_type=guide`, validating category ingestion locally, and evidencing successful embeddings generation plus Qdrant indexing for the new category.
-- Add the follow-on `MOTOS` comparison corrective retrieval slice by activating the existing comparison-intent expansion, candidate-pool, and reranking path for motorcycle plan-difference queries so `comparativo motos.pdf` now surfaces as the primary evidence source in real retrieval and grounded-answer validation.
+- Add the follow-on `MOTOS` comparison corrective retrieval slice by activating the existing comparison-intent expansion, candidate-pool, and reranking path for motorcycle plan-difference queries so [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-8b1796126004d77b) now surfaces as the primary evidence source in real retrieval and grounded-answer validation.
 - Add a durable category-onboarding playbook that captures the operator workflow for new corpus categories from raw folder taxonomy through ingestion, embeddings, Qdrant indexing, retrieval validation, grounded-answer validation, and narrow corrective-slice escalation based on the implemented `AUTOS` and `BICICLETAS Y PATINETAS` experience.
 - Add the `MOVILIDAD/BICICLETAS Y PATINETAS` baseline corpus slice by onboarding the category into ingestion, embeddings, indexing, product/document-type alias normalization, and real retrieval validation under the existing `movilidad` taxonomy.
 - Add the follow-on `BICICLETAS Y PATINETAS` corrective retrieval slices by aligning supported-scope admission for bike and scooter queries, normalizing the diagrammatic `pv` corpus into semantic `COBERTURAS Y PLANES`, `GENERALIDADES`, `EXPEDICIÓN REQUISITOS`, and `DEDUCIBLE` chunks, and improving deductible-specific recall/reranking so real grounded answers now cite explicit deductible evidence.
@@ -107,7 +159,7 @@
 - Add the next AUTOS comparison corrective retrieval slice by expanding the Qdrant candidate pool for matched comparison intents and applying deterministic lexical reranking so comparative evidence can outrank FAQ-heavy semantic hits when both are present.
 - Add the next AUTOS comparison corrective ingestion slices by prefixing governing section context into follow-on chunks, greedily aggregating short same-section comparison fragments, and normalizing markdown comparison tables into plan-oriented semantic statements before chunking.
 - Add the next AUTOS comparison corrective retrieval slice by introducing deterministic hybrid comparison recall from local chunk artifacts, fusing lexical candidates with semantic Qdrant results under the existing comparison-intent gate, and correcting the hybrid scorer so anchor restatements do not over-favor Plan Básico FAQ evidence.
-- Add the next AUTOS metadata corrective slices by inferring missing `product` and `document_type` values from `source_pdf_relative_path` with overlay precedence, persisting those canonical values into processed and chunk artifacts, and extending the curated `guide` aliases so the real `diferenciales planes autos.pdf` corpus now lands in runtime retrieval with `product=auto` and `document_type=guide`.
+- Add the next AUTOS metadata corrective slices by inferring missing `product` and `document_type` values from `source_pdf_relative_path` with overlay precedence, persisting those canonical values into processed and chunk artifacts, and extending the curated `guide` aliases so the real [fuente documentada](docs/operations/receipts/local-evidence.md#referencia-a7d5736b16dc4385) corpus now lands in runtime retrieval with `product=auto` and `document_type=guide`.
 
 ## 2026-06-12
 

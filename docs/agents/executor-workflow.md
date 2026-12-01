@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Executor tasks normally perform one bounded lifecycle action under an explicit
-owner grant. They do not act as master control, choose the next strategic unit,
+Executor tasks pursue one bounded objective under explicit owner grants. They
+do not act as master control, choose the next strategic unit,
 self-review formally, self-accept, or inherit successor authority.
 
 ## Visible Task Topology
 
 Each executor objective and later independent review or lifecycle phase uses a
-fresh visible Codex task. Only an owner-selected opt-in local objective bundle
+fresh visible Codex task. An explicitly authorized local objective bundle
 may include scoped implementation, affected validation, and finite correction
 in that same executor task, under the installed plugin's
 `references/authority-grants.md` contract. A previously issued action-specific
@@ -32,8 +32,7 @@ redelegate. Return a needed successor or isolation decision to master/owner.
 
 ## Checkout Boundary
 
-Yini's default is the principal checkout at
-`/Users/diegovelez/Documents/PROJECTS/codex/yini-insurance-advisor`.
+Yini's default is the principal checkout. The owner-bound dispatch supplies its physical path and common-dir.
 A worktree requires explicit owner selection and a stated reason before
 dispatch. If safe execution needs isolation absent that grant, return the
 need; do not create, remove, prune, or select a worktree yourself.
@@ -47,6 +46,16 @@ adoption, use the coverage-selected deterministic observer below
 to verify the granted branch/HEAD, index, inventory, bytes, and modes.
 Explicitly inventoried owner-permitted foreign changes remain untouched and
 do not require a clean working tree; any undeclared delta still stops.
+
+### Excluded filesystem metadata
+
+Every new dispatch excludes entries whose basename is exactly `.DS_Store`
+at any depth, including under the Git common-dir. Apply the exclusion during
+enumeration, before collecting metadata, opening, hashing, or descending into
+an entry. Omit these paths from contracts, inventories, Git observations and
+comparisons. Their presence, absence, or changes generate no alerts or stops.
+Leave the entries untouched and rely on the existing Git ignore rule for
+untracked paths. The separate local observer change is retained in local custody. Keep every other inclusion, exclusion, and guard in effect.
 
 These rules are contractual controls, not hard enforcement. No per-task
 tool-allowlist schema has been demonstrated for this boundary. Do not claim
@@ -67,8 +76,8 @@ select the mechanism from the grant's declared coverage before invocation:
   and [R6 result](../../specs/2026-09-17-deterministic-readonly-preflight/requirements.md#r6--exact-deterministic-result);
 - v2 `scripts/staged_readonly_preflight.py` for compatible `empty_staged` or
   `staged_regular` state under the closed
-  [v2 coverage and contract](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#r2--closed-contract-v2-schema)
-  and [result-v2](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#r4--closed-result-v2).
+  [v2 coverage and contract](../operations/receipts/local-evidence.md#referencia-23e949e494255296)
+  and [result-v2](../operations/receipts/local-evidence.md#referencia-23e949e494255296).
   Nonempty ordinary regular-file staging requires v2 or the explicitly
   coverage-selected v3 below; partial staged/worktree bytes and mode-only
   changes retain their separately bound identities. V3 selection applies only
@@ -79,9 +88,9 @@ select the mechanism from the grant's declared coverage before invocation:
 ### V3 Coverage-Selection — Adopted 2026-10-30
 
 W-O1 adoption of `YINI-W3-ADOPTION-1` is received from the owner through
-[master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd),
+[master dispatch](../operations/receipts/local-evidence.md#referencia-4311928311422fb9),
 after the separate four-axis independent documentary
-[review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+[review](../operations/receipts/local-evidence.md#referencia-6661fd9d169ccfcc) reported
 `FULL_PASS` with no P0–P3 findings or validation gaps. This registers the
 received adoption decision and activates the reviewed selection clause;
 it does not repeat W-I1 implementation acceptance or W-R1 review. W-O1 remains
@@ -90,7 +99,7 @@ rung 1 documentary evidence, without live v3 integration or provider evidence.
 Select v3 only when the owner-bound grant explicitly requires
 the principal, absent-only `config.worktree` coverage and supplies a
 closed
-[`contract-v3`](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#w1--candidate-contract-v3-and-compatibility)
+[`contract-v3`](../operations/receipts/local-evidence.md#referencia-23e949e494255296)
 contract binding repository format 0, `extension_worktree_config` as null,
 true or false, and `config_worktree: {"state":"absent"}`. The checkout must
 be the attached principal `main` checkout. Every other v2 constraint and
@@ -123,7 +132,7 @@ owner acceptance are received as recorded above. Their adoption does not
 change v1 meaning or renew an earlier grant.
 
 Publication follows the separately granted
-[R5–R6 contract](../../specs/2026-09-29-staged-preflight-and-publication/requirements.md#r5--publication-authority-and-expected-transitions)
+[R5–R6 contract](../operations/receipts/local-evidence.md#referencia-23e949e494255296)
 and [P0–P7 transitions](../../specs/2026-09-29-staged-preflight-and-publication/plan.md#proposed-publication-transitions):
 preflight (P0), authorized stage if needed (P1), expressly authorized
 successor capture (P2), verify-index (P3) with the single version selected by
@@ -235,34 +244,44 @@ stop fail-closed.
 
 ## Manual Yini Routing
 
-| Work classification | Required route |
+| Work classification | Provisional route |
 |---|---|
-| validated deterministic mechanics | validated mechanism, with no model when one exists |
-| ordinary Master Control | `gpt-6-astra / medium` |
-| architecture, transversal decisions, material contradictions, or high-risk migrations | `gpt-6-astra / high` |
-| bounded implementation, tests, refactors, or ordinary review | `gpt-6.1-sol / medium` |
-| difficult debugging, complex implementation, or high-risk review | `gpt-6.1-sol / high` |
-| inventory, search, summaries, or verifiable mechanics | `gpt-6-luna / medium` |
-| bounded documentation with multiple relationships to reconcile | `gpt-6-luna / high` |
+| no new semantic decision and a validated deterministic mechanism exists | validated mechanism first, without a model |
+| ordinary Master Control | `gpt-6.2-astra / medium` |
+| architecture, transversal decisions, material contradictions, or high-risk migrations | `gpt-6.2-astra / high` |
+| bounded implementation, tests, refactors, or ordinary review | `gpt-6.2-sol / medium` |
+| difficult debugging, complex implementation, or high-risk review | `gpt-6.2-sol / high` |
+| synthesis from clear sources, visual tasks, or app workflows with verifiable results | `gpt-6.1-terra / medium` |
+| small code fixes with closed scope and available regression checks | `gpt-6.1-terra / medium` as an initial alternative; Sol Medium remains the ordinary engineering default |
+| bounded inventory, search, mechanical summaries, or checkable mechanical documentary edits | `gpt-6-luna / medium`, if available |
+| bounded documentary checks across multiple relationships | `gpt-6-luna / high`, if available |
 
-This provisional, reversible, Yini-only directive records the owner's
-2026-09-24 routing decision. Verify the exact model and reasoning tier are
-available before dispatch. Do not reroute active tasks.
-`gpt-5.6-terra` is an explicit owner-selected alternative, not a mandatory
-tier; `gpt-6-luna / max` is not a default. Ambiguous classification or an
-unavailable or inadequate route returns to the owner. Escalate substantive
-semantic difficulty and repeated substantive failure, not shell, permission,
-or harness symptoms alone. SDD depth does not determine a model. Insurance
-coverage, exclusions, deductibles, and recommendations require source-grounded
-evaluation and human review, not simple summary routing. Use existing receipts
-for observed evidence; this directive is not a benchmark, savings claim,
-action grant, or successor authority. Silent substitution is forbidden.
+This provisional, reversible, local owner directive does not authorize work or
+change gates, evidence, validation depth, or task boundaries. Verify the exact
+model ID and reasoning tier are available before dispatch. Ambiguous
+classification or an unavailable or inadequate route returns to the owner;
+silent substitution and rerouting active tasks are forbidden. Escalate for
+substantive semantic difficulty or repeated substantive failure, not shell,
+permission, or harness symptoms alone. SDD depth does not determine a model.
+Architecture, authority, public contracts, and material risk retain the
+appropriate Astra or Sol routes regardless of document format. Insurance
+coverage, exclusions, deductibles, and recommendations are not classified or
+routed as synthesis or simple summaries, even when sources are clear; they
+require source-grounded evaluation and human review. Data, privacy, provider,
+evaluation, publication, validation, and task-authority controls remain unchanged.
 
-The owner approved on 2026-09-29 replacing `gpt-6-sol` with `gpt-6.1-sol` for
-the two Sol routes, preserving their Medium/High reasoning tiers and work
-classes. Astra and Luna defaults remain unchanged. This update applies to
-future dispatches; do not reroute active tasks. `gpt-6-sol` remains an
-explicitly selected alternative.
+The owner accepted the earlier executor defaults on 2026-09-24. On 2026-09-29,
+the owner replaced `gpt-6-sol` with `gpt-6.1-sol` for the two Sol routes;
+that historical directive is superseded for subsequent dispatches. The
+2026-10-30 Terra supplement was prepared as a candidate pending acceptance;
+this history does not itself establish its acceptance. The current owner
+directive selects the routes above for subsequent dispatches only. `gpt-6-astra`,
+`gpt-6-sol`, `gpt-6.1-sol`, and `gpt-5.6-terra` remain explicit owner-selected
+alternatives, not additional defaults. Terra High and Luna Max are not defaults.
+
+Use existing receipts for observed outcomes and material rework. These routes
+are not measured superiority, quality equivalence, a benchmark, a savings claim,
+an action grant, or successor authority; they add no model gate or telemetry.
 
 ## Compact Gate Cadence
 
@@ -282,6 +301,29 @@ Each named grant keeps its declared task identity, fixed point or ordered
 successor precondition, scope, stops, consumption, and receipt. Master control may
 administratively dispatch an already-authorized task but may not perform this
 executor work.
+
+## Outcome-Based Delegation
+
+Master proposes the verifiable result, model and reasoning effort, eligible
+local corrections, and first action outside scope. The proposal grants nothing.
+The standard form for new explicitly authorized local implementation is one
+local objective bundle, which names implementation and affected validation
+separately, and may separately name independent review up front and one
+conditional consolidated correction. The owner may decide those grants together;
+each retains its task identity, fixed point, scope, stops, and consumption.
+The installed `references/authority-grants.md` and
+`references/validation-convergence.md` own eligibility and accounting.
+
+A fresh visible executor works on each objective. V1 FULL independent review is
+separately granted and uses a fresh visible read-only task bound to the pinned
+candidate. If authorized and eligible, consolidated C1 and affected revalidation
+stay in the original executor; a fresh V2 is NARROW_DELTA only after FULL and
+without trust-boundary, public-contract, or transversal-topology change. No C2
+or automatic full-review loop follows. Material changes require owner disposition;
+when further review is authorized, the installed contract determines FULL or
+NARROW_DELTA. Unresolved required findings, missing evidence, or exhausted
+balances return to the owner. Review and acceptance remain separate; neither PASS nor a proposal grants a successor.
+Prior and terminal grants retain their literal rules.
 
 ### Explicit Publication Bundle — Adopted Workflow (2026-10-08)
 
@@ -373,14 +415,17 @@ not a candidate finding or a retry. Under the legacy mechanism it requires a
 separately scoped repair decision and owner disposition afterward, and it never
 resumes candidate work automatically.
 
-### Opt-In Local Objective Continuity
+### Local Objective Continuity
 
-The owner may expressly select the installed plugin's
-`references/authority-grants.md` local objective bundle for one fresh visible
-executor task. It names separate implementation and validation grants and binds
-the owner, work unit, executor, physical checkout/common-dir, HEAD/ref, index,
-complete relevant candidate identity, measurable completion predicate, exact
-path allowlist, mutation class, safe validator invocations, budgets, and stops.
+The standard form for new explicitly authorized local implementation is the
+installed plugin's `references/authority-grants.md` local objective bundle for
+one fresh visible executor task. Analysis, an accepted spec, or a desired result
+alone supplies no implementation or validation permission. It names separate
+implementation and validation grants and binds the owner, work unit, executor,
+physical checkout/common-dir, HEAD/ref, index, complete relevant candidate
+identity, measurable objective and completion predicate, exact path allowlist,
+mutation class, safe validator invocations, finite budgets, stops, and completion
+state.
 Before consumption, prove all bound identity and relevant tracked, untracked,
 ignored, and generated state. A mismatch expires the bundle. Each first
 mutation or validation invocation consumes its named grant; only declared

@@ -1640,9 +1640,9 @@ Implementation note:
 - The narrow blocker `eps-pac-asegurabilidad-policy-family-recovery` is now
   closed at the document-family level:
   - `¿Qué condiciones de asegurabilidad tiene PAC 60 Más?` no longer routes to
-    `clausulado pac 60 mas sura v1.pdf`;
+    [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-a8b470763772a8a9);
   - live retrieval and grounded answering now stay inside
-    `politicas asegurabilidad pac 60 mas.pdf`;
+    [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-35780feb11644864);
   - the PAC row therefore moved from `fail` to `fragile-pass`.
 - The narrow blocker `eps-pac-asegurabilidad-section-priority-recovery` is now
   closed:
@@ -1657,14 +1657,14 @@ Implementation note:
 - Live MVP acceptance checks now also confirm the current `MOVILIDAD/MOTOS`
   row as `pass` without further corrective work:
   - `¿Qué diferencia hay entre los planes de motos?` ranks
-    `comparativo motos.pdf` first;
+    [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-8b1796126004d77b) first;
   - `¿Qué cubre el plan de motos?` stays inside
-    `clausulado-plan motos.pdf` with direct `PLAN MOTOS SURA` citations.
+    [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-5fd46f87fc601b37) with direct `PLAN MOTOS SURA` citations.
 - The narrow blocker `autos-comparison-primary-guide-ranking-recovery` is now
   closed:
   - the broad query `¿Qué diferencia hay entre los planes de autos?` now
     matches a committed AUTOS comparison expansion rule;
-  - live retrieval now ranks `diferenciales planes autos.pdf` first instead of
+  - live retrieval now ranks [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-a7d5736b16dc4385) first instead of
     electric/hybrid marketing evidence;
   - with `autos-basico-pt-evidence-family-alignment` already closed, the
     `MOVILIDAD/AUTOS` P1 row can move from `fail` to `pass`.
@@ -1675,7 +1675,7 @@ Implementation note:
   - a narrow coverage-oriented expansion rule now pulls the
     `Coberturas principales` table to the top of the candidate set;
   - live retrieval and grounded answering now stay inside
-    `generalidades plan autos basico pt v2.pdf` while surfacing the explicit
+    [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-867c37f0e981d231) while surfacing the explicit
     `Daños a terceros`, `Pérdida total daños`, and `Pérdida total hurto`
     coverage rows;
   - the remaining AUTOS MVP gap is therefore the broad comparison-ranking
@@ -1686,7 +1686,7 @@ Implementation note:
   - rebuilt SOAT tariff chunks now preserve vehicle-category labels such as
     `Motos`, `Autos familiares`, and `Vehículos de carga o mixto`;
   - live tariff retrieval and grounded answering now stay inside
-    `tarifas soat 2026.pdf` while surfacing labeled tariff evidence.
+    [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-c38d9c6bd77f040c) while surfacing labeled tariff evidence.
 - Remaining post-onboarding coupling slices are now intentionally deferred
   until the MVP acceptance pass for the current category set is complete,
   unless one of those slices becomes necessary to unblock a failing retrieval,
@@ -1706,12 +1706,12 @@ Implementation note:
   - `MOVILIDAD/SOAT`
 - 2026-06-15: `MOVILIDAD/BICICLETAS Y PATINETAS` now passes its acceptance row
   after `bicicletas-patinetas-coverage-policy-family-recovery`; explicit
-  coverage queries now stay inside `clausulado-bicis y patinetas.pdf`, and the
-  deductible smoke query again ranks `pv bicis y patinetas v2.pdf` first after
+  coverage queries now stay inside [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-70461e809614e2b5), and the
+  deductible smoke query again ranks [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-9d18d116f90a903d) first after
   removing the over-broad `seguro` trigger from the coverage-only routing rule.
 - 2026-06-20: hosted manual Space QA reopened the bicicletas/patinetas
   deductible query; the public UI path lacked local chunk-artifact support and
-  drifted outside `pv bicis y patinetas v2.pdf`, so
+  drifted outside [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-9d18d116f90a903d), so
   `hosted-manual-bicis-deductible-and-choque-procedure-retrieval-recovery`
   now adds a deterministic hosted-safe guide-family routing rule for the
   deductible intent before the row can be treated as stable again.
@@ -1722,15 +1722,15 @@ Implementation note:
   and operational sections.
 - 2026-06-15: `MOVILIDAD/UTILITARIO Y PESADOS` now passes its acceptance row
   after `utilitarios-pesados-policy-family-recovery`; the guide smoke stays in
-  `ayudaventas utilitarios y pesados v2.pdf`, and the policy smoke now cites
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-dd82477a22dbcab6), and the policy smoke now cites
   `SEGURO DE AUTOS PLAN UTILITARIOS Y PESADOS` from
-  `clausulado-plan utilitarios y pesados.pdf` instead of the transversal
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-647be7b3422a0e6b) instead of the transversal
   suscripción policy document.
 - 2026-06-15: `MOVILIDAD/TRANSVERSALES / choque simple` now passes its
   acceptance row after `choque-simple-intent-evidence-routing-recovery`; photo
-  intent now ranks `como tomar fotos choque simple v2.pdf` first, while
-  procedure intent is anchored on `proceso atencion choque simple v2.pdf` with
-  `circular choque simple.pdf` support instead of over-prioritizing the photo
+  intent now ranks [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-6bf39df912a6a618) first, while
+  procedure intent is anchored on [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-0844274b698f569b) with
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-cc4594ea6eb1b943) support instead of over-prioritizing the photo
   guide.
 - 2026-06-20: hosted manual Space QA reopened the choque simple procedure
   query; the public UI path drifted back to the photo guide family, so
@@ -1745,23 +1745,23 @@ Implementation note:
 - 2026-06-15: `MOVILIDAD/PV` now passes its acceptance row; live retrieval for
   `¿Qué beneficios incluye la propuesta de valor de movilidad?` stayed fully
   inside the `PROPUESTA DE VALOR MOVILIDAD` evidence family, and the grounded
-  answer cited both `pv planes movilidad v1.pdf` and
-  `pv portafolio movilidad v2.pdf` with diverse benefit sections instead of
+  answer cited both [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-fcf559dcbc98478a) and
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-35bc7203241d2823) with diverse benefit sections instead of
   repeated applicability-only chunks.
 - 2026-06-15: `MOVILIDAD/FINANCIACION` now reaches `fragile-pass`; live
   retrieval and grounded answering stay inside
-  `instructivo financiacion de polizas v1.pdf`, but the top retrieval result is
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-8e1dcb0640de6908), but the top retrieval result is
   still a heading-only chunk and some extracted text remains noisy enough to
   justify a follow-up extraction-quality slice instead of a clean `pass`.
 - 2026-06-15: `MOVILIDAD/FINANCIACION` now passes its acceptance row after
   `movilidad-financiacion-heading-stub-priority-recovery`; live retrieval for
   `¿Cómo funciona la financiación de pólizas individuales?` now ranks the
   contentful `Paso a paso` chunk above the `Procedimientos:` stub, and the
-  grounded answer stays inside `instructivo financiacion de polizas v1.pdf`
+  grounded answer stays inside [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-8e1dcb0640de6908)
   with `confidence=high`.
 - 2026-06-15: `MOVILIDAD/SUSCRIPCION` now passes its acceptance row; the
   billing-by-insured retrieval smoke ranks section `14.6.2` first from
-  `politicas de suscripcion de movilidad.pdf`, and the broader suscripción
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-bdb82f3468b2796a), and the broader suscripción
   answer stays fully inside that policy family with `confidence=high`.
 - `EPS/PAC` PDF cohorts
 - A category should not be treated as MVP-ready merely because ingestion
@@ -1857,7 +1857,7 @@ Implementation note:
   unchanged.
 - The next operational movilidad cohort after the `UTILITARIO Y PESADOS`
   reclassification is now `financiación`, starting with the single-document guide
-  `instructivo financiacion de polizas v1.pdf` before broadening into
+  [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-8e1dcb0640de6908) before broadening into
   `suscripción`.
 - That financing baseline cohort has now completed ingestion, embeddings, and
   Qdrant indexing, but the current extraction surface collapsed to a one-token
@@ -1884,7 +1884,7 @@ Implementation note:
   `Manual Procedimiento Financiacion de polizas individuales`, so live top-k no
   longer starts with the heading-only stub.
 - The next operational transversal cohort after financing remains
-  `suscripción`, using `politicas de suscripcion de movilidad.pdf` before
+  `suscripción`, using [fuente documentada](../docs/operations/receipts/local-evidence.md#referencia-bdb82f3468b2796a) before
   broadening into other shared mobility process materials.
 - That suscripción baseline cohort is now operationally onboarded through
   ingestion, embeddings, and Qdrant indexing, using the existing PDFium
@@ -2066,22 +2066,13 @@ Implementation note:
 
 # Post-Completion Follow-On Work
 
-All roadmap phases through `Phase 19` are complete. The next approved work, if
-it remains inside the current MVP boundary rather than expanding scope, should
-start from:
+All roadmap phases through `Phase 19` are complete. The initial
+post-completion `mvp-go-live-operational-baseline` is complete at
+[`docs/mvp-go-live.md`](../docs/mvp-go-live.md). Subsequent follow-ons remain
+bounded by the current MVP posture and the owner decision recorded below.
 
-- `mvp-go-live-operational-baseline`
+Current status (dated evidence and older snapshots remain historical):
 
-That follow-on slice should consolidate the current deterministic release gate,
-hosted smoke checks, rollback posture, and corpus-update/operator baseline into
-one explicit MVP go-live surface.
-
-Current status:
-
-- `mvp-go-live-operational-baseline` is now complete through
-  `docs/mvp-go-live.md`, which consolidates the release gate, hosted smoke,
-  rollback posture, corpus-update workflow, and shipped supported-category set
-  for the current MVP.
 - `spaces-citation-accordion-and-wide-table-usability` is now complete:
   - the public Gradio UI now keeps `Respuesta sugerida` as the primary visible
     answer surface while moving `Citas clave` into a compact collapsed
@@ -2091,17 +2082,41 @@ Current status:
     sticky first column, preserving readability without shrinking the font;
   - the slice stays UI-only and preserves the current backend response
     contracts.
-- `operational-readiness` remains pending product documentation follow-on
-  (`YINI-OPERATIONAL-READINESS-001`): it inventories the existing
-  `make test-release` gate and declared provider seams. A separate selected
-  local corpus/evaluation/smoke run recorded on 2026-10-07 passed 40 tests,
-  failed 0, and deselected 24; the full `make test-release` gate remains
-  unrun. Its recovery attempt retained a capture-budget control deviation and
-  stopped before documentary edits; the new documentation candidate awaits
-  independent review and owner disposition. It proposes a separately
-  authorized external protocol, adds no product feature, does not duplicate
-  `docs/mvp-go-live.md`, and does not assert current provider, hosted, corpus,
-  answer-quality, or release health.
+- The separate `YINI-OPERATIONAL-READINESS-001` follow-on remains bounded
+  operational documentation, not a product or provider-readiness claim. The
+  October snapshot that labeled its status “current” is historical:
+  `RECOVERY-2` recorded a selected local suite with 40 passed, 0 failed, and
+  24 deselected; `make test-release` was not invoked then. That attempt
+  retained a capture-budget control deviation. The other October `IMPL-3`
+  attempt reported groups 1–3 at 28/15/93 passes, group 4 at 262 passed and
+  21 failed, and affected checks later passed 111 after a scoped correction.
+  It produced no single clean four-group release result. Later,
+  `YINI-LOCAL-CORPUS-REGRESSION-09` recorded
+  436 passes across the four release groups and 9/9 queries plus 25/25 controls
+  for its bounded corpus context; the owner accepted that local
+  evidence with the initial regression still classified `INCOMPLETO`.
+  A separate subsequent Renta check completed 24 local sends (14 positive,
+  10 negative). These later results do not rewrite the October attempts or
+  establish provider, hosted, current-corpus, answer-quality, or production
+  readiness. See the [dated validation record](2026-09-15-operational-readiness/validation.md#recovery-2-corpus-evaluation-receipt--2026-10-07)
+  and the [current execution state](../docs/operations/execution-state.md#current-scoped-summary--2026-12-01).
+- `M01–M10` has a separately accepted `FULL_PASS` for its ten synthetic
+  cases and reviewed context (`read=768`), with zero provider calls. This is
+  local deterministic evidence only; generated-answer semantics, grounding,
+  human review of that run, and the real corpus remain `NOT_RUN`.
+- `G02` v2 is a signed, accepted six-answer synthetic window (`6/6 PASS`).
+  It does not amend G02 v1's historical `5/6 FAIL` and failed calibration.
+  Keep the two windows and their evidence separate in
+  [current execution state](../docs/operations/execution-state.md#current-scoped-summary--2026-12-01).
+- Five accepted local corpus closes now cover Protección Digital Empresas,
+  Bovino y Bufalino, Renta Diaria, Mascotas, and RC Parqueaderos. Their
+  physical-page citations, and RC's product-clarification behavior, remain local
+  evidence; the current validity of the source PDFs is unconfirmed. The
+  cumulative regression values above cover only the first four lots (PDE,
+  Bovino, Renta, and Mascotas); RC Parqueaderos is a separate local close.
+  Do not extrapolate these results to policy validity or product readiness.
+  The [current execution-state summary](../docs/operations/execution-state.md#current-scoped-summary--2026-12-01)
+  owns the accepted details and the next decision: select the next lot.
 - `staged-preflight-and-publication` is the bounded governance follow-on:
   C1 observer bytes were owner-accepted after R2 `NARROW_DELTA PASS`, with
   69 local deterministic tests. O1 canonical adoption has received owner
@@ -2113,13 +2128,15 @@ Current status:
   readiness claim or standing Git/publication authority.
 - W-O1 coverage-selection adoption (`YINI-W3-ADOPTION-1`) is received on
   `2026-10-30` through
-  [master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd), after
+  [master dispatch](../docs/operations/receipts/local-evidence.md#referencia-4311928311422fb9), after
   its separate four-axis independent documentary
-  [review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+  [review](../docs/operations/receipts/local-evidence.md#referencia-6661fd9d169ccfcc) reported
   `FULL_PASS` without P0–P3 findings or gaps. The
   [executor workflow](../docs/agents/executor-workflow.md#v3-coverage-selection--adopted-2026-10-30)
   owns the adopted selection; [execution state](../docs/operations/execution-state.md#current-scoped-summary--2026-10-30)
-  owns current semantics and the next narrow review of the activation delta.
+  was the current semantic snapshot on 2026-10-30; it is historical now.
+  The [current execution state](../docs/operations/execution-state.md#current-scoped-summary--2026-12-01)
+  owns current semantics and the next owner decision.
   W-O1 remains rung 1 documentary evidence. W-I1/W-R1's accepted 94/88 local
   checks do not establish live v3 integration or provider readiness. Final
   F1–F3 package acceptance, F4, other inactive mechanism/runbook bodies and
@@ -2162,9 +2179,9 @@ Current status:
   documentary review and owner acceptance. F4 and final F1–F3 package
   acceptance remain pending; completed freeze/routing assessments need no
   repeat merely for closeout. Their historical report is
-  `/private/tmp/yini-final-review-20261003.md`; W-R1's gap closure preserves
+  [constancia local](../docs/operations/receipts/local-evidence.md#referencia-0c550aaab3d904fa); W-R1's gap closure preserves
   that report's original terminal result. The W-R1 review report is retained at
-  `/private/tmp/yini-w3-independent-review-20261003.md` (SHA-256
+  [constancia local](../docs/operations/receipts/local-evidence.md#referencia-f0139ece749fe783) (SHA-256
   `fc1fd0ad5e0164fc9d1486952e01a4ea66ab348c81a4df98aa8441d9221cf5de`);
   this pointer is evidence provenance, not a receipt or authority.
   This pointer does not close the roadmap or assert product

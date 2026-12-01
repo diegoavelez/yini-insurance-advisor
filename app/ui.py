@@ -28,6 +28,7 @@ from rag.ingestion import (
     qdrant_backend_is_available,
     validate_embedding_settings,
 )
+from rag.physical_citation_pages import resolve_citation_presentation
 
 APP_TITLE = "Yini"
 APP_DESCRIPTION = (
@@ -485,24 +486,32 @@ def format_citations(citations: list[Citation]) -> str:
     if not citations:
         return "No hay citas disponibles."
 
-    def compact_quote_preview(quote: str) -> str:
-        normalized_quote = " ".join(quote.split())
-        if len(normalized_quote) <= 220:
-            return normalized_quote
-        return normalized_quote[:217].rstrip() + "..."
-
     lines: list[str] = []
     for index, citation in enumerate(citations, start=1):
-        parts = [f"**{citation.document_name}**"]
-        if citation.section:
-            parts.append(f"sección: {citation.section}")
+        presentation = resolve_citation_presentation(citation)
+        document_name = citation.document_name
+        section = citation.section
+        if presentation is not None:
+            document_name = presentation.document_name or document_name
+            section = presentation.section or section
+        parts = [f"**{document_name}**"]
+        if section:
+            parts.append(f"sección: {section}")
         if citation.page is not None:
             parts.append(f"página: {citation.page}")
         if citation.clause_id:
             parts.append(f"cláusula: {citation.clause_id}")
         line = f"{index}. " + " | ".join(parts)
         if citation.quote:
-            line += f"\n   Vista previa: {compact_quote_preview(citation.quote)}"
+            preview = " ".join(citation.quote.split())
+            max_chars = 220
+            if presentation is not None:
+                max_chars = presentation.max_chars
+            if len(preview) > max_chars and presentation is not None:
+                preview = " ".join(citation.quote[presentation.start:].split())
+            if len(preview) > max_chars:
+                preview = preview[: max_chars - 3].rstrip() + "..."
+            line += f"\n   Vista previa: {preview}"
         lines.append(line)
     return "\n".join(lines)
 
@@ -816,15 +825,18 @@ def build_demo_readiness_message(
     return format_readiness_state(status="ready")
 
 
-def build_retrieval_query(query: str, settings: Settings) -> RetrievalQuery:
+def build_retrieval_query(
+    query: str, settings: Settings, *, product: str | None = None
+) -> RetrievalQuery:
     """Build the typed retrieval query used by the UI backend seam."""
 
-    return RetrievalQuery(query=query, top_k=settings.top_k)
+    return RetrievalQuery(query=query, top_k=settings.top_k, filters={"product": product})
 
 
 def run_query(
     query: str,
     *,
+    product: str | None = None,
     settings: Settings | None = None,
     grounded_answer_fn=generate_grounded_answer,
 ) -> tuple[str, str, str, str, str, str, str, str, str, str, str]:
@@ -900,7 +912,7 @@ def run_query(
             top_k=None,
             support_outcome_override="unsupported_scope_refusal",
         )
-    retrieval_query = build_retrieval_query(normalized_query, resolved_settings)
+    retrieval_query = build_retrieval_query(normalized_query, resolved_settings, product=product)
     log_event(
         UI_LOGGER,
         event_type="request_started",
@@ -1024,9 +1036,11 @@ def build_query_handler(
 
     def handle_query(
         query: str,
+        product: str | None = None,
     ) -> tuple[str, str, str, str, str, str, str, str, str, str, str]:
         return run_query(
             query,
+            product=product,
             settings=settings,
             grounded_answer_fn=grounded_answer_fn,
         )
@@ -1046,7 +1060,7 @@ def build_loading_query_handler(
         grounded_answer_fn=grounded_answer_fn,
     )
 
-    def handle_query(query: str):
+    def handle_query(query: str, product: str | None = None):
         yield (
             "",
             "",
@@ -1073,7 +1087,7 @@ def build_loading_query_handler(
             answer_quality_state,
             error_state,
             status,
-        ) = sync_handler(query)
+        ) = sync_handler(query, product)
         yield (
             answer,
             citations,
@@ -1111,6 +1125,13 @@ def build_gradio_app(
         settings=resolved_settings,
         grounded_answer_fn=grounded_answer_fn,
     )
+
+    def handle_query(query: str, product: str | None = None):
+        updates = handler(query, product)
+        yield (*next(updates), None)
+        for update in updates:
+            yield (*update, gr.skip())
+
     with gr.Blocks(title=APP_TITLE, css=APP_CSS) as app:
         gr.HTML(render_shell_header(readiness_message))
 
@@ -1119,6 +1140,12 @@ def build_gradio_app(
             lines=3,
             placeholder="Pregunta por coberturas, exclusiones, procedimientos o requisitos.",
             elem_classes=["yini-query-input", "yini-composer"],
+        )
+        product_input = gr.Dropdown(
+            label="Producto (opcional)",
+            choices=[("RC Parqueaderos", "rc-parqueaderos"), ("Autos", "auto")],
+            value=None,
+            info="La selección se aplica sólo a este envío.",
         )
         gr.HTML(render_example_query_strip())
         with gr.Row():
@@ -1287,8 +1314,8 @@ def build_gradio_app(
             )
 
         submit_button.click(
-            fn=handler,
-            inputs=[query_input],
+            fn=handle_query,
+            inputs=[query_input, product_input],
             outputs=[
                 answer_output,
                 citations_output,
@@ -1302,6 +1329,7 @@ def build_gradio_app(
                 error_output,
                 loading_output,
                 status_output,
+                product_input,
             ],
             show_progress="full",
         )

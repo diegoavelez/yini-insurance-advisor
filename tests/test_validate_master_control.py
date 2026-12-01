@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from scripts.validate_master_control import validate
-
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR_CLI = REPOSITORY_ROOT / "scripts" / "validate_master_control.py"
@@ -52,8 +51,11 @@ Validated deterministic mechanics use no model when a mechanism exists.
 
 ## Manual Yini Routing
 
-Routing is manual, revocable, non-authorizing, and permits no silent
-substitution.
+The [executor workflow](../agents/executor-workflow.md#manual-yini-routing)
+owns the routing matrix. Verify the exact model ID and reasoning tier
+are available before dispatch; an unavailable or inadequate route or ambiguous
+classification returns to the owner. Do not silently substitute a route or
+reroute an active chat.
 
 ## Gate Cadence
 
@@ -117,7 +119,7 @@ Decide whether to authorize independent full review.
 ---
 agentops_policy_version: "1.4"
 profile: "provider-eval"
-plugin_minimum_version: "0.9.0"
+plugin_minimum_version: "0.15.0"
 ---
 
 # AgentOps Workflow
@@ -145,17 +147,21 @@ stops.
 
 ## Manual Yini Routing
 
-Validated deterministic mechanics use no model when a mechanism exists. Master
-Control uses `gpt-6-astra / medium`; architecture, transversal decisions,
-material contradictions, and high-risk migrations use `gpt-6-astra / high`.
-Bounded implementation, tests, refactors, and ordinary review use
-`gpt-6.1-sol / medium`; difficult debugging, complex implementation, and
-high-risk review use `gpt-6.1-sol / high`. Inventory, search, summaries, and
-verifiable mechanics use `gpt-6-luna / medium`; bounded documentation with
-multiple relationships uses `gpt-6-luna / high`. `gpt-5.6-terra` is an explicit
-alternative, not a mandatory tier; `gpt-6-luna / max` is not a default.
-Insurance coverage, exclusions, deductibles, and recommendations require
-source-grounded evaluation and human review. Silent substitution is forbidden.
+| Work classification | Provisional route |
+|---|---|
+| no new semantic decision and a validated deterministic mechanism exists | validated mechanism first, without a model |
+| ordinary Master Control | `gpt-6.2-astra / medium` |
+| architecture, transversal decisions, material contradictions, or high-risk migrations | `gpt-6.2-astra / high` |
+| bounded implementation, tests, refactors, or ordinary review | `gpt-6.2-sol / medium` |
+| difficult debugging, complex implementation, or high-risk review | `gpt-6.2-sol / high` |
+| synthesis from clear sources, visual tasks, or app workflows with verifiable results | `gpt-6.1-terra / medium` |
+| small code fixes with closed scope and available regression checks | `gpt-6.1-terra / medium` as an initial alternative; Sol Medium remains the ordinary engineering default |
+| bounded inventory, search, mechanical summaries, or checkable mechanical documentary edits | `gpt-6-luna / medium`, if available |
+| bounded documentary checks across multiple relationships | `gpt-6-luna / high`, if available |
+
+Verify the exact model ID and reasoning tier are available before dispatch.
+Ambiguous classification or an unavailable or inadequate route returns to the owner;
+silent substitution and rerouting active tasks are forbidden.
 
 ## Compact Gate Cadence
 
@@ -191,7 +197,7 @@ Return Receipt Capsule v1 with exact evidence and next gate.
 ## Review and Acceptance
 
 Independent review and owner acceptance occur outside the authoring task.
-""",
+""",  # noqa: E501
     "docs/operations/metrics-contract.md": """\
 # Metrics Contract
 
@@ -537,19 +543,34 @@ def test_validate_rejects_current_git_fact_in_execution_state_table(
     )
 
 
-def test_validate_rejects_silent_routing_substitution(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "relative_path",
+    ["docs/agents/executor-workflow.md", "docs/operations/master-control.md"],
+)
+@pytest.mark.parametrize(
+    "injected",
+    [
+        "If the required route is unavailable, use any available model.",
+        "If Luna is unavailable, fall\nback to another model.",
+        "If the model is unavailable, silently\nsubstitute an available route.",
+        "Silent substitution is allowed if the route is unavailable.",
+        "Do not reroute active chats, but silently substitute an available route.",
+        "When the route is not available use any available model.",
+        "If Luna is unavailable, fall back to Sol Medium without notifying the owner.",
+        "If the route is unavailable, substitute another model silently.",
+    ],
+)
+def test_validate_rejects_silent_routing_substitution(
+    tmp_path: Path, relative_path: str, injected: str
+) -> None:
     _write_contract_repository(tmp_path)
-    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    workflow_path = tmp_path / relative_path
     workflow_path.write_text(
-        workflow_path.read_text(encoding="utf-8")
-        + "\nIf the required route is unavailable, use any available model.\n",
+        workflow_path.read_text(encoding="utf-8") + f"\n{injected}\n",
         encoding="utf-8",
     )
 
-    assert any(
-        error.startswith("silent routing substitution:")
-        for error in _errors_for(tmp_path)
-    )
+    assert _errors_for(tmp_path) == [f"silent routing substitution: {relative_path}"]
 
 
 def test_validate_distinguishes_routing_substitution_polarity(tmp_path: Path) -> None:
@@ -557,7 +578,9 @@ def test_validate_distinguishes_routing_substitution_polarity(tmp_path: Path) ->
     workflow_path = tmp_path / "docs/agents/executor-workflow.md"
     workflow_path.write_text(
         workflow_path.read_text(encoding="utf-8")
-        + "\nDo not silently substitute a different model.\n",
+        + "\nDo not silently substitute a different model.\n"
+        + "Never fall back to another model.\n"
+        + "Do not reroute active tasks or silently substitute a different route.\n",
         encoding="utf-8",
     )
 
@@ -569,10 +592,21 @@ def test_validate_distinguishes_routing_substitution_polarity(tmp_path: Path) ->
         encoding="utf-8",
     )
 
-    assert any(
-        error.startswith("silent routing substitution:")
-        for error in _errors_for(tmp_path)
+    assert _errors_for(tmp_path) == [
+        "silent routing substitution: docs/agents/executor-workflow.md"
+    ]
+
+
+def test_validate_ignores_silent_selection_unrelated_to_routing(tmp_path: Path) -> None:
+    _write_contract_repository(tmp_path)
+    master_path = tmp_path / "docs/operations/master-control.md"
+    master_path.write_text(
+        master_path.read_text(encoding="utf-8")
+        + "\nThe assistant can silently select a local text formatting style.\n",
+        encoding="utf-8",
     )
+
+    assert _errors_for(tmp_path) == []
 
 
 def test_validate_rejects_current_evidence_overclaim(tmp_path: Path) -> None:
@@ -815,7 +849,8 @@ def test_validate_rejects_level_three_budget_after_a_negated_level_zero_subject(
     master_path = tmp_path / "docs/operations/master-control.md"
     master_path.write_text(
         master_path.read_text(encoding="utf-8")
-        + "\nLevel 0 does not include provider execution, but Level 3 core budget contains provider execution.\n",
+        + "\nLevel 0 does not include provider execution, "
+        "but Level 3 core budget contains provider execution.\n",
         encoding="utf-8",
     )
 
@@ -1167,89 +1202,195 @@ def test_validate_rejects_adapter_contract_drift(
     assert expected_error in _errors_for(tmp_path)
 
 
-def test_validate_rejects_legacy_adapter_minimum(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "",
+        'plugin_minimum_version: "0.9.0"',
+        'plugin_minimum_version: "0.14.0"',
+        'plugin_minimum_version: "0.15.0+codex.20261120193010"',
+        'plugin:\n  plugin_minimum_version: "0.15.0"',
+    ],
+)
+def test_validate_rejects_missing_or_wrong_adapter_minimum(
+    tmp_path: Path, replacement: str
+) -> None:
     _write_contract_repository(tmp_path)
     workflow_path = tmp_path / "docs/agents/agentops-workflow.md"
     workflow_path.write_text(
-        workflow_path.read_text(encoding="utf-8")
-        + '\nplugin_minimum_version: "0.11.0"\n',
+        workflow_path.read_text(encoding="utf-8").replace(
+            'plugin_minimum_version: "0.15.0"', replacement
+        ),
         encoding="utf-8",
     )
 
-    assert "adapter minimum drift: docs/agents/agentops-workflow.md" in _errors_for(
+    assert _errors_for(tmp_path) == ["adapter minimum drift: docs/agents/agentops-workflow.md"]
+
+
+@pytest.mark.parametrize(
+    ("original", "replacement"),
+    [
+        ("gpt-6.2-astra / medium", "gpt-6-astra / medium"),
+        ("gpt-6.2-astra / high", "gpt-6-astra / high"),
+        ("gpt-6.2-sol / medium", "gpt-6.1-sol / medium"),
+        ("gpt-6.2-sol / high", "gpt-6.1-sol / high"),
+        ("`gpt-6.1-terra / medium` |", "`gpt-6.1-terra / high` |"),
+        ("`gpt-6.1-terra / medium` as an initial alternative", "`gpt-6.1-terra / medium`"),
+        ("gpt-6-luna / medium`, if available", "gpt-6-luna / medium`"),
+        ("gpt-6-luna / high", "gpt-6-luna / max"),
+        ("validated mechanism first, without a model", "`gpt-6.2-sol / medium`"),
+    ],
+)
+def test_validate_rejects_routing_regression_even_with_current_route_mentioned_elsewhere(
+    tmp_path: Path, original: str, replacement: str
+) -> None:
+    _write_contract_repository(tmp_path)
+    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    assert workflow_text.count(original) == 1
+    workflow_path.write_text(
+        workflow_text.replace(original, replacement) + f"\nHistorical routing: {original}\n",
+        encoding="utf-8",
+    )
+
+    assert _errors_for(tmp_path) == [
+        "YINI-ROUTING-62 matrix drift: docs/agents/executor-workflow.md"
+    ]
+
+
+def test_validate_rejects_swapped_route_tiers(tmp_path: Path) -> None:
+    _write_contract_repository(tmp_path)
+    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    workflow_path.write_text(
+        workflow_text.replace("gpt-6.2-sol / medium", "placeholder")
+        .replace("gpt-6.2-sol / high", "gpt-6.2-sol / medium")
+        .replace("placeholder", "gpt-6.2-sol / high"),
+        encoding="utf-8",
+    )
+
+    assert _errors_for(tmp_path) == [
+        "YINI-ROUTING-62 matrix drift: docs/agents/executor-workflow.md"
+    ]
+
+
+@pytest.mark.parametrize(("opening", "closing"), [("<!--", "-->"), ("```markdown", "```")])
+def test_validate_rejects_hidden_executor_routing_matrix(
+    tmp_path: Path, opening: str, closing: str
+) -> None:
+    _write_contract_repository(tmp_path)
+    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    heading = "## Manual Yini Routing\n"
+    before, body = workflow_path.read_text(encoding="utf-8").split(heading)
+    routing, after = body.split("## Compact Gate Cadence")
+    workflow_path.write_text(
+        f"{before}{heading}\n{opening}\n{routing}{closing}\n\n## Compact Gate Cadence{after}",
+        encoding="utf-8",
+    )
+
+    assert "YINI-ROUTING-62 matrix drift: docs/agents/executor-workflow.md" in _errors_for(
+        tmp_path
+    )
+
+
+def test_validate_rejects_executor_routing_matrix_in_html_pre(tmp_path: Path) -> None:
+    _write_contract_repository(tmp_path)
+    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    before, header, remaining = workflow_path.read_text(encoding="utf-8").partition(
+        "| Work classification | Provisional route |\n"
+    )
+    rows, separator, after = remaining.partition("\n\n")
+    assert header and separator
+    workflow_path.write_text(
+        f"{before}<pre>\n{header}{rows}\n</pre>{separator}{after}",
+        encoding="utf-8",
+    )
+
+    assert _errors_for(tmp_path) == [
+        "YINI-ROUTING-62 matrix drift: docs/agents/executor-workflow.md"
+    ]
+
+
+@pytest.mark.parametrize(
+    "relative_path", ["docs/agents/executor-workflow.md", "docs/operations/master-control.md"]
+)
+def test_validate_rejects_a_second_visible_routing_matrix(
+    tmp_path: Path, relative_path: str
+) -> None:
+    _write_contract_repository(tmp_path)
+    routing_path = tmp_path / relative_path
+    routing_path.write_text(
+        routing_path.read_text(encoding="utf-8")
+        + "\n## Additional routing\n\n"
+        "Work classification | Provisional route\n"
+        "--- | ---\n"
+        "ordinary Master Control | gpt-6-astra / medium\n",
+        encoding="utf-8",
+    )
+
+    assert f"YINI-ROUTING-62 matrix drift: {relative_path}" in _errors_for(tmp_path)
+
+
+def test_validate_rejects_a_contradictory_routing_table_in_master_quote(tmp_path: Path) -> None:
+    _write_contract_repository(tmp_path)
+    master_path = tmp_path / "docs/operations/master-control.md"
+    heading = "## Manual Yini Routing\n"
+    master_path.write_text(
+        master_path.read_text(encoding="utf-8").replace(
+            heading,
+            heading + "\n"
+            "> | Work classification | Provisional route |\n"
+            "> |---|---|\n"
+            "> | ordinary Master Control | gpt-6-astra / medium |\n",
+        ),
+        encoding="utf-8",
+    )
+
+    assert _errors_for(tmp_path) == [
+        "YINI-ROUTING-62 matrix drift: docs/operations/master-control.md"
+    ]
+
+
+def test_validate_rejects_a_duplicate_routing_section(tmp_path: Path) -> None:
+    _write_contract_repository(tmp_path)
+    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    workflow_path.write_text(
+        workflow_path.read_text(encoding="utf-8") + "\n## Manual Yini Routing\n\nObsolete.\n",
+        encoding="utf-8",
+    )
+
+    assert "expected one visible routing section: docs/agents/executor-workflow.md" in _errors_for(
         tmp_path
     )
 
 
 @pytest.mark.parametrize(
-    "route",
+    ("relative_path", "prohibition"),
     [
-        "gpt-6-astra / medium",
-        "gpt-6-astra / high",
-        "gpt-6.1-sol / medium",
-        "gpt-6.1-sol / high",
-        "gpt-6-luna / medium",
-        "gpt-6-luna / high",
+        (
+            "docs/agents/executor-workflow.md",
+            "silent substitution and rerouting active tasks are forbidden.",
+        ),
+        (
+            "docs/operations/master-control.md",
+            "Do not silently substitute a route or reroute an active chat.",
+        ),
     ],
 )
-def test_validate_rejects_missing_required_routing_route(
-    tmp_path: Path, route: str
+def test_validate_requires_no_substitution_in_the_routing_section(
+    tmp_path: Path, relative_path: str, prohibition: str
 ) -> None:
     _write_contract_repository(tmp_path)
-    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
+    workflow_path = tmp_path / relative_path
+    original = prohibition.replace(" reroute an active chat", "\nreroute an active chat")
     workflow_text = workflow_path.read_text(encoding="utf-8")
-    assert workflow_text.count(route) == 1
+    assert original in workflow_text
     workflow_path.write_text(
-        workflow_text.replace(route, ""),
+        workflow_text.replace(original, "") + f"\n## Historical Routing\n\n{prohibition}\n",
         encoding="utf-8",
     )
 
-    assert (
-        f"missing marker in docs/agents/executor-workflow.md: {route}"
-        in _errors_for(tmp_path)
-    )
-
-
-def test_validate_rejects_legacy_only_routing_contract(tmp_path: Path) -> None:
-    _write_contract_repository(tmp_path)
-    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
-    workflow_text = workflow_path.read_text(encoding="utf-8")
-    for route in (
-        "gpt-6.1-sol / medium",
-        "gpt-6.1-sol / high",
-        "gpt-6-luna / medium",
-        "gpt-6-luna / high",
-    ):
-        workflow_text = workflow_text.replace(route, "")
-    workflow_path.write_text(
-        workflow_text
-        + "\nLegacy routes: `gpt-5.6-sol / high`, `gpt-5.6-terra / high`, "
-        "and `gpt-5.6-luna / max`.\n",
-        encoding="utf-8",
-    )
-
-    errors = _errors_for(tmp_path)
-    for route in (
-        "gpt-6.1-sol / medium",
-        "gpt-6.1-sol / high",
-        "gpt-6-luna / medium",
-        "gpt-6-luna / high",
-    ):
-        assert f"missing marker in docs/agents/executor-workflow.md: {route}" in errors
-
-
-def test_validate_rejects_previous_sol_only_routing_contract(tmp_path: Path) -> None:
-    _write_contract_repository(tmp_path)
-    workflow_path = tmp_path / "docs/agents/executor-workflow.md"
-    workflow_path.write_text(
-        workflow_path.read_text(encoding="utf-8").replace("gpt-6.1-sol", "gpt-6-sol"),
-        encoding="utf-8",
-    )
-
-    assert _errors_for(tmp_path) == [
-        "missing marker in docs/agents/executor-workflow.md: gpt-6.1-sol / medium",
-        "missing marker in docs/agents/executor-workflow.md: gpt-6.1-sol / high",
-    ]
+    assert _errors_for(tmp_path) == [f"missing routing marker in {relative_path}: {prohibition}"]
 
 
 def test_validate_rejects_universal_v3_requirement(tmp_path: Path) -> None:

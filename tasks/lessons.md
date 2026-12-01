@@ -9,17 +9,17 @@ seven-path candidate or grant any Git action.
 
 The historical references for this record are:
 
-- G1: `01a09af9-f49c-7083-a6e6-b80e59cfd505`
-- G2: `01a09afc-fc1d-76b0-9156-13f474136c23`
-- G3: `01a09d44-8849-7ed3-8a15-9b8653179c40`
-- H4: `01a09d4a-ec90-70a3-a252-e7632780064a`
+- G1: [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-99a07c0b52352186)
+- G2: [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-705c93f6d767253f)
+- G3: [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-0e6a8a2bd99aa5cd)
+- H4: [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-3f566efc384c90e7)
 
 These IDs are historical references only. They grant no replay, validation,
 correction, review, Git, or successor authority.
 
 ## AOPS-012 RH4: exact executable invocation
 
-RH4 task `01a09d50-2468-7e41-9073-a243f5c4b2ad` ended in
+RH4 task [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-acb89aca365b6b82) ended in
 `INVOCATION_ERROR`: it received the shorthand `repo/.venv/bin/python` and
 executed that literal path, which did not exist. The cause was ambiguity in
 the master handoff plus the absence of an exact executable check; this is not
@@ -75,7 +75,7 @@ an independent PASS or any acceptance, Git, provider, or publication evidence.
 
 ## Executor role and checkout boundary
 
-R1H1 task `01a0a559-3689-73a1-b6cb-0a5044afbc0a` issued `create_thread` with
+R1H1 task [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-a48028803e017a4f) issued `create_thread` with
 explicit worktree/working-tree selection despite its no-delegation grant;
 only a provisional clientThreadId was observed. Keep dispatch with master,
 retain the executor role after reading master instructions, and check physical
@@ -88,7 +88,7 @@ if observed runtime controls supersede the documented contractual boundary.
 
 ## Defensive parsing for read-only tool capture
 
-R1 task `01a0a573-b12e-7422-8483-86d8836e10ec` repeated a harness pattern:
+R1 task [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-897d1122ad5c5b51) repeated a harness pattern:
 an unconditional `JSON.parse` converted a non-JSON `read_thread` error into
 `SyntaxError: Unexpected token 'r', "read_threa"... is not valid JSON` and
 terminated the FULL review. Prevent recurrence by emitting response format,
@@ -117,7 +117,7 @@ required source, renews a grant, or turns an incomplete capture into PASS.
 
 ## Capture size versus evidence completeness — 2026-09-17
 
-Readiness review `01a0aa84-dcc1-76a2-99bf-5ad15c098afe` stopped after an
+Readiness review [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-9182678af7bca8e7) stopped after an
 authorized diff exceeded its explicit 100-line capture grant. That historical
 STOP remains valid history. The recurring documentary mechanism combined a
 hard line cap with an unpaginated diff invocation, then supplied an externally
@@ -135,12 +135,12 @@ evidence does not promise future compliance or zero failures.
 
 ## O1 harness recovery — 2026-09-30
 
-O1-R1 `01a0ef82-e632-72b3-952b-1ffe79b31b67` failed because `/usr/bin/realpath`
+O1-R1 [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-660435087cbb40f9) failed because `/usr/bin/realpath`
 was unavailable and a later command's exit status masked the failure. O1
-recovery `01a0efe3-3ee2-7cc3-9763-af19f3e1ad32` compared diff hunks and
+recovery [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-5d2ebfb28581edcc) compared diff hunks and
 added/removed-line lists from `difflib` with `nativefileChange`; different
 blank-line alignment does not prove different file content. The documenter
-`01a0f009-3793-7dc0-959e-d7c3451a9d8e` reported an `apply_patch` context
+[referencia interna](../docs/operations/receipts/local-evidence.md#referencia-4ee34c52142a88c3) reported an `apply_patch` context
 mismatch. A later hash confirms the file was intact, but the master did not
 receive native patch output, so that report is not native observed evidence.
 
@@ -154,7 +154,7 @@ retry or repair budgets only when the owner authorizes them. This documentation
 is neither a guarantee of compliance nor an automatic test. Prune it when a
 stable mechanism and regression evidence cover these causes.
 
-In review `01a0f2d3-69ad-77c2-9e6e-897f170b3025`, postflight command
+In review [referencia interna](../docs/operations/receipts/local-evidence.md#referencia-c453aee99093ca3e), postflight command
 `exec-8aa31879-35f7-4bcd-a0bf-34da9bfd7600` compared complete `stat_result`
 values after checking file identities; its assertion failed without identifying
 the differing field. The evidence does not show that `atime` differed or rule
@@ -166,3 +166,33 @@ identity/race checks; do not weaken the oracle or add whole-`stat_result`, hunk
 identity, or timestamp equality as a new condition. The STOP remains in force;
 this harness failure does not demonstrate a product defect, and this lesson is
 not a guarantee.
+
+## G01 documentary evidence capture — 2026-11-09
+
+The first G01 emission reused a capture key and received `master-control`
+text where it expected hashes. The assertion stopped emission before the
+first file. The replacement checked named inputs, paths, and hashes before
+writing, then read back all four retained files. The matrix delta review
+discarded a separate row count that mixed case rows with score rows and
+verified the sections directly.
+
+Check tool argument schemas and bind each capture to a named source, range,
+and expected shape before writing. Resolve relative manifest entries from
+their declared root. Capture named sections within the tool's per-item and
+total limits. `read_thread` rejected a request above 20,000 characters per
+item, and the retained command still cut off at M08. Preserve complete
+documents promptly with exclusive creation at an authorized destination and
+verify the stored bytes. Record auxiliary capture errors separately from
+candidate findings. Within the original read allowance, fill gaps with
+bounded reads and reuse verified evidence without replaying effects or tests.
+Keep denial, drift, unknown effects, and mechanism failures terminal.
+
+The historical capture recovered text through M07. The emitted document
+identifies the reconstruction from M08 onward using
+the terminal return, retained captures, and pinned matrix v2. That record
+supports documentary provenance and integrity only. Consolidate this entry
+when canonical guidance and verified regression evidence cover capture-key
+collisions, section-scoped capture, and durable readback.
+
+[G01 emission](../docs/operations/receipts/local-evidence.md#referencia-4bc2ee36d0c758a4)
+and [matrix delta review](../docs/operations/receipts/local-evidence.md#referencia-01c289b6ed384cdc).

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from functools import lru_cache
 from pathlib import Path
@@ -22,6 +23,47 @@ from rag.term_equivalences import (
 )
 
 DEFAULT_CHUNK_DIR = "data/processed/chunks"
+
+_RENTA_ADMISSION = re.compile(
+    r"\b(?:ingres\w*|admi\w*|afilia\w*|contrat\w*|acept\w*|entrar)\b"
+)
+_RENTA_DEFINITION = re.compile(r"\bcotizantes?\s+(?:y|o)\s+(?:los?\s+)?beneficiarios?\b")
+
+
+def build_renta_clause_recall_terms(subject: str) -> list[str]:
+    """Map admission and definition wording to the labels used by these policies."""
+
+    normalized = normalize_equivalence_text(subject)
+    terms = []
+    if re.search(r"\b(?:edad|anos)\b", normalized) and _RENTA_ADMISSION.search(normalized):
+        terms.append("edad de ingreso")
+    if _RENTA_DEFINITION.search(normalized):
+        terms.extend(("cotizante y beneficiario", "definiciones"))
+    return terms
+
+
+_RC_DOCUMENT_TERMS = (
+    (r"\b(?:alquil\w*|arrend\w*)\b", ("arrendamiento",)),
+    (
+        r"\bvehiculos? (?:sustitutos?|de reemplazo)\b",
+        ("vehículo sustituto", "extensiones", "cobertura se inicia", "a partir", "máximo de"),
+    ),
+    (r"\bpruebas? de ruta\b", ("prueba de ruta", "límite")),
+    (r"\bparqueaderos?\b", ("parqueadero", "actividad principal")),
+    (r"\b(?:registro|registr\w+|tiempo minimo|operando)\b", ("mínimo de tiempo", "registrado")),
+    (r"\b(?:conyuge|lesiones?)\b", ("lesiones a", "animales", "cónyuge")),
+    (r"\b(?:estudiantes?|practicantes?)\b", ("estudiante", "medicina veterinaria")),
+)
+
+
+def build_rc_document_recall_terms(query: str) -> list[str]:
+    """Bridge wording differences between RC questions and document passages."""
+
+    normalized = normalize_equivalence_text(query)
+    return [
+        term for pattern, terms in _RC_DOCUMENT_TERMS if re.search(pattern, normalized)
+        for term in terms
+    ]
 
 
 def build_hybrid_recall_terms(
@@ -152,7 +194,7 @@ def load_local_chunk_corpus(chunk_dir: str = DEFAULT_CHUNK_DIR) -> tuple[ChunkRe
 
 
 def chunk_record_matches_filters(
-    chunk_record: ChunkRecord,
+    chunk_record: ChunkRecord | RetrievedChunk,
     filters: object,
     *,
     term_equivalences: TermEquivalenceSet,
@@ -268,6 +310,7 @@ def retrieve_local_lexical_candidates(
     term_equivalences: TermEquivalenceSet,
     matched_expansion_rules: Sequence[object],
     candidate_limit: int,
+    extra_lexical_terms: Sequence[str] = (),
     load_local_chunk_corpus_fn: Callable[[], Sequence[ChunkRecord]] = load_local_chunk_corpus,
 ) -> list[RetrievedChunk]:
     """Return deterministic local lexical candidates for comparison-oriented queries."""
@@ -279,6 +322,7 @@ def retrieve_local_lexical_candidates(
         retrieval_query.query,
         matched_expansion_rules=matched_expansion_rules,
     )
+    lexical_terms.extend(extra_lexical_terms)
     if not lexical_terms:
         lexical_terms = build_individual_financing_hybrid_recall_terms(
             retrieval_query.query
@@ -295,6 +339,12 @@ def retrieve_local_lexical_candidates(
         return []
 
     scored_candidates: list[tuple[float, int, RetrievedChunk]] = []
+    preferred_terms_by_type: dict[str, set[str]] = {}
+    for rule in matched_expansion_rules:
+        if rule.preferred_document_type is not None:
+            preferred_terms_by_type.setdefault(rule.preferred_document_type, set()).update(
+                rule.append_terms
+            )
     for index, chunk_record in enumerate(load_local_chunk_corpus_fn()):
         if not chunk_record_matches_filters(
             chunk_record,
@@ -307,6 +357,12 @@ def retrieve_local_lexical_candidates(
             query=retrieval_query.query,
             lexical_terms=lexical_terms,
         )
+        # Title overlap alone does not qualify for the documented source preference.
+        if chunk_record.document_type is not None and any(
+            query_contains_equivalent_phrase(chunk_record.text, term)
+            for term in preferred_terms_by_type.get(chunk_record.document_type, ())
+        ):
+            lexical_score += 2.0
         if lexical_score <= 0:
             continue
         scored_candidates.append(

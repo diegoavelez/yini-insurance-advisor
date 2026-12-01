@@ -4,8 +4,9 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import re
+from itertools import groupby
+from pathlib import Path
 
 REQUIRED_FILES = (
     "AGENTS.md",
@@ -69,13 +70,6 @@ REQUIRED_MARKERS = {
         "## Execution Rules",
         "## Return Contract",
         "## Review and Acceptance",
-        "gpt-6-astra / medium",
-        "gpt-6-astra / high",
-        "gpt-6.1-sol / medium",
-        "gpt-6.1-sol / high",
-        "gpt-6-luna / medium",
-        "gpt-6-luna / high",
-        "Silent substitution is forbidden.",
         "## Owner Gates and Lifecycle Bundles",
         "## Retry and Harness Contingencies",
         "## CompactHandoff Selection",
@@ -85,7 +79,6 @@ REQUIRED_MARKERS = {
     "docs/agents/agentops-workflow.md": (
         'agentops_policy_version: "1.4"',
         'profile: "provider-eval"',
-        'plugin_minimum_version: "0.9.0"',
         "CompactHandoff is optional and explicit",
     ),
     "docs/operations/metrics-contract.md": (
@@ -136,10 +129,79 @@ TRANSIENT_GIT_FACT = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+ROUTING_MATRIX = (
+    "| Work classification | Provisional route |",
+    "|---|---|",
+    "| no new semantic decision and a validated deterministic mechanism exists "
+    "| validated mechanism first, without a model |",
+    "| ordinary Master Control | `gpt-6.2-astra / medium` |",
+    "| architecture, transversal decisions, material contradictions, or high-risk migrations "
+    "| `gpt-6.2-astra / high` |",
+    "| bounded implementation, tests, refactors, or ordinary review | `gpt-6.2-sol / medium` |",
+    "| difficult debugging, complex implementation, or high-risk review | `gpt-6.2-sol / high` |",
+    "| synthesis from clear sources, visual tasks, or app workflows with verifiable results "
+    "| `gpt-6.1-terra / medium` |",
+    "| small code fixes with closed scope and available regression checks "
+    "| `gpt-6.1-terra / medium` as an initial alternative; "
+    "Sol Medium remains the ordinary engineering default |",
+    "| bounded inventory, search, mechanical summaries, "
+    "or checkable mechanical documentary edits "
+    "| `gpt-6-luna / medium`, if available |",
+    "| bounded documentary checks across multiple relationships "
+    "| `gpt-6-luna / high`, if available |",
+)
+
+EXECUTOR_ROUTING_MARKERS = (
+    "Verify the exact model ID and reasoning tier are available before dispatch.",
+    "Ambiguous classification or an unavailable or inadequate route returns to the owner;",
+    "silent substitution and rerouting active tasks are forbidden.",
+)
+
+MASTER_ROUTING_MARKERS = (
+    "../agents/executor-workflow.md#manual-yini-routing)",
+    "Verify the exact model ID and reasoning tier are available before dispatch;",
+    "an unavailable or inadequate route or ambiguous classification returns to the owner.",
+    "Do not silently substitute a route or reroute an active chat.",
+)
+
+INACTIVE_ROUTING_MARKDOWN = re.compile(
+    r"<!--.*?(?:-->|\Z)"
+    r"|^ {0,3}(?P<fence>(?P<fence_char>[`~])(?P=fence_char){2,})[^\n]*\n"
+    r".*?(?:^ {0,3}(?P=fence)(?P=fence_char)*[ \t]*$|\Z)",
+    re.DOTALL | re.MULTILINE,
+)
+ROUTING_SECTION = re.compile(
+    r"^ {0,3}##[ \t]+Manual Yini Routing[ \t]*\n(.*?)(?=^ {0,3}#{1,2}[ \t]+|\Z)",
+    re.DOTALL | re.MULTILINE,
+)
+MARKDOWN_PRE_BLOCK = re.compile(
+    r"^ {0,3}<pre(?=[ \t\n>/]).*?(?:</pre[ \t]*>[^\n]*|\Z)",
+    re.DOTALL | re.MULTILINE | re.IGNORECASE,
+)
+MARKDOWN_QUOTE_PREFIX = re.compile(r"(?: {0,3}>[ \t]?)*")
+MARKDOWN_TABLE = re.compile(
+    r"^(?P<header> {0,3}\S[^\n]*\|[^\n]*)\n"
+    r" {0,3}\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)+\|?[ \t]*$"
+    r"(?:\n {0,3}\S[^\n]*\|[^\n]*)*",
+    re.MULTILINE,
+)
+ROUTING_MODEL = re.compile(r"\b(?:gpt-\d|(?:astra|sol|terra|luna) (?:medium|high|max)\b)", re.I)
+
+ROUTING_TARGET = (
+    r"(?:(?:(?:a|an|the|any|available|alternate|alternative|another|different|other) )*"
+    r"(?:model|route)|gpt-[\w.-]+|(?:astra|sol|terra|luna)(?: (?:medium|high|max))?|host default)"
+)
 SILENT_ROUTING_SUBSTITUTION = re.compile(
-    r"(?:use any available model|fallback to (?:an? )?(?:available|other) model|"
-    r"^(?!\s*(?:[-*]\s*)?do not silently substitute\b).*?\bsilently substitute\b)",
-    re.IGNORECASE | re.MULTILINE,
+    r"\b(?:use any available model|"
+    rf"(?:silently )?fall\s*back to {ROUTING_TARGET}|"
+    rf"silently (?:substitute|switch to|select) {ROUTING_TARGET}|"
+    rf"(?:substitute|switch to|select) {ROUTING_TARGET} silently|"
+    r"silent substitution (?:and rerouting active tasks )?"
+    r"(?:is |are |may be )?(?:allowed|permitted|acceptable))\b"
+)
+ROUTING_PROHIBITION = re.compile(
+    r"\b(?:(?:do|must|should|may) not|cannot|never) "
+    r"(?:reroute (?:an )?active (?:tasks?|chats?) (?:and|or) )?$"
 )
 
 CURRENT_EVIDENCE_OVERCLAIM = re.compile(
@@ -407,14 +469,11 @@ ADAPTER_FIELD_DRIFT = (
         "adapter profile drift",
         re.compile(r'^profile:\s*"(?!provider-eval"$)[^"]+"\s*$', re.MULTILINE),
     ),
-    (
-        "adapter minimum drift",
-        re.compile(
-            r'^plugin_minimum_version:\s*"(?!0\.9\.0"$)[^"]+"\s*$',
-            re.MULTILINE,
-        ),
-    ),
 )
+
+ADAPTER_MINIMUM = '"0.15.0"'
+ADAPTER_MINIMUM_FIELD = re.compile(r"^([ \t]*)plugin_minimum_version[ \t]*:([^\n]*)", re.MULTILINE)
+ADAPTER_FRONTMATTER = re.compile(r"\A---\n(.*?)\n---[ \t]*(?:\n|$)", re.DOTALL)
 
 RECEIPT_INDEX_ENTRY_MARKERS = (
     "receipt_id",
@@ -450,6 +509,68 @@ def _contains_required_marker(text: str, marker: str) -> bool:
         pattern_parts.append(re.escape(part))
 
     return re.search("".join(pattern_parts), text) is not None
+
+
+def _routing_tables(text: str) -> list[tuple[str, ...]]:
+    lines_by_quote_depth = []
+    for line in MARKDOWN_PRE_BLOCK.sub("\n", text).splitlines(keepends=True):
+        quote = MARKDOWN_QUOTE_PREFIX.match(line)[0]
+        lines_by_quote_depth.append((quote.count(">"), line[len(quote) :]))
+
+    tables = []
+    for depth, lines in groupby(lines_by_quote_depth, key=lambda entry: entry[0]):
+        block = "".join(line for _, line in lines)
+        if depth:
+            block = INACTIVE_ROUTING_MARKDOWN.sub("\n", block)
+            block = MARKDOWN_PRE_BLOCK.sub("\n", block)
+        # Quoted tables count toward uniqueness while retaining their container.
+        prefix = ">" * depth
+        tables.extend(
+            tuple(prefix + re.sub(r"\s+", " ", line.strip()) for line in table[0].splitlines())
+            for table in MARKDOWN_TABLE.finditer(block)
+            if ROUTING_MODEL.search(table[0])
+            or re.search(r"\b(?:routing|route|model)\b", table["header"], re.IGNORECASE)
+        )
+    return tables
+
+
+def _routing_errors(
+    text: str, relative_path: str, markers: tuple[str, ...], *, owns_matrix: bool
+) -> list[str]:
+    visible = INACTIVE_ROUTING_MARKDOWN.sub(lambda match: "\n" * match[0].count("\n"), text)
+    sections = ROUTING_SECTION.findall(visible)
+    if len(sections) != 1:
+        return [f"expected one visible routing section: {relative_path}"]
+
+    section = sections[0]
+    errors = [
+        f"missing routing marker in {relative_path}: {marker}"
+        for marker in markers
+        if not _contains_required_marker(section, marker)
+    ]
+    expected_tables = [ROUTING_MATRIX] if owns_matrix else []
+    if _routing_tables(visible) != expected_tables or _routing_tables(section) != expected_tables:
+        errors.append(f"YINI-ROUTING-62 matrix drift: {relative_path}")
+
+    for clause in _normalized_contract_clauses(visible):
+        clause = clause.replace("`", "")
+        if any(
+            not ROUTING_PROHIBITION.search(clause[: match.start()])
+            for match in SILENT_ROUTING_SUBSTITUTION.finditer(clause)
+        ):
+            errors.append(f"silent routing substitution: {relative_path}")
+            break
+    return errors
+
+
+def _has_current_adapter_minimum(text: str) -> bool:
+    frontmatter = ADAPTER_FRONTMATTER.match(text)
+    return (
+        frontmatter is not None
+        and ADAPTER_MINIMUM_FIELD.search(frontmatter[1]) is not None
+        and [(indent, value.strip()) for indent, value in ADAPTER_MINIMUM_FIELD.findall(text)]
+        == [("", ADAPTER_MINIMUM)]
+    )
 
 
 def _receipt_index_errors(text: str) -> list[str]:
@@ -578,11 +699,15 @@ def validate(repo: Path) -> list[str]:
 
     workflow_path = "docs/agents/executor-workflow.md"
     workflow_text = loaded_text.get(workflow_path, "")
-    substitution_match = SILENT_ROUTING_SUBSTITUTION.search(workflow_text)
-    if substitution_match:
-        errors.append(
-            "silent routing substitution: "
-            f"{workflow_path}:{_line_number(workflow_text, substitution_match)}"
+    if workflow_path in loaded_text:
+        errors.extend(
+            _routing_errors(
+                workflow_text, workflow_path, EXECUTOR_ROUTING_MARKERS, owns_matrix=True
+            )
+        )
+    if master_path in loaded_text:
+        errors.extend(
+            _routing_errors(master_text, master_path, MASTER_ROUTING_MARKERS, owns_matrix=False)
         )
 
     overclaim_match = CURRENT_EVIDENCE_OVERCLAIM.search(state_text)
@@ -622,6 +747,8 @@ def validate(repo: Path) -> list[str]:
     for error_name, pattern in ADAPTER_FIELD_DRIFT:
         if pattern.search(adapter_text):
             errors.append(f"{error_name}: {adapter_path}")
+    if adapter_path in loaded_text and not _has_current_adapter_minimum(adapter_text):
+        errors.append(f"adapter minimum drift: {adapter_path}")
     return errors
 
 

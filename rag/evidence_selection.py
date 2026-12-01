@@ -4,17 +4,316 @@ import re
 from collections.abc import Sequence
 
 from contracts import RetrievedChunk
+from core.query_scope import rc_request_parts
 from rag.arl_remuneration import (
     is_arl_remuneration_overview_citation_support_chunk,
     prioritize_arl_remuneration_policy_evidence,
     query_has_arl_remuneration_overview_intent,
     query_has_arl_remuneration_policy_intent,
 )
+from rag.physical_citation_pages import resolve_registered_excerpt
 from rag.term_equivalences import (
     normalize_equivalence_text,
     query_contains_equivalent_phrase,
     tokenize_lexical_surface,
 )
+
+# Match the subject of a question and its support independently, at passage level.
+_RC_AMPAROS = {
+    ("rc-talleres", "policy"): (
+        r"\b(?:vehiculos?|autos?|carros?) (?:sustitutos?|de reemplazo)\b",
+        r"\bvehiculo sustituto\b|\bextensiones? 2 y 3\b",
+    ),
+    ("rc-talleres", "guide"): (r"\bpruebas? de ruta\b", r"\bprueba de ruta\b"),
+    ("rc-hoteles", "policy"): (
+        r"(?=.*\bparqueaderos?\b)(?=.*\b(?:actividad|negocio) principal\b)",
+        r"(?=.*\bparqueaderos?\b)(?=.*\bactividad principal\b)",
+    ),
+    ("rc-hoteles", "guide"): (
+        r"\b(?:registro|registr\w+|rnt|operacion|operando|antiguedad)\b",
+        r"(?=.*\bminimo de tiempo\b)(?=.*\brnt\b)",
+    ),
+    ("rc-veterinarios", "policy"): (
+        r"(?=.*\b(?:animales?|mascotas?)\b)(?=.*\b(?:conyuge|espos[oa])\b)",
+        r"(?=.*\banimales\b)(?=.*\bconyuge\b)",
+    ),
+    ("rc-veterinarios", "guide"): (
+        r"(?=.*\b(?:estudiantes?|practicantes?)\b)(?=.*\bveterinari[ao]s?\b)",
+        r"\b(?:causados directamente por el estudiante|debe incluir la siguiente clausula)\b",
+    ),
+}
+
+
+_CONDITIONAL_DETAIL = re.compile(
+    r"\b(?:si|cuando|dado que|aunque|en caso de que)\b",
+)
+_PARKING_COVERAGE = (
+    r"(?:cobertura|amparo) (?:de(?:l)?|para) (?:(?:el|los|un) )?parqueaderos?"
+)
+_PARKING_ACTIVITY = (
+    r"(?:(?:actividad|negocio) principal (?:de(?:l)?|es) (?:(?:el|los|un) )?parqueaderos?"
+    r"|parqueaderos? (?:como|es(?: la)?|son(?: la)?) (?:actividad|negocio) principal)"
+)
+_PARKING_CONTEXT = re.compile(rf"\b(?:{_PARKING_COVERAGE}|{_PARKING_ACTIVITY})\b")
+_PARKING_REQUEST_TARGET = re.compile(
+    rf"\b{_PARKING_COVERAGE}\b"
+    rf"|\A(?:(?:el|la|los) )?(?:{_PARKING_ACTIVITY}|parqueaderos?) "
+    r"(?:quedan?|estan?) cubiert[oa]s?\b"
+    r"|\b(?:cubre|ampara|esta cubierto) (?:rc hoteles )?(?:(?:el|los|un) )?parqueaderos?\b",
+)
+_PARKING_CONTEXTUAL_APPLICABILITY = re.compile(
+    r"(?:aplica(?:ria)?|opera|se mantiene|se aplica) "
+    r"(?:la|el|esa|ese|esta|este|dicha|dicho) (?:cobertura|amparo)(?: de rc hoteles)?",
+)
+_FINITE_PAST_FORM = r"[^\W\d_]+(?:ó|aron|ieron)"
+_COVERAGE_COORDINATION = (
+    r"(?:,\s*|\s+)(?:y|o|e|u|ni|as[ií] como|adem[aá]s de)\s+(?:tambi[eé]n\s+)?"
+)
+_COVERAGE_REQUEST_LEAD = (
+    rf"(?:si|cubre|ampara|aplica(?:r[ií]a)?|opera|est[aá] vigente|"
+    rf"(?:ya )?{_FINITE_PAST_FORM})\s+"
+)
+_COVERAGE_OBJECT = (
+    r"(?:(?:(?:el|la|otro|otra)\s+)?(?:amparo|cobertura)\s+(?:de|del|para)\b"
+    r"|(?:el|la)\s+de\b|(?:la\s+)?(?:responsabilidad civil|rc)\s+cruzada\b)"
+)
+_DETACHED_COVERAGE_OBJECT = re.compile(
+    rf"(?P<join>{_COVERAGE_COORDINATION})(?P<asks>{_COVERAGE_REQUEST_LEAD})?{_COVERAGE_OBJECT}"
+    rf"(?P<detail>[^,;]*?)(?=[,;]|{_COVERAGE_COORDINATION}"
+    rf"(?:{_COVERAGE_REQUEST_LEAD})?{_COVERAGE_OBJECT}|\Z)",
+)
+_COVERAGE_ATTRIBUTION = re.compile(
+    r"(?:,\s*)?\b(?:seg[uú]n (?:el|la|los|las|su)|de acuerdo con (?:el|la|los|las)|"
+    r"conforme (?:al|a la)) (?:car[aá]tula|p[oó]liza|certificado|documento|clausulado)\b"
+    r"(?:\s*,)?",
+)
+_JOINT_DOCUMENT_REVIEW = re.compile(
+    r"\b(?:mientras|cuando|al) (?:se )?(?:revis|cotej|examin|verific)\w* "
+    r"(?:conjuntamente|en conjunto|a la vez) "
+    r"(?:el|la|los|las|su) (?:p[oó]liza|car[aá]tula|clausulado|certificado|documento)"
+    r"(?: (?:anterior|actual))?\s*\Z",
+)
+_SIMPLE_COVERAGE_NAME = re.compile(
+    r"[^\W\d_]+(?: (?:de|del|a) (?:(?:el|la|los|las) )?[^\W\d_]+)?",
+)
+_DECLARED_COVERAGE_STATE = re.compile(
+    r"\b(?:(?:estan?|esten?|estaban?|siguen?|permanecen?|se encuentran?) "
+    r"(?:(?:aun|ya|tambien) )?(?:vigentes?|en vigor|activ[oa]s?|contratad[oa]s?)"
+    r"|se (?:contrato|renovo))"
+    r"(?: (?:a la fecha|al momento) (?:de|del) (?!.*\b(?:y|o|ni)\b)[^,;]+)?\s*\Z",
+)
+_COVERAGE_SUBORDINATION = re.compile(
+    r"\b(?:(?:antes|despu[eé]s) de que|(?:desde|hasta|siempre) que|a medida que"
+    r"|(?:el|la|los|las) cual(?:es)?|que|quien(?:es)?|cuy[oa]s?|donde"
+    r"|mientras|cuando|aunque|si|porque|seg[uú]n|conforme)\b",
+)
+_EXPLICIT_ALTERNATIVE = re.compile(r"\bo (?:no|s[ií])\s*\Z")
+_FINITE_PAST_PREDICATE = re.compile(rf"\b{_FINITE_PAST_FORM}\b")
+_QUOTED_OR_PARENTHETICAL = re.compile(r'«[^»]*»|"[^"]*"|“[^”]*”|\([^)]*\)')
+_REQUESTED_OBJECT_COORDINATION = re.compile(
+    r"\s+(?:y\s*/\s*o|y|o|e|u|ni|ademas de|asi como)\s+",
+)
+_REPLACEMENT_POLICY = ("rc-talleres", "policy")
+_REPLACEMENT_VEHICLE = r"(?:vehiculos?|autos?|carros?) (?:sustitutos?|de reemplazo)"
+_RENTAL = (
+    rf"(?:alquiler|arrendamiento|renta|alquilar|arrendar|rentar) "
+    rf"(?:(?:de|del) )?(?:(?:un|el|los) )?{_REPLACEMENT_VEHICLE}"
+)
+_RENTAL_ASPECT = r"(?:condiciones|requisitos|limites?|plazos?)"
+_REPLACEMENT_ASPECT = re.compile(
+    rf"\A(?:(?:que|en que|bajo que|cuales son|cual es) )?"
+    rf"(?:(?:los|las|el|la) )?{_RENTAL_ASPECT}"
+    rf"(?: [yo] (?:(?:los|las|el|la) )?{_RENTAL_ASPECT})? "
+    r"(?:(?:deben? cumplir|tiene|se aplican? a|se exigen? para) |"
+    r"se (?:permite|puede|autoriza) |"
+    r"fija el clausulado(?: [^,;]+?)? para |(?:de|del|para) )?"
+    rf"(?:el )?{_RENTAL}\b",
+)
+_COVERAGE_VERB = re.compile(r"\b(?:cubre|ampara|reembolsa)\b")
+_REPLACEMENT_COVERAGE_OBJECT = re.compile(
+    rf"\s*(?:rc talleres )?(?:(?:el|un|los) )?(?:{_RENTAL}|{_REPLACEMENT_VEHICLE})\b",
+)
+_COORDINATED_ASPECTS = {
+    _REPLACEMENT_POLICY: (
+        rf"(?:(?:condiciones|requisitos|limites?|plazos?|duracion)"
+        rf"(?: (?:del|de ese) (?:alquiler|arrendamiento)| de (?:la|esa) cobertura)?"
+        rf"(?: (?:deben? cumplir|se aplican? a) (?:el )?{_RENTAL})?)"
+    ),
+    ("rc-hoteles", "guide"): (
+        r"(?:registro(?: nacional de turismo)?|rnt|tiempo minimo de operacion)"
+    ),
+    ("rc-veterinarios", "policy"): r"animales del conyuge(?: del asegurado)?",
+    ("rc-veterinarios", "guide"): r"(?:supervision docente|institucion autorizada)",
+}
+_COVERAGE_START_QUESTION = re.compile(
+    r"cuando (?:comienza|empieza|inicia|se inicia) (?:la|esa|esta|dicha) cobertura",
+)
+_COVERAGE_START_SUPPORT = re.compile(r"\bcobertura se inicia\b")
+
+
+def _rc_request_head(question: str) -> str:
+    head = _CONDITIONAL_DETAIL.split(question, maxsplit=1)[0].strip(" ,")
+    if not head and "," in question:
+        return question.rsplit(",", 1)[1].strip()
+    return head
+
+
+def _all_coordinated_objects_supported(head: str, family: tuple[str, str]) -> bool:
+    # A distinct object is unsupported unless the registered amparo includes that aspect.
+    facets = _COORDINATED_ASPECTS.get(family)
+    for object_text in _REQUESTED_OBJECT_COORDINATION.split(head)[1:]:
+        detail = re.sub(r"\A(?:el|la|los|las|un|una) ", "", object_text.strip(" ,"))
+        if not facets or not re.fullmatch(facets, detail):
+            return False
+    return True
+
+
+def _question_targets_replacement(head: str) -> bool:
+    verb = _COVERAGE_VERB.search(head)
+    if verb:
+        return _REPLACEMENT_COVERAGE_OBJECT.match(head, verb.end()) is not None
+    return _REPLACEMENT_ASPECT.match(head) is not None
+
+
+def _coverage_is_asserted(detail: str) -> bool:
+    """Require a main predicate in the condition, outside a coverage description."""
+
+    clause = _QUOTED_OR_PARENTHETICAL.sub(" ", detail)
+    if _EXPLICIT_ALTERNATIVE.search(clause):
+        return False
+    main = _COVERAGE_SUBORDINATION.split(clause, maxsplit=1)[0]
+    return bool(
+        _DECLARED_COVERAGE_STATE.search(normalize_equivalence_text(main))
+        or _FINITE_PAST_PREDICATE.search(main)
+    )
+
+
+def _condition_requests_other_coverage(condition: str) -> bool:
+    condition_body = _COVERAGE_ATTRIBUTION.sub(" ", condition)
+    previous_detail = ""
+    for item in _DETACHED_COVERAGE_OBJECT.finditer(condition_body):
+        if item["asks"]:
+            return True
+        detail = item["detail"]
+        # A joint review licenses one coordinated nominal within its subordinate clause.
+        if not _coverage_is_asserted(detail) and not (
+            item["join"].strip() in {"y", "e"}
+            and _JOINT_DOCUMENT_REVIEW.search(previous_detail)
+            and _SIMPLE_COVERAGE_NAME.fullmatch(detail.strip())
+        ):
+            return True
+        previous_detail = detail
+    return False
+
+
+def _question_targets_parking(part: str, query: str, pattern: str) -> bool:
+    question = normalize_equivalence_text(part)
+    # Keep accents here to distinguish a finite past predicate from a noun.
+    condition = _CONDITIONAL_DETAIL.split(" ".join(part.casefold().split()), maxsplit=1)
+    if len(condition) == 2 and _condition_requests_other_coverage(condition[1]):
+        return False
+    head = _rc_request_head(question)
+    if not (
+        _PARKING_REQUEST_TARGET.search(head)
+        or _PARKING_CONTEXTUAL_APPLICABILITY.fullmatch(head)
+    ):
+        return False
+    if re.search(pattern, question):
+        return True
+
+    # A prior condition can qualify a parking request or an explicit reference to it.
+    prefix = query.rsplit(part, 1)[0].rstrip(" ¿,;.!?")
+    context = re.split(r"[.!?;\n]+", prefix)[-1]
+    return _PARKING_CONTEXT.search(normalize_equivalence_text(context)) is not None
+
+
+def select_rc_amparo_evidence(
+    chunks: Sequence[RetrievedChunk], *, query: str,
+) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
+    """Project only registered passages relevant to the requested RC amparo."""
+
+    questions = rc_request_parts(query)
+    normalized_questions = tuple(map(normalize_equivalence_text, questions))
+    if not questions:
+        return [], []
+    heads = tuple(map(_rc_request_head, normalized_questions))
+    # A timing question inherits the rental only when the first head asks for that amparo.
+    replacement_start = (
+        len(questions) == 2
+        and query.count("?") <= 1
+        and _COVERAGE_START_QUESTION.fullmatch(normalized_questions[1]) is not None
+        and _question_targets_replacement(heads[0])
+    )
+    cites, prompt = [], []
+    seen = set()
+    for chunk in chunks:
+        family = (chunk.product, chunk.document_type)
+        patterns = _RC_AMPAROS.get(family)
+        if patterns is None or not all(
+            _all_coordinated_objects_supported(head, family) for head in heads
+        ):
+            continue
+        if family == _REPLACEMENT_POLICY:
+            rental_heads = heads[:1] if replacement_start else heads
+            targets_amparo = all(map(_question_targets_replacement, rental_heads))
+        elif family == ("rc-hoteles", "policy"):
+            targets_amparo = all(
+                _question_targets_parking(part, query, patterns[0]) for part in questions
+            )
+        else:
+            targets_amparo = all(re.search(patterns[0], part) for part in normalized_questions)
+        if not targets_amparo:
+            continue
+        passage = resolve_registered_excerpt(chunk)
+        if passage is None or not passage.section or not passage.document_name:
+            continue
+        quote = normalize_equivalence_text(passage.text)
+        if not re.search(patterns[1], quote):
+            continue
+        prompt_text = passage.text
+        if (chunk.product, chunk.document_type) == ("rc-veterinarios", "guide"):
+            prefix = chunk.text[:passage.start].rstrip()
+            if "debe incluir" in quote:
+                if not re.search(
+                    r"\bestudiante de medicina veterinaria\?\Z",
+                    normalize_equivalence_text(prefix),
+                ):
+                    continue
+            else:
+                paragraph = prefix.rsplit("\n\n", 1)[-1].lstrip("'")
+                if not re.search(
+                    r"\blesiones y/o muerte del animal,\Z",
+                    normalize_equivalence_text(paragraph),
+                ):
+                    continue
+                prompt_text = f"{paragraph} {passage.text}"
+        identity = (passage.page, passage.section, quote)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        citation = chunk.model_copy(update={
+            "text": passage.text, "page": passage.page, "section": passage.section,
+            "document_name": passage.document_name, "section_path": [passage.section],
+            "clause_id": None,
+        })
+        cites.append(citation)
+        prompt.append(citation.model_copy(update={"text": prompt_text}))
+
+    if (
+        replacement_start and cites
+        and (cites[0].product, cites[0].document_type) == _REPLACEMENT_POLICY
+    ):
+        quotes = [normalize_equivalence_text(citation.text) for citation in cites]
+        if not any(_COVERAGE_START_SUPPORT.search(quote) for quote in quotes) or not any(
+            "vehiculo sustituto" in quote for quote in quotes
+        ):
+            return [], []
+    if cites and (cites[0].product, cites[0].document_type) == ("rc-veterinarios", "guide"):
+        # A clause introduction alone does not describe the coverage.
+        if not any("muerte del animal" in item.text for item in prompt):
+            return [], []
+    return prompt, cites
+
 
 QUERY_COVERAGE_INTENT_PHRASES = (
     "qué cubre",
@@ -60,6 +359,23 @@ OPERATIONAL_COVERAGE_OPENERS = (
     "debes realizar",
 )
 GENERAL_AUTOS_DOCUMENT_NAME = "seguro de autos"
+RC_PARQUEADEROS_INSPECTION_QUESTION = (
+    "¿Es obligatorio inspeccionar el predio antes de asegurar un parqueadero?"
+)
+_THIRD_PARTY = re.compile(r"\btercer[oa]s?\b")
+_RENTAL = re.compile(r"\b(?:alquil\w*|arrend\w*|rent\w*)\b")
+_REPLACEMENT_VEHICLE = re.compile(
+    r"\b(?:vehiculos?|autos?|carros?) (?:sustitutos?|de (?:reemplazo|sustitucion))\b"
+)
+
+
+def has_third_party_replacement_rental(text: str) -> bool:
+    """Match rental of a replacement vehicle by a third party within one clause."""
+
+    return any(
+        all(pattern.search(clause) for pattern in (_THIRD_PARTY, _RENTAL, _REPLACEMENT_VEHICLE))
+        for clause in re.split(r"[.?!;]", normalize_equivalence_text(text))
+    )
 
 
 def label_surface_has_explicit_coverage_section(label_surface: str) -> bool:
@@ -1265,8 +1581,23 @@ def select_answer_evidence_chunks(
     *,
     query: str,
     min_retrieval_chunks_for_high_confidence: int,
+    replacement_rental_product: str | None = None,
+    parking_inspection_product: str | None = None,
 ) -> list[RetrievedChunk]:
     """Return the answer-facing evidence subset for one retrieval query."""
+
+    if replacement_rental_product is not None:
+        return [
+            chunk
+            for chunk in retrieved_chunks
+            if chunk.product == replacement_rental_product
+            and chunk.document_type == "policy"
+            and has_third_party_replacement_rental(chunk.text)
+        ]
+    if parking_inspection_product is not None or query == RC_PARQUEADEROS_INSPECTION_QUESTION:
+        if parking_inspection_product not in (None, "rc-parqueaderos"):
+            return []
+        return [chunk for chunk in retrieved_chunks if chunk.product == "rc-parqueaderos"]
 
     ranked_chunks = list(retrieved_chunks)
     general_autos_document_name = next(

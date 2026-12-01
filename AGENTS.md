@@ -23,7 +23,8 @@ These rules apply to every task unless explicitly overridden.
   evidence, risks, blockers, and the next owner decision. Git exclusively owns
   live branch, `HEAD`, index, worktree, refs, remotes, and divergence facts.
 - `docs/agents/executor-workflow.md` owns visible-task boundaries, the manual
-  Yini routing directive, compact gate cadence, and executor returns.
+  Yini routing directive, compact gate cadence, outcome-based delegation, and
+  executor returns.
 - Master control alone administratively dispatches an exact owner-authorized
   task. An executor works in the task received: it never creates, forks,
   hands off, or sends another task, or reselects its checkout. Reading
@@ -38,10 +39,11 @@ These rules apply to every task unless explicitly overridden.
   absolute common-dir, and checkout precondition. These are contractual
   controls, not demonstrated per-task tool enforcement.
 - Implementation and later lifecycle phases require fresh visible tasks and
-  separately named authorities. Only an owner-selected opt-in local objective
-  bundle may include scoped implementation, affected validation, and finite
-  correction in the same executor task under the installed plugin's
-  `references/authority-grants.md` contract. Independent review, owner
+  separately named authorities. An explicitly authorized local objective bundle
+  may include scoped implementation, affected validation, and finite correction
+  in the original executor task under the installed plugin's
+  `references/authority-grants.md` and `references/validation-convergence.md`
+  contracts. Independent review, owner
   acceptance, Git, provider, deployment, pilot, production, and external
   actions remain separate. Internal subagents never replace visible tasks.
 - The exact five-path `2026-10-08-explicit-publication-bundle` workflow

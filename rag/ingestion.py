@@ -10,6 +10,7 @@ import sys
 from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
+from typing import TypeVar
 
 from contracts import (
     AdvisorDraftResponse,
@@ -30,7 +31,18 @@ from contracts import (
 from core.config import Settings, get_settings, validate_startup_settings
 from core.logging import configure_logging
 from core.prompt_guardrails import detect_prompt_injection_signals
-from core.query_scope import classify_query_scope
+from core.query_scope import (
+    PARKING_PROPERTY_INSPECTION,
+    ProformaReference,
+    canonical_turn_product,
+    classify_query_scope,
+    explicit_rc_document_types,
+    is_rc_document_product,
+    matches_versioned_towing_policy,
+    parse_proforma_reference,
+    parse_turn_product_context,
+    rc_document_type,
+)
 from ops.observability import (
     generate_request_id,
     log_event,
@@ -45,6 +57,7 @@ from rag import (
     ingestion_batch_runtime,
     local_hybrid_recall,
     pdf_conversion,
+    physical_citation_pages,
     qdrant_store,
     runtime_providers,
 )
@@ -80,6 +93,7 @@ from rag.grounded_answers import (
 from rag.grounded_answers import (
     build_unsupported_query_response as _build_unsupported_query_response,
 )
+from rag.grounded_answers import ensure_decisive_case_question, select_presented_citation_chunks
 from rag.markdown_chunk_normalization import (
     normalize_known_document_markdown,
 )
@@ -92,6 +106,7 @@ from rag.markdown_chunk_normalization import (
 from rag.term_equivalences import (
     get_matching_query_expansion_rules,
     load_term_equivalences,
+    normalize_equivalence_text,
 )
 
 EMPTY_BOILERPLATE_LINES = pdf_conversion.EMPTY_BOILERPLATE_LINES
@@ -241,6 +256,8 @@ def select_answer_evidence_chunks(
     retrieved_chunks: Sequence[RetrievedChunk],
     *,
     query: str,
+    replacement_rental_product: str | None = None,
+    parking_inspection_product: str | None = None,
 ) -> list[RetrievedChunk]:
     """Return the answer-facing evidence subset for one retrieval query."""
 
@@ -248,6 +265,8 @@ def select_answer_evidence_chunks(
         retrieved_chunks,
         query=query,
         min_retrieval_chunks_for_high_confidence=MIN_RETRIEVAL_CHUNKS_FOR_HIGH_CONFIDENCE,
+        replacement_rental_product=replacement_rental_product,
+        parking_inspection_product=parking_inspection_product,
     )
 
 
@@ -745,7 +764,7 @@ def retrieve_ranked_chunks(
     client: object | None = None,
     request_id: str | None = None,
 ) -> DocumentRetrievalResult:
-    """Retrieve ranked chunks from Qdrant using typed query contracts."""
+    """Retrieve ranked chunks, using local policy evidence for explicit proformas."""
 
     with log_timed_event(
         RAG_LOGGER,
@@ -757,6 +776,29 @@ def retrieve_ranked_chunks(
         },
         success_fields_factory=lambda _duration_ms: {"result_count": len(result.chunks)},
     ):
+        proforma = parse_proforma_reference(retrieval_query.query)
+        products = parse_turn_product_context(retrieval_query.query).affirmed
+        candidate_product = canonical_turn_product(retrieval_query.filters.product or "")
+        if proforma is not None or is_rc_document_product(candidate_product) or any(
+            map(is_rc_document_product, products)
+        ):
+            terms = load_term_equivalences()
+            scoped = _normalize_scoped_filters(retrieval_query, terms)
+            if proforma is not None:
+                result = _retrieve_proforma_chunks(scoped, proforma, terms)
+                return result
+
+            product = scoped.filters.product or next(iter(products), None)
+            document_type = _requested_rc_document_type(scoped)
+            if (
+                document_type is None or len(products) > 1
+                or product is None or not is_rc_document_product(product)
+            ):
+                result = DocumentRetrievalResult()
+            else:
+                result = _retrieve_rc_document_chunks(scoped, product, document_type, terms)
+            return result
+
         resolved_settings = validate_embedding_settings(
             validate_startup_settings(settings or get_settings(), require_qdrant=True)
         )
@@ -810,6 +852,145 @@ def retrieve_ranked_chunks(
         return result
 
 
+def _normalize_scoped_filters(query: RetrievalQuery, terms: TermEquivalenceSet) -> RetrievalQuery:
+    product = canonical_turn_product(query.filters.product or "") or None
+    kind = query.filters.document_type
+    if kind is not None:
+        kind = {
+            "lineamientos": "guide",
+            "guia de suscripcion": "guide",
+            "condiciones generales": "policy",
+        }.get(normalize_equivalence_text(kind), kind)
+    filters = query.filters.model_copy(update={
+        "product": canonicalize_filter_value(
+            field_name="product", value=product, term_equivalences=terms,
+        ),
+        "document_type": canonicalize_filter_value(
+            field_name="document_type", value=kind, term_equivalences=terms,
+        ),
+    })
+    return query.model_copy(update={"filters": filters})
+
+
+def _requested_rc_document_type(query: RetrievalQuery) -> str | None:
+    explicit = explicit_rc_document_types(query.query)
+    selected = query.filters.document_type
+    if explicit:
+        if len(explicit) != 1 or (selected is not None and selected not in explicit):
+            return None
+        return next(iter(explicit))
+    if selected is not None:
+        return selected if selected in {"policy", "guide"} else None
+    return rc_document_type(query.query)
+
+
+_EvidenceChunk = TypeVar("_EvidenceChunk", ChunkRecord, RetrievedChunk)
+
+
+def _proforma_policy_chunks(
+    query: RetrievalQuery,
+    source: tuple[str, str],
+    chunks: Sequence[_EvidenceChunk],
+    terms: TermEquivalenceSet,
+) -> list[_EvidenceChunk]:
+    context = parse_turn_product_context(query.query)
+    if (
+        query.filters.document_type not in (None, "policy")
+        or explicit_rc_document_types(query.query) - {"policy"}
+    ):
+        return []
+    filters = query.filters.model_copy(update={"document_type": "policy"})
+    return [
+        chunk for chunk in chunks
+        if (chunk.source_pdf_id, chunk.source_pdf_relative_path) == source
+        and (not context.affirmed or context.affirmed == {chunk.product})
+        and chunk.product not in context.excluded
+        and local_hybrid_recall.chunk_record_matches_filters(
+            chunk, filters, term_equivalences=terms,
+        )
+    ]
+
+
+def _retrieve_proforma_chunks(
+    query: RetrievalQuery, reference: ProformaReference, terms: TermEquivalenceSet,
+) -> DocumentRetrievalResult:
+    source = physical_citation_pages.resolve_proforma_source(reference)
+    if source is None or not reference.subject:
+        return DocumentRetrievalResult()
+    records = _proforma_policy_chunks(query, source, load_local_chunk_corpus(), terms)
+    if not records:
+        return DocumentRetrievalResult()
+
+    local_query = query.model_copy(update={"query": reference.subject})
+    renta = records[0].product == "renta-diaria"
+    extra_terms = (
+        local_hybrid_recall.build_renta_clause_recall_terms(reference.subject)
+        if renta else local_hybrid_recall.build_rc_document_recall_terms(reference.subject)
+    )
+    return DocumentRetrievalResult(
+        chunks=local_hybrid_recall.retrieve_local_lexical_candidates(
+            local_query,
+            term_equivalences=terms,
+            matched_expansion_rules=(),
+            candidate_limit=local_query.top_k,
+            extra_lexical_terms=extra_terms,
+            load_local_chunk_corpus_fn=lambda: records,
+        )
+    )
+
+
+def _single_rc_document(
+    query: RetrievalQuery,
+    product: str,
+    document_type: str,
+    chunks: Sequence[_EvidenceChunk],
+    terms: TermEquivalenceSet,
+) -> list[_EvidenceChunk]:
+    context = parse_turn_product_context(query.query)
+    if (
+        (context.affirmed and context.affirmed != {product})
+        or product in context.excluded
+        or query.filters.document_type not in (None, document_type)
+    ):
+        return []
+    filters = query.filters.model_copy(update={"product": product, "document_type": document_type})
+    records = [
+        row for row in chunks
+        if row.product == product and row.source_pdf_id and row.source_pdf_relative_path
+        and local_hybrid_recall.chunk_record_matches_filters(row, filters, term_equivalences=terms)
+    ]
+    sources = {(row.source_pdf_id, row.source_pdf_relative_path) for row in records}
+    return records if len(sources) == 1 else []
+
+
+def _retrieve_rc_document_chunks(
+    query: RetrievalQuery, product: str, document_type: str, terms: TermEquivalenceSet,
+) -> DocumentRetrievalResult:
+    records = _single_rc_document(query, product, document_type, load_local_chunk_corpus(), terms)
+    return DocumentRetrievalResult(
+        chunks=local_hybrid_recall.retrieve_local_lexical_candidates(
+            query,
+            term_equivalences=terms,
+            matched_expansion_rules=(),
+            candidate_limit=query.top_k,
+            extra_lexical_terms=local_hybrid_recall.build_rc_document_recall_terms(query.query),
+            load_local_chunk_corpus_fn=lambda: records,
+        )
+    )
+
+
+def _build_product_clarification(
+    *, query: str, reason: str, instruction: str,
+) -> GroundedAnswerResult:
+    result = build_insufficient_evidence_response(
+        query=query, retrieved_chunks=[], limitation_note=reason,
+    )
+    result.response.suggested_answer = (
+        f"{reason} ¿A qué producto o póliza te refieres? {instruction}"
+    )
+    return result
+
+
 def generate_grounded_answer(
     retrieval_query: RetrievalQuery,
     *,
@@ -847,7 +1028,17 @@ def generate_grounded_answer(
             )
             return result
         scope_decision = classify_query_scope(retrieval_query.query)
-        if scope_decision.scope == "unsupported":
+        if scope_decision.scope == "unsupported" and not (
+            retrieval_result is not None
+            and matches_versioned_towing_policy(
+                retrieval_query.query,
+                (
+                    (chunk.document_name, chunk.document_version)
+                    for chunk in retrieval_result.chunks
+                    if chunk.document_type == "policy"
+                ),
+            )
+        ):
             log_event(
                 RAG_LOGGER,
                 event_type="query_scope_refusal",
@@ -860,6 +1051,57 @@ def generate_grounded_answer(
                 advisor_review_notice=ADVISOR_REVIEW_NOTICE,
             )
             return result
+        question = retrieval_query.query
+        product_context = parse_turn_product_context(question)
+        named_products = product_context.affirmed
+        subject = product_context.subject
+        proforma = parse_proforma_reference(question)
+        replacement_rental = (
+            proforma is None and evidence_selection.has_third_party_replacement_rental(question)
+        )
+        parking_inspection = subject == evidence_selection.RC_PARQUEADEROS_INSPECTION_QUESTION or (
+            bool(named_products) and PARKING_PROPERTY_INSPECTION.fullmatch(subject) is not None
+        )
+        rc_scope = (
+            any(map(is_rc_document_product, named_products))
+            or is_rc_document_product(canonical_turn_product(retrieval_query.filters.product or ""))
+        )
+        scoped_query = retrieval_query
+        if proforma is not None or rc_scope or replacement_rental or parking_inspection:
+            scoped_query = _normalize_scoped_filters(retrieval_query, load_term_equivalences())
+        rc_type = _requested_rc_document_type(scoped_query) if rc_scope else None
+        product = None
+        if replacement_rental or parking_inspection or rc_scope:
+            selected = scoped_query.filters.product
+            conflicting_selection = named_products and selected and selected not in named_products
+            product = selected or next(iter(named_products), None)
+            excluded_product = (
+                product or ("rc-parqueaderos" if parking_inspection else None)
+            ) in product_context.excluded
+            if len(named_products) > 1 or conflicting_selection or excluded_product:
+                reason = "El producto mencionado y el seleccionado no coinciden."
+                if len(named_products) > 1:
+                    reason = "La pregunta menciona más de un producto."
+                elif excluded_product:
+                    reason = "La pregunta descarta el producto que se usaría para responder."
+                result = _build_product_clarification(
+                    query=question,
+                    reason=reason,
+                    instruction="Indica un solo producto y vuelve a enviar la consulta.",
+                )
+                return result
+            if replacement_rental and product is None:
+                result = _build_product_clarification(
+                    query=question,
+                    reason="Falta identificar el producto o la póliza.",
+                    instruction="Selecciona o nombra el producto y vuelve a enviar la consulta.",
+                )
+                return result
+            if product is not None:
+                scoped_query = scoped_query.model_copy(update={
+                    "query": subject,
+                    "filters": scoped_query.filters.model_copy(update={"product": product}),
+                })
         resolved_settings = validate_startup_settings(
             settings or get_settings(),
             require_groq=True,
@@ -870,15 +1112,60 @@ def generate_grounded_answer(
 
         resolved_retrieval_result = retrieval_result or call_with_optional_request_id(
             retrieve_ranked_chunks,
-            retrieval_query,
+            scoped_query,
             settings=resolved_settings,
             request_id=request_id,
         )
         retrieved_chunks = resolved_retrieval_result.chunks
-        answer_evidence_chunks = select_answer_evidence_chunks(
-            retrieved_chunks,
-            query=retrieval_query.query,
+        if retrieval_result is not None and proforma is not None:
+            source = physical_citation_pages.resolve_proforma_source(proforma)
+            retrieved_chunks = (
+                _proforma_policy_chunks(
+                    scoped_query, source, retrieved_chunks, load_term_equivalences(),
+                )
+                if source is not None else []
+            )
+        elif retrieval_result is not None and rc_scope:
+            retrieved_chunks = (
+                _single_rc_document(
+                    scoped_query, product, rc_type, retrieved_chunks, load_term_equivalences(),
+                ) if product is not None and rc_type is not None else []
+            )
+        verified_rc = (
+            (rc_scope or proforma is not None) and bool(retrieved_chunks)
+            and is_rc_document_product(retrieved_chunks[0].product)
         )
+        if verified_rc:
+            answer_evidence_chunks, citation_evidence_chunks = (
+                evidence_selection.select_rc_amparo_evidence(retrieved_chunks, query=question)
+            )
+        else:
+            answer_evidence_chunks = select_answer_evidence_chunks(
+                retrieved_chunks,
+                query=question,
+                replacement_rental_product=product if replacement_rental else None,
+                parking_inspection_product=(
+                    (product or "rc-parqueaderos") if parking_inspection else None
+                ),
+            )
+        if (
+            replacement_rental
+            and len(answer_evidence_chunks) < MIN_RETRIEVAL_CHUNKS_FOR_HIGH_CONFIDENCE
+        ):
+            result = build_insufficient_evidence_response(
+                query=retrieval_query.query,
+                retrieved_chunks=answer_evidence_chunks,
+                limitation_note=(
+                    "Los documentos recuperados del producto seleccionado no bastan para "
+                    "determinar las condiciones de alquiler de un vehículo sustituto "
+                    "por un tercero."
+                ),
+            )
+            result.response.suggested_answer = (
+                "No encontré evidencia suficiente en la póliza del producto seleccionado "
+                "para confirmar las condiciones o el límite del alquiler por un tercero."
+            )
+            return result
         if not answer_evidence_chunks:
             result = _build_insufficient_evidence_response(
                 query=retrieval_query.query,
@@ -889,7 +1176,10 @@ def generate_grounded_answer(
                 ),
             )
             return result
-        if len(answer_evidence_chunks) < MIN_RETRIEVAL_CHUNKS_FOR_HIGH_CONFIDENCE:
+        if (
+            not verified_rc
+            and len(answer_evidence_chunks) < MIN_RETRIEVAL_CHUNKS_FOR_HIGH_CONFIDENCE
+        ):
             result = _build_insufficient_evidence_response(
                 query=retrieval_query.query,
                 retrieved_chunks=answer_evidence_chunks,
@@ -903,11 +1193,15 @@ def generate_grounded_answer(
             )
             return result
 
-        citation_evidence_chunks = select_citation_evidence_chunks(
-            answer_evidence_chunks,
-            query=retrieval_query.query,
-        )
-        citations = build_citations_from_chunks(citation_evidence_chunks)
+        if verified_rc:
+            citations = build_citations_from_chunks(
+                citation_evidence_chunks, verified_excerpts=True,
+            )
+        else:
+            citation_evidence_chunks = select_citation_evidence_chunks(
+                answer_evidence_chunks, query=retrieval_query.query,
+            )
+            citations = build_citations_from_chunks(citation_evidence_chunks)
         if not citations:
             log_event(
                 RAG_LOGGER,
@@ -928,7 +1222,19 @@ def generate_grounded_answer(
             retrieved_chunks=answer_evidence_chunks,
         )
         completion_fn = completion_generator or generate_grounded_completion
-        suggested_answer = completion_fn(prompt, resolved_settings)
+        literal_answer = completion_fn(prompt, resolved_settings)
+        suggested_answer = ensure_decisive_case_question(
+            query=retrieval_query.query,
+            literal_answer=literal_answer,
+            cited_chunks=citation_evidence_chunks,
+        )
+        presented_citation_chunks = select_presented_citation_chunks(
+            suggested_answer, citation_evidence_chunks
+        )
+        if presented_citation_chunks != citation_evidence_chunks:
+            citations = build_citations_from_chunks(
+                presented_citation_chunks, verified_excerpts=verified_rc,
+            )
         verification = _assess_grounding(
             retrieved_chunks=answer_evidence_chunks,
             citations=citations,
@@ -957,7 +1263,7 @@ def generate_grounded_answer(
             query=retrieval_query.query,
             response=AdvisorDraftResponse(
                 suggested_answer=suggested_answer,
-                documentary_basis=build_documentary_basis(citation_evidence_chunks),
+                documentary_basis=build_documentary_basis(presented_citation_chunks),
                 citations=citations,
                 confidence=confidence,
                 limitations=limitations,

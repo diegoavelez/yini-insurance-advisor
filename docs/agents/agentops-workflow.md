@@ -1,7 +1,7 @@
 ---
 agentops_policy_version: "1.4"
 profile: "provider-eval"
-plugin_minimum_version: "0.9.0"
+plugin_minimum_version: "0.15.0"
 ---
 
 <!-- agentops-engineering:workflow:start -->
@@ -24,8 +24,9 @@ Use this precedence:
 5. Upstream reference material.
 
 The plugin never overrides repository gates, decisions, authority, or current state.
-For an owner-selected local objective bundle, use the installed plugin's
-`references/authority-grants.md` as the detailed contract and
+For an explicitly authorized local objective bundle, use the installed plugin's
+`references/authority-grants.md` and `references/validation-convergence.md`
+as the detailed contracts and
 `docs/agents/executor-workflow.md` as the sole local routing owner. This
 pointer does not select a bundle or grant any action by default.
 

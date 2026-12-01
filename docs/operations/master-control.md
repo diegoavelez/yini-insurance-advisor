@@ -57,47 +57,28 @@ points, authority, validation depth, or evidence requirements.
 
 ## Manual Yini Routing
 
-`docs/agents/executor-workflow.md` owns the single provisional, local,
-revocable, non-authorizing routing matrix. Ordinary Master Control orientation
-uses `gpt-6-astra / medium`; architecture, transversal decisions, material
-contradictions, and high-risk migrations use `gpt-6-astra / high`. The executor
-matrix governs every other classification. Routing is the provisional,
-reversible Yini-only owner decision of 2026-09-24; verify exact model and tier
-availability before dispatch and do not reroute active tasks.
+The [executor workflow](../agents/executor-workflow.md#manual-yini-routing)
+owns the single provisional, local, revocable, non-authorizing routing matrix
+and its history and safeguards. Verify the exact model ID and reasoning tier
+are available before dispatch; an unavailable or inadequate route or ambiguous
+classification returns to the owner. Do not silently substitute a route or
+reroute an active chat.
 
-Ambiguous classification, an unavailable required route, or an inadequate
-model/tier returns the decision to the owner. Silent substitution is forbidden.
-The directive is not a benchmark, reusable quality evidence, a savings claim,
-an execution grant, or successor authority.
-
-### Optional Terra 6.1 Supplement — Candidate
-
-Prepared under the owner's 2026-10-30 authority, pending acceptance of these
-exact bytes. This optional, provisional, revocable Yini-only supplement leaves
-`docs/agents/executor-workflow.md` as owner of the base routing matrix.
-`gpt-6.1-terra / medium` may be explicitly selected for drafting or synthesis
-from clear sources, visual tasks, and applications with verifiable results;
-it is also an initial alternative for small code fixes with closed scope and
-available regression checks. Sol remains the ordinary engineering default.
-
-Preserve Astra/Sol/Luna defaults and deterministic-first dispatch. Architecture,
-authority, public contracts, and material risk retain the applicable Sol/Astra
-routes. Insurance coverage, exclusions, deductibles, and recommendations remain
-source-grounded and human-reviewed. Data, privacy, provider, evaluation,
-publication, validation, and task-authority controls remain unchanged.
-
-No automatic migration or active-chat model change follows, and Terra High
-is not a default. This candidate establishes no superiority, quality equivalence,
-or savings claim. Observe quality and material rework through existing receipts,
-without new benchmarks, gates, or telemetry. Verify the exact model ID and
-reasoning tier before future use; an unavailable or inadequate route returns
-to the owner without silent substitution. This supplement grants no execution
-or successor authority.
+Each request for owner authorization of an executor names its task and scope
+and the proposed model ID and reasoning effort together. The owner may approve
+or select another configuration in the same decision; there is no separate
+model-selection gate. In the task or an existing receipt, record the model ID
+and reasoning effort for each configuration: proposed, actually requested in
+the dispatch, and effective. Record the effective configuration only when
+supported by runtime evidence; otherwise record `unavailable`. An omitted
+dispatch argument means host default / not explicitly requested and does not
+establish the effective configuration. Routing does not
+expand authority or change existing gates, controls, or evidence requirements.
 
 ## Visible Task Topology
 
 Each executor objective and later independent review or lifecycle phase uses
-a fresh visible task. An expressly owner-selected local objective bundle may
+a fresh visible task. An explicitly authorized local objective bundle may
 cover scoped implementation, affected validation, and finite correction in
 one executor task under the installed plugin's `references/authority-grants.md`.
 Previously issued action-specific grants keep their literal rules. Git,
@@ -132,6 +113,24 @@ a new task nor renews any mutation authority; true failures retain their stops.
 Internal subagents may support only at least two independent, bounded,
 non-mutating analysis workstreams when additional coverage or wall time
 justifies them. They never replace a visible lifecycle task.
+
+## Outcome-Based Proposals
+
+Propose a verifiable result, the model and reasoning effort, local corrections
+to authorize, and the first action outside scope. When independent review is
+warranted, request it up front as a separately named grant for a fresh visible
+read-only task bound to the pinned candidate. A proposal grants no authority.
+An explicit local objective bundle separately names implementation and affected
+validation; it may conditionally name one consolidated correction in the original
+executor and its affected revalidation. V1 FULL and any eligible fresh V2 follow
+[executor workflow](../agents/executor-workflow.md#outcome-based-delegation)
+and the installed authority and validation contracts. Owner acceptance remains
+separate. Existing grants retain their literal rules and no receipt renews them.
+
+For example, an explicitly authorized PDF inventory objective may produce and
+correct its inventory record within the named scope and checks. Return to the
+owner before processing documents, expanding the batch, or writing to Qdrant;
+none follows from the record or its review.
 
 ## Gate Cadence
 
@@ -168,11 +167,22 @@ named canonical-freeze, differential-review, staging, commit, and push grants.
 Every contained action retains its task identity, fixed-point or successor
 precondition, scope, stop conditions, consumption, and terminal result.
 
-An opt-in local objective bundle is a distinct, explicitly selected form for
-one executor objective, with separate implementation and validation grants.
-Its finite local correction, retry, and harness budgets do not change the
-legacy two-task conditional retry or prior literal grants. It never includes
-independent review, owner acceptance, Git, provider, or external actions.
+The standard local objective bundle for new explicitly authorized local
+implementation covers one executor objective with separate implementation and
+validation grants. Its finite local correction, retry, and harness budgets do not change the
+legacy two-task conditional retry or prior literal grants. Independent review
+may be separately named alongside it; owner acceptance, Git, provider, and
+external actions require their own authority.
+
+For a new explicitly authorized local implementation, the standard proposal is
+one local objective bundle with complete bindings under the installed authority
+contract. It separately names implementation and validation; analysis, an accepted
+spec, and a desired result grant neither. A narrower or previously issued grant
+keeps its literal terms. The baseline above describes the normal ungrouped
+cadence; the owner may expressly grant V1 review up front in the same decision
+as the local objective. Once granted, dispatch that fresh review when its pinned
+candidate and all conditions match without requesting duplicate owner approval.
+This does not waive spec acceptance, final acceptance, or external-rung decisions.
 
 Master control may administratively dispatch only already-authorized visible
 tasks. Dispatch realizes a current exact grant; it is not an additional owner
@@ -181,8 +191,10 @@ accept, mutate Git, access providers, or perform external actions. An unnamed
 task, changed fixed point, failed precondition, or scope expansion returns to
 the owner.
 
-No automatic post-Git documentary reconciliation occurs unless semantic state
-changed. Git remains the live-fact owner.
+No automatic post-Git documentary reconciliation occurs. An explicitly
+authorized executor may update `docs/operations/execution-state.md` within its
+separate task and scope when semantic state warrants it; Master remains strictly
+read-only. Git remains the live-fact owner.
 
 ## No-Action Authority
 

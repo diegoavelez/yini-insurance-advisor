@@ -3,13 +3,100 @@
 ## State Metadata
 
 - state schema: `yini-governance-v2`
-- recorded date: `2026-10-30`
+- recorded date: `2026-12-01`
 - repository profile: `provider-eval`
 - semantic owner: this document owns current work, accepted evidence, risks,
   blockers, and the next owner decision; live repository and external-system
   facts remain with their owning systems
 
-## Current Scoped Summary — 2026-10-30
+## Current Scoped Summary — 2026-12-01
+
+- **PASS local y recibo de Renta Diaria aceptados (2026-11-27).** El dueño
+  aceptó el PASS local y el recibo de cierre. La verificación local cubrió
+  las preguntas de las dos proformas y sus citas de la página física 4:
+  un caso de elegibilidad y uno de definición contractual. La vigencia actual de ambas
+  proformas sigue sin confirmar. Recibos de [ingesta local](receipts/local-evidence.md#referencia-72f3bae7162cd918)
+  y [cierre y recuperación por proforma](receipts/local-evidence.md#referencia-4a89831cb0ea6229).
+- **Cierre local aceptado de Protección Digital Empresas (2026-11-26).**
+  El dueño aceptó el cierre del lote de 3 PDF y 84 fragmentos, incluido
+  el hallazgo P2 de Q3. Las citas se verificaron en las páginas físicas
+  del clausulado (9), la FAQ (3) y el protocolo (3). El alcance aceptado
+  corresponde a evidencia local determinista (nivel 2). La vigencia
+  documental actual sigue sin confirmar.
+  Recibos de [ingesta](receipts/local-evidence.md#referencia-2c37db831ddc6879),
+  [recuperación](receipts/local-evidence.md#referencia-bcf63ba384d379b0),
+  [páginas físicas](receipts/local-evidence.md#referencia-69b8baed8d1567d8) y
+  [cierre P2 de Q3](receipts/local-evidence.md#referencia-5a6a7b339a8eb098).
+- **Cierre local de Bovino y Bufalino aceptado (2026-11-27).** El dueño
+  aceptó el rótulo secundario del apartado c) y el cierre local. Las citas
+  principales corresponden al clausulado, p. 2, y al instructivo, p. 1,
+  apartado a); el rótulo secundario corresponde al apartado c), p. 2.
+  La vigencia actual de ambos PDF no está confirmada. Recibos de
+  [ingesta y citas](receipts/local-evidence.md#referencia-4d6bea85cd72a000),
+  [alcance](receipts/local-evidence.md#referencia-cdf35ba9b12cbeaf) y
+  [rótulo secundario](receipts/local-evidence.md#referencia-2eca894aa0a6762b).
+- **Cierre M01–M10.** El owner aceptó el `FULL_PASS` como evidencia local
+  determinista para el contexto revisado con `read=768` en el [chat de Master](receipts/local-evidence.md#referencia-4311928311422fb9). El [recibo operativo](receipts/local-evidence.md#referencia-8930400f70a77703)
+  tiene SHA-256 `8930400f70a77703847c7657e3ab9388ff2af8f0d845e8d8310e59d7ba5d4972`.
+  El alcance aceptado comprende diez casos sintéticos en un intento, incluidas pruebas
+  estructurales de generación, con cero llamadas a proveedores. La semántica
+  generada, el grounding, la revisión humana de esa corrida y el corpus real
+  permanecen `NOT_RUN`. [Dictamen independiente](receipts/local-evidence.md#referencia-c95acfc93d699b76)
+- **Cierre local aceptado de G02 v2 (2026-11-27).** Las seis respuestas
+  finales sintéticas obtuvieron `PASS` (6/6); exactitud de cita, 12/12;
+  groundedness, 17/17; vínculos requeridos, 13/13. No hubo solicitudes a
+  proveedores. Esta aceptación se limita a la ventana sintética v2 y no
+  modifica ni sustituye el historial de G02 v1: 5/6 y calibración `FAIL`.
+  Master verificó la firma del [objeto de ratificación](receipts/local-evidence.md#referencia-98e1e5315514f113)
+  y la [firma](receipts/local-evidence.md#referencia-6a1187a6e2e58731);
+  constancia en [verificación de firma](receipts/local-evidence.md#referencia-b6936bd8177e4b85).
+  [Resultado aceptado](receipts/local-evidence.md#referencia-0bffcdf45e16f000),
+  SHA-256 `0bffcdf45e16f00046572ad3cf085c1f5fd91c499440f8df0cb68b6298c357fc`.
+- **Cierre local aceptado de Mascotas (2026-11-30).** La recuperación local
+  produjo las dos citas esperadas en cuatro salidas entre el lote de 119 y el
+  corpus de 3.084 fragmentos; ambos PDF se citaron en la página física 3. La
+  vigencia actual no está confirmada. El P2 de guardería quedó cerrado: el
+  manejador rechazó esa consulta antes de recuperar. Se aceptaron diferidos
+  dos P3: la lectura estática indica que «¿Cuál es la edad de ingreso a
+  nuestro seguro para mascotas?» podría rechazarse (no se ejecutó); el
+  preflight de implementación conserva el identificador heredado
+  `YINI-RENTA-LOCAL-CLOSE`, con hashes cotejados. [Dictamen independiente](receipts/local-evidence.md#referencia-33ad037293710fd6).
+  Recibos de [ingesta](receipts/local-evidence.md#referencia-9eeda9539bb78692),
+  [recuperación](receipts/local-evidence.md#referencia-462645a0dc4de478)
+  y [cierre P2/C1](receipts/local-evidence.md#referencia-f960169740dee05d).
+- **Cierre conjunto local aceptado de la regresión acumulativa (2026-11-30).**
+  La primera corrida conserva su estado `INCOMPLETO`, con 9/9 consultas, 25/25
+  controles y 436 pruebas en los cuatro grupos de release. La revalidación
+  posterior completó los 24 envíos de Renta: 14 positivos y 10 negativos.
+  El cierre conjunto es evidencia local determinista e integración local;
+  no acredita generación externa, proveedores ni producción. Recibos de
+  [regresión acumulativa](receipts/local-evidence.md#referencia-31ac1bcbb853e65f)
+  y [revalidación de Renta](receipts/local-evidence.md#referencia-e3cd15673b080127).
+- **Cierre local aceptado de RC Parqueaderos (2026-11-30).** La evidencia
+  local comprende el lote de 90 fragmentos y el corpus de 3.174: vehículo
+  sustituto con contexto RC cita el clausulado, p. física 4; inspección cita
+  los lineamientos, p. 3. Una pregunta ambigua sin producto solicita
+  aclaración; el selector opera por envío y el descarte de Autos conserva
+  la identidad de RC. La revisión independiente dio `PASS` al delta residual
+  y conserva los cierres anteriores; el dueño aceptó el cierre. El P3
+  histórico de paráfrasis queda diferido: «¿Es necesario inspeccionar el
+  predio antes de asegurar un parqueadero?» es una observación estática, no
+  una consulta probada. La vigencia actual de ambos PDF no está confirmada.
+  Estas conclusiones reúnen recibos de etapas distintas; el último parche no
+  verificó por sí solo todos los comportamientos. Recibos de [ingesta local](receipts/local-evidence.md#referencia-13b44d1f68ca6da8),
+  [alcance y citas](receipts/local-evidence.md#referencia-acfe301c328a8356),
+  [selección de evidencia](receipts/local-evidence.md#referencia-89b6b9083ef7c8fc),
+  [contexto de turno y selector](receipts/local-evidence.md#referencia-9b74ba0e1382eb89),
+  [descarte de Autos](receipts/local-evidence.md#referencia-0a5ee4fe26efd22f) y
+  [cierre del delta residual](receipts/local-evidence.md#referencia-8e49a7bd7d61e264).
+  [Dictamen independiente](receipts/local-evidence.md#referencia-85de223151a31fad).
+- **Cierre local aceptado de RC Talleres, Hoteles y Veterinarios (2026-12-01).** El dueño aceptó el complemento local de amparos coordinados. El delta de contexto conjunto obtuvo `NARROW_DELTA PASS` independiente, sin hallazgos P0–P3 nuevos; se cotejaron 12 salidas literales, 16 citas y 16 bloques en ambos corpus. La revisión conjunta sobre hurto cita el documento aplicable, p. física 5, apartado 8; el control histórico de Parqueaderos el documento aplicable, p. 4, conservó dos citas y dos bloques. El P3 de la vista previa de Q6 sigue diferido; no se probó aquí. La vigencia actual de los seis PDF permanece sin confirmar. La atribución de fuentes depende históricamente del [recibo de ingesta local](receipts/local-evidence.md#referencia-27cf7d03d3ede433) y del [recibo de recuperación](receipts/local-evidence.md#referencia-ef012182c1fb86ca), sin nueva ingesta. [Cierre y evidencia durable](receipts/local-evidence.md#referencia-69a3a917f8e27492) · [Dictamen independiente](receipts/local-evidence.md#referencia-b97a73a3b5dc4ce5).
+- **Siguiente decisión.** El owner debe seleccionar el próximo lote. Esta
+  selección es una decisión de alcance; no autoriza la ejecución del lote.
+
+<a id="current-scoped-summary--2026-10-30"></a>
+
+## Historical Scoped Summary — 2026-10-30
 
 - current work: documentary materialization of the received W-O1 adoption of
   `YINI-W3-ADOPTION-1` across its four authorized canonical surfaces. The
@@ -17,9 +104,9 @@
   reopen or repeat the completed adoption-candidate review.
 - received decision: the owner expressly authorized W-O1 adoption conditional
   on completing independent review. The separate four-axis
-  [review](codex://threads/01a18ebd-d648-75b0-9ec8-47a0e86a0fdc) reported
+  [review](receipts/local-evidence.md#referencia-6661fd9d169ccfcc) reported
   `FULL_PASS` with no P0–P3 findings or gaps, satisfying that condition, as
-  transmitted by [master dispatch](codex://threads/01a11bd8-91c2-7663-a37c-fa784f5929fd).
+  transmitted by [master dispatch](receipts/local-evidence.md#referencia-4311928311422fb9).
   The [executor workflow](../agents/executor-workflow.md#v3-coverage-selection--adopted-2026-10-30)
   owns the now-adopted v1/v2/v3 selection and P0/P3 pointers. Each fresh grant
   must bind its own supported coverage; adoption permits no probing, fallback,
@@ -52,7 +139,7 @@ gates and evidence. The current W-O1 disposition appears above.
   this six-path candidate is pending independent review and owner disposition.
 - workflow closure: the exact five-path `2026-10-08-explicit-publication-bundle`
   candidate received independent FULL_PASS and owner acceptance (“acepto ese
-  candidato”) in master chat `01a11bd8-91c2-7663-a37c-fa784f5929fd`. The
+  candidato”) in master chat [referencia interna](receipts/local-evidence.md#referencia-9af06633093dc37d). The
   [adoption record](../../specs/2026-10-08-explicit-publication-bundle/spec.md#adoption-record--2026-10-08)
   binds the reviewed identities and evidence. This records received acceptance;
   it does not accept this new registration/reconciliation candidate.
@@ -62,7 +149,7 @@ gates and evidence. The current W-O1 disposition appears above.
   five original documents (“acepto el candidato”): this execution-state file,
   operational-readiness `plan.md`, `requirements.md`, `validation.md` and
   `specs/roadmap.md`. Source report:
-  `/private/tmp/yini-doc-close-narrow-a5nu0cdy/report.md`, SHA-256
+  [constancia local](receipts/local-evidence.md#referencia-6708ddf9f1ae5171), SHA-256
   `a2d2d987d611d45876d4c1dae2d05584130b65d6b6aed8096512480370f189c8`.
   That closure is documentary; it is not independent review or acceptance of
   the IMPL-3 code/test candidate.
@@ -70,9 +157,9 @@ gates and evidence. The current W-O1 disposition appears above.
   fixed-commit task reported native P5 revalidation, one successful normal
   push and one exact remote `refs/heads/main` readback equal to
   `473038c6267e119dedd33f50661cbbdb4b5f2ed1`. Stable receipt source:
-  [publication chat](codex://threads/01a11df8-fa1d-7050-bb30-6cd9366ca229),
-  turn `01a11e0a-59fc-7db1-b560-7bf0294171b5`; external Full receipt
-  `/private/tmp/yini-fixedcommit-publish-ffoa7nli/full-receipt.json`, SHA-256
+  [publication chat](receipts/local-evidence.md#referencia-f55be2b196fc6fd1),
+  turn [referencia interna](receipts/local-evidence.md#referencia-eaaccbcff3fd78f9); external Full receipt
+  [constancia local](receipts/local-evidence.md#referencia-b3cb4aabbeec5867), SHA-256
   `2e51fa71afc0c9e0f148af38aa6a58795f7920f8a2b01d66ab789841a315b9a6`.
   This is a point-in-time received remote observation, not live remote truth,
   provider health, deployment or successor authority.
@@ -80,7 +167,7 @@ gates and evidence. The current W-O1 disposition appears above.
   ended `STOP_HARNESS_DEFECT_P5_STATUS_ORDER`; push and readback were not
   attempted there. Its Full receipt remains unchanged, SHA-256
   `140f2f2d449fe63603dbb5b3a35c4a541e2834ed0912d65e7d063bdb3f9fa2aa`,
-  at `/private/tmp/yini-publication-bundle-direct-01a11df0/full-receipt.json`.
+  at [constancia local](receipts/local-evidence.md#referencia-01abc1639d140f63).
   The later fresh P5 revalidation and publication do not cure that failure or
   its recorded post-stop local endpoint-read deviation. Direct human
   confirmations occurred in the respective commit and push/readback executors;
@@ -167,7 +254,7 @@ This is a preserved historical pending-work snapshot; it does not replace the cu
 - W-I1 implementation acceptance is received through the owner dispatch.
   W-R1 `FULL_PASS` and its validation evidence are recorded in the supplied
   review report
-  `/private/tmp/yini-w3-independent-review-20261003.md` (SHA-256
+  [constancia local](receipts/local-evidence.md#referencia-f0139ece749fe783) (SHA-256
   `fc1fd0ad5e0164fc9d1486952e01a4ea66ab348c81a4df98aa8441d9221cf5de`). The
   report records 94 passing observer tests and 88 passing routing tests;
   neither is live v3 integration or provider evidence.
@@ -253,7 +340,7 @@ unauthorized. Details and sanitized artifact hashes are in the
 
 ### Preserved historical publication: `AOPS-012-ADOPTION-001`
 
-- `PUBLISH-3` task `01a0a533-8f82-72f3-b953-56e4bef66034` recorded historical
+- `PUBLISH-3` task [referencia interna](receipts/local-evidence.md#referencia-03ed79ef4da75cf4) recorded historical
   transport on `2026-09-15`: `git push origin HEAD:main` exited `0` for
   `32927fd..bc1e466`.
 - This is historical transport evidence only. It is not independent remote
@@ -278,21 +365,21 @@ This records evidence available at the earlier snapshot and does not replace the
 
 
 - The owner accepted exact C1 bytes after R2 task
-  `01a0ef6a-e917-7a03-8986-338baca1a20c` returned `NARROW_DELTA PASS` with
+  [referencia interna](receipts/local-evidence.md#referencia-1262f7a0e80096fe) returned `NARROW_DELTA PASS` with
   no P0–P3 findings. The accepted
   [C1 record](../../specs/2026-09-29-staged-preflight-and-publication/validation.md#r1-findings-and-c1-correction--2026-09-29)
   reports 69 local deterministic tests (44 v1, 25 v2), exit 0, and preserves
   the earlier findings and correction history. This is received accepted
   evidence, not a suite rerun or review performed by O1.
 - Received O1 acceptance is transmitted by audit
-  `01a0f475-4599-7aa0-ad68-83b0286d722f`, final item
+  [referencia interna](receipts/local-evidence.md#referencia-198241790c0e0ee6), final item
   `msg_03cd4fae84e8eb02016abd8ff1bd3087d19738ea1521fbf6eb`, identifying native
   review postflight `exec-b1ed1961-f902-4224-908a-e494f71ad020`, exit 0 FULL PASS.
   The full review thread ID is unavailable; no new review was performed here.
 - F1 mechanism and controlled read-only integration are received accepted
   evidence, with adoption completed through F2-O. F2 closeout
-  `01a0fa40-d198-7660-931b-2098c8e564b4` was independently reviewed in
-  `01a0fa4b-f939-7f60-8824-2ba4e88d8d69`, final item
+  [referencia interna](receipts/local-evidence.md#referencia-97784613d7537b00) was independently reviewed in
+  [referencia interna](receipts/local-evidence.md#referencia-a29d9db7261de2a8), final item
   `msg_0b9887e0920c9938016abf0e666a6887d182b6233d6996c91b`,
   NARROW_DELTA_PASS with no P0–P3 findings or gaps; owner acceptance was
   received for `2026-10-02`. These are provenance pointers, not rerun evidence.
@@ -317,7 +404,7 @@ This records evidence available at the earlier snapshot and does not replace the
   rung 2 local deterministic evidence only. Live v3 integration, provider or
   external readiness remains unobserved.
 - The separate freeze/routing report
-  `/private/tmp/yini-final-review-20261003.md` records A `NARROW_DELTA_PASS`
+  [constancia local](receipts/local-evidence.md#referencia-0c550aaab3d904fa) records A `NARROW_DELTA_PASS`
   and B `FULL_STATIC_REVIEW_COMPLETE_WITH_VALIDATION_GAP`. W-R1 subsequently
   closed B's runtime-validation gap against unchanged routing identities;
   it does not rewrite that historical terminal result. Final package

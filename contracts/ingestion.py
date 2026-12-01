@@ -62,6 +62,7 @@ class QueryExpansionRule(BaseModel):
     all_of: list[str] = Field(default_factory=list)
     any_of: list[str] = Field(default_factory=list)
     append_terms: list[str] = Field(default_factory=list)
+    preferred_document_type: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def validate_matchers_and_terms(self) -> QueryExpansionRule:

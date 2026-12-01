@@ -1044,6 +1044,15 @@ class FakeGradioModule:
         self.current_app.children.append(component)
         return component
 
+    def Dropdown(self, **kwargs):
+        component = FakeComponent("Dropdown", kwargs)
+        assert self.current_app is not None
+        self.current_app.children.append(component)
+        return component
+
+    def skip(self):
+        return {"__type__": "update"}
+
     def Markdown(self, *args, **kwargs):
         if args:
             kwargs["value"] = args[0]
@@ -1070,9 +1079,15 @@ class FakeGradioModule:
 
 def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     fake_gradio = FakeGradioModule()
+    submitted = []
+
+    def grounded_answer(query, **kwargs):
+        submitted.append(query)
+        return make_grounded_result()
+
     app = build_gradio_app(
         settings=make_settings(),
-        grounded_answer_fn=lambda *_args, **_kwargs: make_grounded_result(),
+        grounded_answer_fn=grounded_answer,
         gradio_module=fake_gradio,
         readiness_status_builder=lambda *_args, **_kwargs: {
             "status": "ready",
@@ -1196,8 +1211,24 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     assert submit_button.kwargs["elem_classes"] == ["yini-primary-button"]
     click_call = submit_button.click_calls[0]
     assert click_call["show_progress"] == "full"
+    question_input, product_input = click_call["inputs"]
+    assert question_input.kind == "Textbox"
+    assert product_input.kind == "Dropdown" and product_input.kwargs["value"] is None
+    assert product_input.kwargs["choices"] == [
+        ("RC Parqueaderos", "rc-parqueaderos"),
+        ("Autos", "auto"),
+    ]
     handler = click_call["fn"]
     updates = list(handler("What is covered?"))
+    first_turn = handler("What is covered?", "auto")
+    selector_output = click_call["outputs"].index(product_input)
+    reset_value = next(first_turn)[selector_output]
+    assert reset_value is None
+    assert next(first_turn)[selector_output] == {"__type__": "update"}
+    inspection = "¿Es obligatorio inspeccionar el predio antes de asegurar un parqueadero?"
+    list(handler(inspection, reset_value))
+    assert [request.query for request in submitted] == ["What is covered?"] * 2 + [inspection]
+    assert [request.filters.product for request in submitted] == [None, "auto", None]
 
     assert len(updates) == 2
     loading_update = updates[0]
@@ -1250,6 +1281,7 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
         error_state,
         loading_status,
         status,
+        selector_update,
     ) = final_update
     assert "Coverage applies" in answer
     assert "Auto Policy" in citations
@@ -1263,3 +1295,4 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     assert error_state == "No hay errores activos."
     assert loading_status == "Borrador listo para revisión."
     assert status == "Se requiere revisión del asesor antes del uso externo."
+    assert selector_update == {"__type__": "update"}

@@ -107,6 +107,73 @@
   "query_expansion_rules": [
     {
       "all_of": [
+        "edad"
+      ],
+      "any_of": [
+        "mascota",
+        "mascotas"
+      ],
+      "append_terms": [
+        "edad de aseguramiento",
+        "se aseguran",
+        "continuar con la renovación"
+      ],
+      "preferred_document_type": "guide"
+    },
+    {
+      "all_of": [
+        "protección digital",
+        "empresas"
+      ],
+      "any_of": [
+        "vigente",
+        "vigencia",
+        "vence",
+        "vencimiento"
+      ],
+      "append_terms": [
+        "vigencia",
+        "carátula",
+        "renovación automática",
+        "renovará automáticamente"
+      ]
+    },
+    {
+      "all_of": [
+        "protección digital",
+        "empresas"
+      ],
+      "any_of": [
+        "renovar",
+        "renovación",
+        "renuevo"
+      ],
+      "append_terms": [
+        "documentos",
+        "renovación",
+        "formulario",
+        "estados financieros"
+      ]
+    },
+    {
+      "all_of": [
+        "incidente",
+        "asistencia"
+      ],
+      "any_of": [
+        "gastos forenses",
+        "servicios forenses",
+        "peritaje informático"
+      ],
+      "append_terms": [
+        "asistencia ante incidentes",
+        "autorización por escrito",
+        "gastos forenses"
+      ],
+      "preferred_document_type": "guide"
+    },
+    {
+      "all_of": [
         "plan básico",
         "autos"
       ],
@@ -364,6 +431,15 @@
     }
   ],
   "query_filter_rules": [
+    {
+      "any_of": [
+        "protección digital empresas",
+        "protección digital para empresas"
+      ],
+      "filters": {
+        "product": "proteccion-digital-empresas"
+      }
+    },
     {
       "all_of": [
         "deducible"
