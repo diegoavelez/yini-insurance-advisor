@@ -91,8 +91,9 @@
   [cierre del delta residual](receipts/local-evidence.md#referencia-8e49a7bd7d61e264).
   [Dictamen independiente](receipts/local-evidence.md#referencia-85de223151a31fad).
 - **Cierre local aceptado de RC Talleres, Hoteles y Veterinarios (2026-12-01).** El dueño aceptó el complemento local de amparos coordinados. El delta de contexto conjunto obtuvo `NARROW_DELTA PASS` independiente, sin hallazgos P0–P3 nuevos; se cotejaron 12 salidas literales, 16 citas y 16 bloques en ambos corpus. La revisión conjunta sobre hurto cita el documento aplicable, p. física 5, apartado 8; el control histórico de Parqueaderos el documento aplicable, p. 4, conservó dos citas y dos bloques. El P3 de la vista previa de Q6 sigue diferido; no se probó aquí. La vigencia actual de los seis PDF permanece sin confirmar. La atribución de fuentes depende históricamente del [recibo de ingesta local](receipts/local-evidence.md#referencia-27cf7d03d3ede433) y del [recibo de recuperación](receipts/local-evidence.md#referencia-ef012182c1fb86ca), sin nueva ingesta. [Cierre y evidencia durable](receipts/local-evidence.md#referencia-69a3a917f8e27492) · [Dictamen independiente](receipts/local-evidence.md#referencia-b97a73a3b5dc4ce5).
-- **Siguiente decisión.** El owner debe seleccionar el próximo lote. Esta
-  selección es una decisión de alcance; no autoriza la ejecución del lote.
+- **Publicación Git aceptada por el dueño (2026-12-01).** El cierre histórico de `ed22e2995990a1f06760ef8d10271ae920a3699f` completó P3–P7: P3/P5 `MATCH`, push autorizado y lectura independiente de `refs/heads/main` con el mismo OID. El dueño aceptó esta publicación. El techo es transporte Git y readback remoto puntual; no acredita pruebas, proveedores ni despliegue. El registro actual de `HEAD` y los hechos Git siguen perteneciendo a Git. [Receipt Capsule v1 y Full saneado](receipts/2026-12-01-yini-publication-ed22e299.md). La evidencia fuente detallada está en almacenamiento privado y los controles de acceso no constituyen una política de retención aprobada; el recibo registra `UNAVAILABLE`.
+- **Siguiente decisión.** Tras el cierre documental, el dueño debe seleccionar
+  el próximo lote. Su ejecución requiere una autorización separada.
 
 <a id="current-scoped-summary--2026-10-30"></a>
 

@@ -64,3 +64,11 @@ Historical receipts are intentionally not backfilled.
   receipt pointer: [Cierre local](local-evidence.md#referencia-69a3a917f8e27492), [ingesta histórica](local-evidence.md#referencia-27cf7d03d3ede433), [recuperación](local-evidence.md#referencia-ef012182c1fb86ca), [dictamen independiente](local-evidence.md#referencia-b97a73a3b5dc4ce5)
   retention/access: `UNAVAILABLE`
   next owner decision: [seleccionar el próximo lote](../execution-state.md)
+
+- receipt_id: `YINI-PUBLICATION-ED22E299-2026-12-01`
+  date: `2026-12-01`
+  work unit: `YINI-PUBLICATION-35`
+  terminal class: `external-publication`
+  evidence ceiling: publicación Git exacta y readback remoto puntual de `refs/heads/main`; aceptación del dueño; sin evidencia de pruebas, proveedores o despliegue
+  receipt pointer: [Receipt Capsule v1 y Full saneado](2026-12-01-yini-publication-ed22e299.md)
+  retention/access: `UNAVAILABLE`
