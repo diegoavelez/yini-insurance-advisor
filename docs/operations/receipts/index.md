@@ -72,3 +72,43 @@ Historical receipts are intentionally not backfilled.
   evidence ceiling: publicación Git exacta y readback remoto puntual de `refs/heads/main`; aceptación del dueño; sin evidencia de pruebas, proveedores o despliegue
   receipt pointer: [Receipt Capsule v1 y Full saneado](2026-12-01-yini-publication-ed22e299.md)
   retention/access: `UNAVAILABLE`
+
+- receipt_id: `YINI-AGRO-FORESTAL-C5-CLOSE-2026-12-02`
+  date: `2026-12-02`
+  work unit: `YINI-AGRO-FORESTAL-RETRIEVAL-C5`
+  terminal class: `ordinary`
+  evidence ceiling: integración local con completador inerte; tres consultas, citas en páginas físicas 4/5/4, abstenciones conservadas; vigencia de dos fuentes no confirmada
+  receipt pointer: [Cierre saneado C5](2026-12-02-yini-agro-forestal-c5-close.md)
+  retention/access: `UNAVAILABLE`
+
+- receipt_id: `YINI-AGRO-PLANTA-CLOSE-2026-12-03`
+  date: `2026-12-03`
+  work unit: `YINI-AGRO-PLANTA-RETRIEVAL-C1`
+  terminal class: `ordinary`
+  evidence ceiling: integración local en dos corpus con respuesta determinista Q2 y completador inerte; seis casos PASS, P2 cerrado; vigencia de ambos PDF no confirmada
+  receipt pointer: recibo bajo custodia local, SHA-256 `6c78548f40bc83d1f9e2901920a1a5c184bfd9333f27f12af6e5e2400e9040ec`
+  retention/access: `UNAVAILABLE`
+
+- receipt_id: `YINI-AGRO-COSECHA-CLOSE-2026-12-03`
+  date: `2026-12-03`
+  work unit: `YINI-AGRO-COSECHA-CLARIFICATION-C1`
+  terminal class: `ordinary`
+  evidence ceiling: integración local con completador inerte; siete salidas, lote de 48 fragmentos y acumulado de 3.770; vigencia del PDF no confirmada
+  receipt pointer: recibo bajo custodia local, SHA-256 `41794b3f390a5b31fd88c4cf2ff8dcbb5d37a4c237d70e0a67411e265273d273`
+  retention/access: `UNAVAILABLE`
+
+- receipt_id: `YINI-MOVILIDAD-C9-VIAJES-NEGACION-C8-C1-2026-12-04`
+  date: `2026-12-04`
+  work unit: `YINI-MOVILIDAD-C9-VIAJES-NEGACION-C8-C1`
+  terminal class: `ordinary`
+  evidence ceiling: callback local; 395 salidas preservadas, 12 variantes finales; 807 pruebas afectadas aprobadas y una evaluación de corpus deseleccionada; revisión independiente terminal V2 NARROW_DELTA PASS sin P0–P3 en el delta
+  receipt pointer: recibo bajo custodia local, SHA-256 `fb2f626d89331e05b3de5343bb917f920f4422e1cc85abdf2c18cae4a2926dfe`
+  retention/access: `UNAVAILABLE`
+
+- receipt_id: `YINI-SALUD-CLASICO-C2-CLOSE-2026-12-04`
+  date: `2026-12-04`
+  work unit: `YINI-SALUD-CLASICO-C2`
+  terminal class: `ordinary`
+  evidence ceiling: integración local del callback con completador inerte; brochure red abierta p. física 2 y clausulado condición territorial íntegra p. 6 en ambos corpus; vigencia de ambos PDF no confirmada; dictamen independiente terminal C2 NARROW_DELTA_PASS
+  receipt pointer: recibo bajo custodia local, SHA-256 `3afe56cd20174cb546eb08a3d8d7b1b88e61a92139f00ea250b6329aa7396f57`
+  retention/access: `UNAVAILABLE`
