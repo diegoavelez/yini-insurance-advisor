@@ -4,13 +4,14 @@ import re
 from collections.abc import Sequence
 
 from contracts import RetrievedChunk
-from core.query_scope import rc_request_parts
+from core.query_scope import SALUD_CLASICO_PRODUCT, rc_request_parts
 from rag.arl_remuneration import (
     is_arl_remuneration_overview_citation_support_chunk,
     prioritize_arl_remuneration_policy_evidence,
     query_has_arl_remuneration_overview_intent,
     query_has_arl_remuneration_policy_intent,
 )
+from rag.local_retrieval_rules import load_local_rules
 from rag.physical_citation_pages import RegisteredExcerpt, resolve_registered_excerpt
 from rag.term_equivalences import (
     normalize_equivalence_text,
@@ -257,6 +258,86 @@ def select_forestal_evidence(
             seen.add(identity)
             evidence.append((chunk, _project_registered_passage(chunk, passage)))
     return evidence
+
+
+_PLANTA_PASSAGE_COUNT = {"policy": 1, "guide": 2}
+
+
+def select_planta_evidence(
+    chunks: Sequence[RetrievedChunk], *, document_type: str, top_k: int,
+) -> list[tuple[RetrievedChunk, RetrievedChunk]]:
+    """Return the complete set of registered passages for the requested document."""
+
+    patterns = load_local_rules().planta.get(document_type, ())
+    if len(patterns) != _PLANTA_PASSAGE_COUNT[document_type] or top_k < len(patterns):
+        return []
+    try:
+        required = tuple(re.compile(pattern) for pattern in patterns)
+    except re.error:
+        return []
+    matches: dict[int, tuple[RetrievedChunk, RetrievedChunk]] = {}
+    for chunk in chunks:
+        passage = resolve_registered_excerpt(chunk)
+        if passage is None or not passage.section or not passage.document_name:
+            continue
+        quote = normalize_equivalence_text(passage.text)
+        for index, pattern in enumerate(required):
+            if index not in matches and pattern.search(quote):
+                matches[index] = (chunk, _project_registered_passage(chunk, passage))
+    if len(matches) != len(required):
+        return []
+    return [matches[index] for index in range(len(required))]
+
+
+
+def select_cosecha_evidence(
+    chunks: Sequence[RetrievedChunk], *, topic: str,
+) -> tuple[RetrievedChunk, RetrievedChunk] | None:
+    """Project only the registered, complete excerpt for the requested obligation."""
+
+    pattern = load_local_rules().cosecha.get(topic)
+    if not pattern:
+        return None
+    try:
+        required = re.compile(pattern)
+    except re.error:
+        return None
+    for chunk in chunks:
+        passage = resolve_registered_excerpt(chunk)
+        if passage and passage.section and passage.document_name and required.fullmatch(
+            normalize_equivalence_text(passage.text),
+        ):
+            return chunk, _project_registered_passage(chunk, passage)
+    return None
+
+
+_SALUD_CLASICO_SOURCES = {
+    "guide": ("salud__salud-clasico__brochure-salud-clasico", 2, 1),
+    "policy": ("salud__salud-clasico__clausulado-plan-salud-clasico", 6, 3),
+}
+
+
+def select_salud_clasico_evidence(
+    chunks: Sequence[RetrievedChunk], *, document_type: str,
+) -> tuple[RetrievedChunk, RetrievedChunk] | None:
+    """Return the only registered passage from the explicitly requested source."""
+    source, page, count = _SALUD_CLASICO_SOURCES[document_type]
+    required = load_local_rules().salud_clasico.get(document_type, ())
+    if len(required) != count:
+        return None
+    matches = []
+    for chunk in chunks:
+        if (chunk.product, chunk.document_type, chunk.source_pdf_id) != (
+            SALUD_CLASICO_PRODUCT, document_type, source,
+        ):
+            continue
+        passage = resolve_registered_excerpt(chunk)
+        if not passage or passage.page != page or not (passage.section and passage.document_name):
+            continue
+        quote = " ".join(re.findall(r"[a-z0-9]+", normalize_equivalence_text(passage.text)))
+        if all(phrase in quote for phrase in required):
+            matches.append((chunk, _project_registered_passage(chunk, passage)))
+    return matches[0] if len(matches) == 1 else None
 
 
 def select_rc_amparo_evidence(

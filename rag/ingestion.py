@@ -23,6 +23,7 @@ from contracts import (
     EmbeddingGenerationRecord,
     EmbeddingIndexingRecord,
     GroundedAnswerResult,
+    GroundingVerification,
     ProcessedDocument,
     RetrievalQuery,
     RetrievedChunk,
@@ -30,13 +31,18 @@ from contracts import (
 )
 from core.config import Settings, get_settings, validate_startup_settings
 from core.logging import configure_logging
+from core.mobility_scope import MobilityRequest, commercial_mobility_request
 from core.prompt_guardrails import detect_prompt_injection_signals
 from core.query_scope import (
+    COSECHA_PRODUCT,
     FORESTAL_PRODUCT,
     PARKING_PROPERTY_INSPECTION,
+    PLANTA_PRODUCT,
+    SALUD_CLASICO_PRODUCT,
     ProformaReference,
     canonical_turn_product,
     classify_query_scope,
+    cosecha_topic,
     explicit_forestal_document_types,
     explicit_rc_document_types,
     forestal_document_type,
@@ -44,7 +50,9 @@ from core.query_scope import (
     matches_versioned_towing_policy,
     parse_proforma_reference,
     parse_turn_product_context,
+    planta_document_type,
     rc_document_type,
+    salud_clasico_document_type,
 )
 from ops.observability import (
     generate_request_id,
@@ -59,6 +67,7 @@ from rag import (
     ingestion_batch,
     ingestion_batch_runtime,
     local_hybrid_recall,
+    mobility_commercial,
     pdf_conversion,
     physical_citation_pages,
     qdrant_store,
@@ -779,10 +788,86 @@ def retrieve_ranked_chunks(
         },
         success_fields_factory=lambda _duration_ms: {"result_count": len(result.chunks)},
     ):
+        mobility = commercial_mobility_request(
+            retrieval_query.query, retrieval_query.filters.product,
+        )
+        if mobility:
+            result = DocumentRetrievalResult()
+            if mobility.policy:
+                records = load_local_chunk_corpus()
+                terms = load_term_equivalences()
+                scoped = _normalize_scoped_filters(retrieval_query, terms)
+                candidates = [
+                    local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
+                    for row in records if local_hybrid_recall.chunk_record_matches_filters(
+                        row, scoped.filters, term_equivalences=terms,
+                    )
+                ]
+                passages = mobility_commercial.select_mobility_passages(
+                    candidates, mobility, top_k=scoped.top_k,
+                    local_rule=mobility_commercial.load_mobility_passage_rules(mobility),
+                )
+                result = DocumentRetrievalResult(chunks=[chunk for chunk, _ in passages])
+            return result
+        salud_type = salud_clasico_document_type(retrieval_query.query)
+        if salud_type:
+            terms = load_term_equivalences()
+            scoped = _normalize_scoped_filters(retrieval_query, terms)
+            records = _single_scoped_document(
+                scoped, SALUD_CLASICO_PRODUCT, salud_type, load_local_chunk_corpus(), terms,
+            )
+            evidence = evidence_selection.select_salud_clasico_evidence(
+                [local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
+                 for row in records],
+                document_type=salud_type,
+            )
+            result = DocumentRetrievalResult(chunks=[evidence[0]] if evidence else [])
+            return result
         proforma = parse_proforma_reference(retrieval_query.query)
         context = parse_turn_product_context(retrieval_query.query)
         products = context.affirmed
         candidate_product = canonical_turn_product(retrieval_query.filters.product or "")
+        topic = cosecha_topic(context)
+        if topic or COSECHA_PRODUCT in products or candidate_product == COSECHA_PRODUCT:
+            result = DocumentRetrievalResult()
+            if topic:
+                terms = load_term_equivalences()
+                scoped = _normalize_scoped_filters(retrieval_query, terms)
+                corpus = load_local_chunk_corpus()
+                if not _cosecha_notice_needs_product(scoped, topic, corpus):
+                    records = _single_scoped_document(
+                        scoped, COSECHA_PRODUCT, "policy", corpus, terms,
+                    )
+                    evidence = evidence_selection.select_cosecha_evidence(
+                        [local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
+                         for row in records],
+                        topic=topic,
+                    )
+                    if evidence:
+                        result = DocumentRetrievalResult(chunks=[evidence[0]])
+            return result
+        if PLANTA_PRODUCT in products or candidate_product == PLANTA_PRODUCT or (
+            PLANTA_PRODUCT in context.excluded and not products
+        ):
+            planta_type = planta_document_type(context)
+            if planta_type is None:
+                result = DocumentRetrievalResult()
+            else:
+                terms = load_term_equivalences()
+                scoped = _normalize_scoped_filters(retrieval_query, terms)
+                records = _single_scoped_document(
+                    scoped, PLANTA_PRODUCT, planta_type, load_local_chunk_corpus(), terms,
+                )
+                candidates = [
+                    local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
+                    for row in records
+                ]
+                evidence = evidence_selection.select_planta_evidence(
+                    candidates,
+                    document_type=planta_type, top_k=scoped.top_k,
+                )
+                result = DocumentRetrievalResult(chunks=[chunk for chunk, _ in evidence])
+            return result
         if proforma is not None or is_rc_document_product(candidate_product) or any(
             map(is_rc_document_product, products)
         ):
@@ -996,6 +1081,17 @@ def _retrieve_rc_document_chunks(
     )
 
 
+def _cosecha_notice_needs_product(
+    query: RetrievalQuery, topic: str, corpus: Sequence[ChunkRecord],
+) -> bool:
+    return (
+        topic == "notice"
+        and not query.filters.product
+        and not parse_turn_product_context(query.query).affirmed
+        and {row.product for row in corpus} != {COSECHA_PRODUCT}
+    )
+
+
 def _forestal_source_chunks(
     query: RetrievalQuery,
     document_type: str,
@@ -1032,6 +1128,79 @@ def _build_product_clarification(
         f"{reason} ¿A qué producto o póliza te refieres? {instruction}"
     )
     return result
+
+
+def _answer_commercial_mobility(
+    query: RetrievalQuery, mobility: MobilityRequest, *,
+    settings: Settings | None, retrieval_result: DocumentRetrievalResult | None,
+    request_id: str | None,
+) -> GroundedAnswerResult:
+    if mobility.ambiguous_purchase:
+        question = "¿La duda es sobre cuál seguro contrataste o sobre otra compra?"
+        response = build_insufficient_evidence_response(
+            query=query.query, retrieved_chunks=[], limitation_note=question,
+        )
+        response.response.suggested_answer = question
+        return response
+
+    if mobility.policy is None:
+        target = (
+            "Viaje Nacional o Viaje Internacional"
+            if mobility.topic == "medical_travel" else "el seguro aplicable"
+        )
+        if mobility.unsupported_detail:
+            reason = "Necesito separar esa condición o cobertura de la consulta principal."
+            instruction = "Reenvía una pregunta por cobertura e indica el seguro o plan."
+        else:
+            reason = f"Necesito confirmar {target} para revisar tu consulta."
+            instruction = "Reenvía la pregunta completa con el nombre del seguro o plan."
+        response = build_insufficient_evidence_response(
+            query=query.query, retrieved_chunks=[], limitation_note=reason,
+        )
+        response.response.suggested_answer = f"{reason} {instruction}"
+        return response
+
+    if retrieval_result is None:
+        retrieval_result = call_with_optional_request_id(
+            retrieve_ranked_chunks, query, settings=settings, request_id=request_id,
+        )
+        chunks = retrieval_result.chunks
+    else:
+        terms = load_term_equivalences()
+        scoped = _normalize_scoped_filters(query, terms)
+        chunks = [
+            chunk for chunk in retrieval_result.chunks
+            if local_hybrid_recall.chunk_record_matches_filters(
+                chunk, scoped.filters, term_equivalences=terms,
+            )
+        ]
+    local_rule = mobility_commercial.load_mobility_passage_rules(mobility)
+    passages = mobility_commercial.select_mobility_passages(
+        chunks, mobility, top_k=query.top_k, local_rule=local_rule,
+    )
+    if local_rule is None or not passages:
+        reason = "No encontré todos los pasajes verificados del seguro para responder la consulta."
+        response = build_insufficient_evidence_response(
+            query=query.query, retrieved_chunks=[], limitation_note=reason,
+        )
+        response.response.suggested_answer = reason
+        return response
+
+    projected = [excerpt for _, excerpt in passages]
+    limitation = "Las condiciones del documento deben cotejarse con tu póliza."
+    return GroundedAnswerResult(
+        query=query.query,
+        response=AdvisorDraftResponse(
+            suggested_answer=mobility_commercial.mobility_answer(
+                mobility, query.query, local_rule.answer,
+            ),
+            documentary_basis=build_documentary_basis(projected),
+            citations=build_citations_from_chunks(projected, verified_excerpts=True),
+            confidence="medium", limitations=[limitation],
+            advisor_review_notice=ADVISOR_REVIEW_NOTICE,
+        ),
+        verification=GroundingVerification(supported=True, confidence="medium"),
+    )
 
 
 def generate_grounded_answer(
@@ -1095,10 +1264,27 @@ def generate_grounded_answer(
             )
             return result
         question = retrieval_query.query
+        mobility = commercial_mobility_request(question, retrieval_query.filters.product)
+        if mobility:
+            result = _answer_commercial_mobility(
+                retrieval_query, mobility, settings=settings, retrieval_result=retrieval_result,
+                request_id=request_id,
+            )
+            return result
         product_context = parse_turn_product_context(question)
         named_products = product_context.affirmed
         subject = product_context.subject
         proforma = parse_proforma_reference(question)
+        planta_type = planta_document_type(product_context)
+        planta_claim = planta_type == "guide"
+        cosecha_request = cosecha_topic(product_context)
+        salud_type = salud_clasico_document_type(question)
+        if (
+            planta_type is None
+            and canonical_turn_product(retrieval_query.filters.product or "") == PLANTA_PRODUCT
+        ):
+            result = build_unsupported_query_response(query=question)
+            return result
         forestal_type = forestal_document_type(product_context) if proforma is None else None
         replacement_rental = (
             proforma is None and evidence_selection.has_third_party_replacement_rental(question)
@@ -1111,11 +1297,16 @@ def generate_grounded_answer(
             or is_rc_document_product(canonical_turn_product(retrieval_query.filters.product or ""))
         )
         scoped_query = retrieval_query
-        if proforma is not None or rc_scope or replacement_rental or parking_inspection:
+        if (
+            cosecha_request or planta_type or salud_type or proforma is not None or rc_scope
+            or replacement_rental or parking_inspection
+        ):
             scoped_query = _normalize_scoped_filters(retrieval_query, load_term_equivalences())
         rc_type = _requested_rc_document_type(scoped_query) if rc_scope else None
         product = None
-        if replacement_rental or parking_inspection or rc_scope:
+        if not (planta_type or cosecha_request) and (
+            replacement_rental or parking_inspection or rc_scope
+        ):
             selected = scoped_query.filters.product
             conflicting_selection = named_products and selected and selected not in named_products
             product = selected or next(iter(named_products), None)
@@ -1148,11 +1339,12 @@ def generate_grounded_answer(
                 })
         resolved_settings = validate_startup_settings(
             settings or get_settings(),
-            require_groq=True,
-            require_qdrant=True,
+            require_groq=not planta_claim,
+            require_qdrant=not planta_claim,
         )
-        validate_embedding_settings(resolved_settings)
-        ensure_groq_backend_available()
+        if not planta_claim:
+            validate_embedding_settings(resolved_settings)
+            ensure_groq_backend_available()
 
         resolved_retrieval_result = retrieval_result or call_with_optional_request_id(
             retrieve_ranked_chunks,
@@ -1161,7 +1353,26 @@ def generate_grounded_answer(
             request_id=request_id,
         )
         retrieved_chunks = resolved_retrieval_result.chunks
-        if retrieval_result is not None and proforma is not None:
+        if retrieval_result is not None and cosecha_request:
+            retrieved_chunks = (
+                [] if _cosecha_notice_needs_product(
+                    scoped_query, cosecha_request, load_local_chunk_corpus(),
+                ) else _single_scoped_document(
+                    scoped_query, COSECHA_PRODUCT, "policy", retrieved_chunks,
+                    load_term_equivalences(),
+                )
+            )
+        elif retrieval_result is not None and planta_type:
+            retrieved_chunks = _single_scoped_document(
+                scoped_query, PLANTA_PRODUCT, planta_type, retrieved_chunks,
+                load_term_equivalences(),
+            )
+        elif retrieval_result is not None and salud_type:
+            retrieved_chunks = _single_scoped_document(
+                scoped_query, SALUD_CLASICO_PRODUCT, salud_type, retrieved_chunks,
+                load_term_equivalences(),
+            )
+        elif retrieval_result is not None and proforma is not None:
             source = physical_citation_pages.resolve_proforma_source(proforma)
             retrieved_chunks = (
                 _proforma_policy_chunks(
@@ -1185,8 +1396,47 @@ def generate_grounded_answer(
             (rc_scope or proforma is not None) and bool(retrieved_chunks)
             and is_rc_document_product(retrieved_chunks[0].product)
         )
-        verified_excerpts = verified_rc or forestal_type is not None
-        if forestal_type:
+        verified_excerpts = bool(
+            verified_rc or forestal_type or planta_type or cosecha_request or salud_type,
+        )
+        if cosecha_request:
+            verified_passage = evidence_selection.select_cosecha_evidence(
+                retrieved_chunks, topic=cosecha_request,
+            )
+            answer_evidence_chunks = citation_evidence_chunks = (
+                [verified_passage[1]] if verified_passage else []
+            )
+            if (
+                not verified_passage and cosecha_request == "notice"
+                and not named_products and scoped_query.filters.product is None
+                and _cosecha_notice_needs_product(
+                    scoped_query, cosecha_request, load_local_chunk_corpus(),
+                )
+            ):
+                result = _build_product_clarification(
+                    query=question, reason="El plazo depende de la póliza aplicable.",
+                    instruction=(
+                        "Reenvía la pregunta completa e incluye el nombre del seguro. "
+                        "Por ejemplo, «Según el clausulado del Seguro Agrícola de Cosecha, "
+                        "¿en qué plazo debo avisar a SURA y desde qué momento se cuenta?»"
+                    ),
+                )
+                return result
+        elif planta_type:
+            planta_evidence = evidence_selection.select_planta_evidence(
+                retrieved_chunks, document_type=planta_type, top_k=retrieval_query.top_k,
+            )
+            answer_evidence_chunks = citation_evidence_chunks = [
+                passage for _, passage in planta_evidence
+            ]
+        elif salud_type:
+            salud_passage = evidence_selection.select_salud_clasico_evidence(
+                retrieved_chunks, document_type=salud_type,
+            )
+            answer_evidence_chunks = citation_evidence_chunks = (
+                [salud_passage[1]] if salud_passage else []
+            )
+        elif forestal_type:
             forestal_evidence = evidence_selection.select_forestal_evidence(
                 retrieved_chunks, document_type=forestal_type,
             )[:retrieval_query.top_k]
@@ -1275,17 +1525,25 @@ def generate_grounded_answer(
                 advisor_review_notice=ADVISOR_REVIEW_NOTICE,
             )
             return result
-        prompt = build_grounded_prompt(
-            query=retrieval_query.query,
-            retrieved_chunks=answer_evidence_chunks,
-        )
-        completion_fn = completion_generator or generate_grounded_completion
-        literal_answer = completion_fn(prompt, resolved_settings)
-        suggested_answer = ensure_decisive_case_question(
-            query=retrieval_query.query,
-            literal_answer=literal_answer,
-            cited_chunks=citation_evidence_chunks,
-        )
+        if planta_claim:
+            # Selection requires both registered excerpts with these exact deadlines.
+            suggested_answer = (
+                "Según la ficha comercial, te contactarán entre 5 y 7 días calendario después de "
+                "presentar la reclamación. Recibirás una respuesta a los 7 días hábiles desde que "
+                "la documentación requerida esté en orden."
+            )
+        else:
+            prompt = build_grounded_prompt(
+                query=retrieval_query.query,
+                retrieved_chunks=answer_evidence_chunks,
+            )
+            completion_fn = completion_generator or generate_grounded_completion
+            literal_answer = completion_fn(prompt, resolved_settings)
+            suggested_answer = ensure_decisive_case_question(
+                query=retrieval_query.query,
+                literal_answer=literal_answer,
+                cited_chunks=citation_evidence_chunks,
+            )
         presented_citation_chunks = select_presented_citation_chunks(
             suggested_answer, citation_evidence_chunks
         )

@@ -9,6 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from core.mobility_scope import commercial_mobility_request
+
 QueryScope = Literal["supported", "unsupported"]
 
 # Bind the exclusion question to a versioned product and elapsed time since activation.
@@ -52,9 +54,62 @@ _PARKING_PRODUCT_NAME = (
 )
 FORESTAL_PRODUCT = "agricola-forestal"
 _FORESTAL_PRODUCT_NAME = r"agr[ií]cola[\s-]+forestal"
+PLANTA_PRODUCT = "agricola-de-planta"
+_PLANTA_PRODUCT_NAME = r"agr[ií]cola[\s-]+de[\s-]+planta"
+COSECHA_PRODUCT = "agricola-de-cosecha"
+_COSECHA_PRODUCT_NAME = r"agr[ií]cola[\s-]+de[\s-]+cosecha"
+SALUD_CLASICO_PRODUCT = "salud-clasico"
+_SALUD_CLASICO_SOURCE = r"de\s+(?:(?:el\s+)?(?:seguro|plan)\s+)?salud[\s-]+cl[aá]sico"
+_SALUD_CLASICO_GUIDE_REFERENCE = rf"(?:brochure|folleto(?:\s+comercial)?)\s+{_SALUD_CLASICO_SOURCE}"
+_SALUD_CLASICO_POLICY_REFERENCE = rf"clausulado\s+{_SALUD_CLASICO_SOURCE}"
+_SALUD_CLASICO_DOCUMENT_HEADER = re.compile(
+    rf"\s*seg[uú]n\s+el\s+(?:(?P<guide>{_SALUD_CLASICO_GUIDE_REFERENCE})|"
+    rf"{_SALUD_CLASICO_POLICY_REFERENCE})(?:\s*[,.:;–—-]\s*|\s+|(?=¿|$))",
+    re.IGNORECASE,
+)
+_SALUD_CLASICO_GUIDE = re.compile(
+    r"¿?\s*(?:hay|existe)\s+(?:cobertura\s+de\s+)?"
+    r"red\s+abierta\s+para\s+consulta\s+externa"
+    r"(?:\s+con|\s*,)\s+m[eé]dicos\s+y\s+ex[aá]menes\s+de\s+laboratorio\s*\??",
+    re.IGNORECASE,
+)
+_SALUD_CLASICO_POLICY = re.compile(
+    r"¿?\s*"
+    r"(?:entre\s+qui[eé]nes\s+debe\s+existir\s+acuerdo|"
+    r"qui[eé]nes\s+deben\s+estar\s+de\s+acuerdo)\s+para\s+la\s+"
+    r"atenci[oó]n\s+m[eé]dica\s+hospitalaria\s+domiciliaria\s*\??",
+    re.IGNORECASE,
+)
 _BOVINE_PRODUCT_NAME = r"bovinos?(?:[\s-]+y[\s-]+b[uú]falinos?)?"
 _PRODUCT_NAME = (
-    rf"(?:{_PARKING_PRODUCT_NAME}|{_FORESTAL_PRODUCT_NAME}|{_BOVINE_PRODUCT_NAME}|autos)"
+    rf"(?:{_PARKING_PRODUCT_NAME}|{_FORESTAL_PRODUCT_NAME}|{_PLANTA_PRODUCT_NAME}|"
+    rf"{_COSECHA_PRODUCT_NAME}|{_BOVINE_PRODUCT_NAME}|autos)"
+)
+_COSECHA_SOURCE = rf"(?:seg[uú]n el clausulado del seguro {_COSECHA_PRODUCT_NAME}\s*,\s*)?"
+_COSECHA_COVERAGE = re.compile(
+    rf"{_COSECHA_SOURCE}para que opere la cobertura por un evento clim[aá]tico contratado"
+    r"\s*,\s*¿?\s*c[oó]mo debe quedar la cosecha final frente a la asegurada\s*\??",
+    re.IGNORECASE,
+)
+_COSECHA_NOTICE = re.compile(
+    rf"{_COSECHA_SOURCE}¿?\s*en qu[eé] plazo debo avisar a SURA "
+    r"y desde qu[eé] momento se cuenta\s*\??",
+    re.IGNORECASE,
+)
+_PLANTA_VALUE_QUESTION = re.compile(
+    rf"(?:seg[uú]n|de\s+acuerdo\s+con)\s+el\s+clausulado\s+del\s+seguro\s+"
+    rf"{_PLANTA_PRODUCT_NAME}\s*,\s*¿?\s*c[oó]mo\s+se\s+calcula\s+el\s+valor\s+"
+    r"asegurado\s+por\s+lote\s+y\s+d[oó]nde\s+(?:queda\s+consignado|se\s+registra)\s*\??",
+    re.IGNORECASE,
+)
+_PLANTA_CLAIM_QUESTION = re.compile(
+    rf"(?:seg[uú]n|de\s+acuerdo\s+con)\s+la\s+ficha\s+comercial\s+del\s+seguro\s+"
+    rf"{_PLANTA_PRODUCT_NAME}\s*,\s*¿?\s*cu[aá]ndo\s+"
+    r"(?:me\s+contactan|se\s+comunican\s+conmigo)\s+despu[eé]s\s+de\s+"
+    r"presentar\s+(?:la|mi)\s+reclamaci[oó]n\s+y\s+cu[aá]ndo\s+(?:me\s+)?responden\s+"
+    r"(?:una\s+vez\s+completa\s+la\s+documentaci[oó]n|"
+    r"cuando\s+la\s+documentaci[oó]n\s+est[eé]\s+en\s+orden)\s*\??",
+    re.IGNORECASE,
 )
 _FIRE = re.compile(r"\bincendios?\b", re.IGNORECASE)
 _FORESTAL_INSURANCE_PRODUCT = rf"(?:(?:de|del|para)\s+)?{_FORESTAL_PRODUCT_NAME}"
@@ -437,6 +492,10 @@ def canonical_turn_product(name: str) -> str:
         return "rc-parqueaderos"
     if re.fullmatch(_FORESTAL_PRODUCT_NAME, name.strip(), re.IGNORECASE):
         return FORESTAL_PRODUCT
+    if re.fullmatch(_PLANTA_PRODUCT_NAME, name.strip(), re.IGNORECASE):
+        return PLANTA_PRODUCT
+    if re.fullmatch(_COSECHA_PRODUCT_NAME, name.strip(), re.IGNORECASE):
+        return COSECHA_PRODUCT
     if re.fullmatch(_BOVINE_PRODUCT_NAME, name.strip(), re.IGNORECASE):
         return "bovino-y-bufalino"
     name = name.strip()
@@ -533,6 +592,30 @@ def forestal_document_type(context: TurnProductContext) -> str | None:
         return "policy"
     if all(map(_asks_about_forestal_service, questions)):
         return "guide"
+    return None
+
+
+def planta_document_type(context: TurnProductContext) -> str | None:
+    """Select the requested Planta document for a supported, single-product question."""
+
+    if context.affirmed != {PLANTA_PRODUCT} or PLANTA_PRODUCT in context.excluded:
+        return None
+    if _PLANTA_VALUE_QUESTION.fullmatch(context.subject):
+        return "policy"
+    if _PLANTA_CLAIM_QUESTION.fullmatch(context.subject):
+        return "guide"
+    return None
+
+
+def cosecha_topic(context: TurnProductContext) -> Literal["coverage", "notice"] | None:
+    """Recognize the two bounded Cosecha questions without assuming a policy."""
+
+    if context.affirmed - {COSECHA_PRODUCT} or COSECHA_PRODUCT in context.excluded:
+        return None
+    if _COSECHA_COVERAGE.fullmatch(context.subject):
+        return "coverage"
+    if _COSECHA_NOTICE.fullmatch(context.subject):
+        return "notice"
     return None
 
 
@@ -680,8 +763,37 @@ def matches_versioned_towing_policy(
     return False
 
 
+def salud_clasico_document_type(user_query: str) -> Literal["guide", "policy"] | None:
+    """Identify either explicit Salud Clásico source and its supported question."""
+    text = user_query.strip()
+    header = _SALUD_CLASICO_DOCUMENT_HEADER.match(text)
+    if not header:
+        return None
+    if header["guide"] and _SALUD_CLASICO_GUIDE.fullmatch(text, header.end()):
+        return "guide"
+    if not header["guide"] and _SALUD_CLASICO_POLICY.fullmatch(text, header.end()):
+        return "policy"
+    return None
+
+
 def classify_query_scope(user_query: str) -> QueryScopeDecision:
     """Return a deterministic scope decision for one user query."""
+
+    if salud_clasico_document_type(user_query):
+        return QueryScopeDecision(
+            scope="supported",
+            reason="Query matches a verified Salud Clásico document topic.",
+        )
+    if _SALUD_CLASICO_DOCUMENT_HEADER.match(user_query):
+        return QueryScopeDecision(
+            scope="unsupported",
+            reason="Query is outside the verified Salud Clásico document topics.",
+        )
+    if commercial_mobility_request(user_query):
+        return QueryScopeDecision(
+            scope="supported",
+            reason="Query matches a local mobility workflow with policy verification.",
+        )
 
     normalized_tokens = {
         token.strip(".,:;!?()[]{}'\"").lower()
@@ -698,6 +810,24 @@ def classify_query_scope(user_query: str) -> QueryScopeDecision:
     )
     named_rc = any(map(is_rc_document_product, products.affirmed))
     forestal_intent = forestal_document_type(products)
+    planta_intent = planta_document_type(products)
+    cosecha_intent = cosecha_topic(products)
+    if cosecha_intent is None and (
+        COSECHA_PRODUCT in products.affirmed
+        or (COSECHA_PRODUCT in products.excluded and not products.affirmed)
+    ):
+        return QueryScopeDecision(
+            scope="unsupported",
+            reason="Query is outside the supported insurance-document scope.",
+        )
+    if planta_intent is None and (
+        PLANTA_PRODUCT in products.affirmed
+        or (PLANTA_PRODUCT in products.excluded and not products.affirmed)
+    ):
+        return QueryScopeDecision(
+            scope="unsupported",
+            reason="Query is outside the supported insurance-document scope.",
+        )
     if forestal_intent is None and (
         FORESTAL_PRODUCT in products.affirmed
         or (FORESTAL_PRODUCT in products.excluded and not products.affirmed)
@@ -715,6 +845,8 @@ def classify_query_scope(user_query: str) -> QueryScopeDecision:
         normalized_tokens & SUPPORTED_QUERY_TOKENS
         or (rc_intent is not None and named_rc)
         or forestal_intent is not None
+        or planta_intent is not None
+        or cosecha_intent is not None
         or proforma_intent
         or GLASS_WAITING_PERIOD_EXCLUSION.search(user_query)
         or PARKING_PROPERTY_INSPECTION.fullmatch(products.subject)

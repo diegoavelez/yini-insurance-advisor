@@ -22,7 +22,7 @@ class _Preview(BaseModel):
 
     quote_sha256: _Sha256
     start: int = Field(ge=0)
-    max_chars: int = Field(default=220, ge=220, le=320)
+    max_chars: int = Field(default=220, ge=220, le=360)
     document_name: str | None = Field(default=None, min_length=1)
     section: str | None = Field(default=None, min_length=1)
 
