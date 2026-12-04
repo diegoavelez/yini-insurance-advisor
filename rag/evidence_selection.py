@@ -11,7 +11,7 @@ from rag.arl_remuneration import (
     query_has_arl_remuneration_overview_intent,
     query_has_arl_remuneration_policy_intent,
 )
-from rag.physical_citation_pages import resolve_registered_excerpt
+from rag.physical_citation_pages import RegisteredExcerpt, resolve_registered_excerpt
 from rag.term_equivalences import (
     normalize_equivalence_text,
     query_contains_equivalent_phrase,
@@ -227,6 +227,38 @@ def _question_targets_parking(part: str, query: str, pattern: str) -> bool:
     return _PARKING_CONTEXT.search(normalize_equivalence_text(context)) is not None
 
 
+def _project_registered_passage(
+    chunk: RetrievedChunk, passage: RegisteredExcerpt,
+) -> RetrievedChunk:
+    return chunk.model_copy(update={
+        "text": passage.text, "page": passage.page, "section": passage.section,
+        "document_name": passage.document_name, "section_path": [passage.section],
+        "clause_id": None,
+    })
+
+
+def select_forestal_evidence(
+    chunks: Sequence[RetrievedChunk], *, document_type: str,
+) -> list[tuple[RetrievedChunk, RetrievedChunk]]:
+    """Pair source chunks with distinct verified passages for the forestry subject."""
+    required = {
+        "policy": (r"\bincendios?\b", r"\b(?:paga\w*|indemniza\w*)\b"),
+        "guide": (r"\bgestion ambiental\b",),
+    }[document_type]
+    evidence = []
+    seen = set()
+    for chunk in chunks:
+        passage = resolve_registered_excerpt(chunk)
+        if passage is None or not passage.section or not passage.document_name:
+            continue
+        quote = normalize_equivalence_text(passage.text)
+        identity = (passage.page, passage.section, quote)
+        if identity not in seen and all(re.search(pattern, quote) for pattern in required):
+            seen.add(identity)
+            evidence.append((chunk, _project_registered_passage(chunk, passage)))
+    return evidence
+
+
 def select_rc_amparo_evidence(
     chunks: Sequence[RetrievedChunk], *, query: str,
 ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
@@ -291,11 +323,7 @@ def select_rc_amparo_evidence(
         if identity in seen:
             continue
         seen.add(identity)
-        citation = chunk.model_copy(update={
-            "text": passage.text, "page": passage.page, "section": passage.section,
-            "document_name": passage.document_name, "section_path": [passage.section],
-            "clause_id": None,
-        })
+        citation = _project_registered_passage(chunk, passage)
         cites.append(citation)
         prompt.append(citation.model_copy(update={"text": prompt_text}))
 

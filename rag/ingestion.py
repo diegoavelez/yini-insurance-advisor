@@ -32,11 +32,14 @@ from core.config import Settings, get_settings, validate_startup_settings
 from core.logging import configure_logging
 from core.prompt_guardrails import detect_prompt_injection_signals
 from core.query_scope import (
+    FORESTAL_PRODUCT,
     PARKING_PROPERTY_INSPECTION,
     ProformaReference,
     canonical_turn_product,
     classify_query_scope,
+    explicit_forestal_document_types,
     explicit_rc_document_types,
+    forestal_document_type,
     is_rc_document_product,
     matches_versioned_towing_policy,
     parse_proforma_reference,
@@ -777,7 +780,8 @@ def retrieve_ranked_chunks(
         success_fields_factory=lambda _duration_ms: {"result_count": len(result.chunks)},
     ):
         proforma = parse_proforma_reference(retrieval_query.query)
-        products = parse_turn_product_context(retrieval_query.query).affirmed
+        context = parse_turn_product_context(retrieval_query.query)
+        products = context.affirmed
         candidate_product = canonical_turn_product(retrieval_query.filters.product or "")
         if proforma is not None or is_rc_document_product(candidate_product) or any(
             map(is_rc_document_product, products)
@@ -797,6 +801,16 @@ def retrieve_ranked_chunks(
                 result = DocumentRetrievalResult()
             else:
                 result = _retrieve_rc_document_chunks(scoped, product, document_type, terms)
+            return result
+
+        if FORESTAL_PRODUCT in products or (FORESTAL_PRODUCT in context.excluded and not products):
+            forestal_type = forestal_document_type(context)
+            if forestal_type and products == {FORESTAL_PRODUCT}:
+                terms = load_term_equivalences()
+                scoped = _normalize_scoped_filters(retrieval_query, terms)
+                result = _retrieve_forestal_chunks(scoped, forestal_type, terms)
+            else:
+                result = DocumentRetrievalResult()
             return result
 
         resolved_settings = validate_embedding_settings(
@@ -939,7 +953,7 @@ def _retrieve_proforma_chunks(
     )
 
 
-def _single_rc_document(
+def _single_scoped_document(
     query: RetrievalQuery,
     product: str,
     document_type: str,
@@ -950,6 +964,7 @@ def _single_rc_document(
     if (
         (context.affirmed and context.affirmed != {product})
         or product in context.excluded
+        or query.filters.product not in (None, product)
         or query.filters.document_type not in (None, document_type)
     ):
         return []
@@ -966,7 +981,9 @@ def _single_rc_document(
 def _retrieve_rc_document_chunks(
     query: RetrievalQuery, product: str, document_type: str, terms: TermEquivalenceSet,
 ) -> DocumentRetrievalResult:
-    records = _single_rc_document(query, product, document_type, load_local_chunk_corpus(), terms)
+    records = _single_scoped_document(
+        query, product, document_type, load_local_chunk_corpus(), terms,
+    )
     return DocumentRetrievalResult(
         chunks=local_hybrid_recall.retrieve_local_lexical_candidates(
             query,
@@ -977,6 +994,32 @@ def _retrieve_rc_document_chunks(
             load_local_chunk_corpus_fn=lambda: records,
         )
     )
+
+
+def _forestal_source_chunks(
+    query: RetrievalQuery,
+    document_type: str,
+    chunks: Sequence[_EvidenceChunk],
+    terms: TermEquivalenceSet,
+) -> list[_EvidenceChunk]:
+    if explicit_forestal_document_types(query.query) - {document_type}:
+        return []
+    return _single_scoped_document(query, FORESTAL_PRODUCT, document_type, chunks, terms)
+
+
+def _retrieve_forestal_chunks(
+    query: RetrievalQuery, document_type: str, terms: TermEquivalenceSet,
+) -> DocumentRetrievalResult:
+    records = _forestal_source_chunks(query, document_type, load_local_chunk_corpus(), terms)
+    ranked = local_hybrid_recall.retrieve_local_lexical_candidates(
+        query,
+        term_equivalences=terms,
+        matched_expansion_rules=(),
+        candidate_limit=len(records),
+        load_local_chunk_corpus_fn=lambda: records,
+    )
+    evidence = evidence_selection.select_forestal_evidence(ranked, document_type=document_type)
+    return DocumentRetrievalResult(chunks=[chunk for chunk, _ in evidence[:query.top_k]])
 
 
 def _build_product_clarification(
@@ -1056,6 +1099,7 @@ def generate_grounded_answer(
         named_products = product_context.affirmed
         subject = product_context.subject
         proforma = parse_proforma_reference(question)
+        forestal_type = forestal_document_type(product_context) if proforma is None else None
         replacement_rental = (
             proforma is None and evidence_selection.has_third_party_replacement_rental(question)
         )
@@ -1125,9 +1169,15 @@ def generate_grounded_answer(
                 )
                 if source is not None else []
             )
+        elif retrieval_result is not None and forestal_type:
+            terms = load_term_equivalences()
+            forestal_query = _normalize_scoped_filters(retrieval_query, terms)
+            retrieved_chunks = _forestal_source_chunks(
+                forestal_query, forestal_type, retrieved_chunks, terms,
+            )
         elif retrieval_result is not None and rc_scope:
             retrieved_chunks = (
-                _single_rc_document(
+                _single_scoped_document(
                     scoped_query, product, rc_type, retrieved_chunks, load_term_equivalences(),
                 ) if product is not None and rc_type is not None else []
             )
@@ -1135,7 +1185,15 @@ def generate_grounded_answer(
             (rc_scope or proforma is not None) and bool(retrieved_chunks)
             and is_rc_document_product(retrieved_chunks[0].product)
         )
-        if verified_rc:
+        verified_excerpts = verified_rc or forestal_type is not None
+        if forestal_type:
+            forestal_evidence = evidence_selection.select_forestal_evidence(
+                retrieved_chunks, document_type=forestal_type,
+            )[:retrieval_query.top_k]
+            answer_evidence_chunks = citation_evidence_chunks = [
+                passage for _, passage in forestal_evidence
+            ]
+        elif verified_rc:
             answer_evidence_chunks, citation_evidence_chunks = (
                 evidence_selection.select_rc_amparo_evidence(retrieved_chunks, query=question)
             )
@@ -1177,7 +1235,7 @@ def generate_grounded_answer(
             )
             return result
         if (
-            not verified_rc
+            not verified_excerpts
             and len(answer_evidence_chunks) < MIN_RETRIEVAL_CHUNKS_FOR_HIGH_CONFIDENCE
         ):
             result = _build_insufficient_evidence_response(
@@ -1193,7 +1251,7 @@ def generate_grounded_answer(
             )
             return result
 
-        if verified_rc:
+        if verified_excerpts:
             citations = build_citations_from_chunks(
                 citation_evidence_chunks, verified_excerpts=True,
             )
@@ -1233,7 +1291,7 @@ def generate_grounded_answer(
         )
         if presented_citation_chunks != citation_evidence_chunks:
             citations = build_citations_from_chunks(
-                presented_citation_chunks, verified_excerpts=verified_rc,
+                presented_citation_chunks, verified_excerpts=verified_excerpts,
             )
         verification = _assess_grounding(
             retrieved_chunks=answer_evidence_chunks,

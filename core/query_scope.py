@@ -50,7 +50,87 @@ PARKING_PROPERTY_INSPECTION = re.compile(
 _PARKING_PRODUCT_NAME = (
     r"(?:rc[\s-]+parqueaderos|responsabilidad\s+civil\s+(?:(?:de|para)\s+)?parqueaderos)"
 )
-_PRODUCT_NAME = rf"(?:{_PARKING_PRODUCT_NAME}|autos)"
+FORESTAL_PRODUCT = "agricola-forestal"
+_FORESTAL_PRODUCT_NAME = r"agr[ií]cola[\s-]+forestal"
+_BOVINE_PRODUCT_NAME = r"bovinos?(?:[\s-]+y[\s-]+b[uú]falinos?)?"
+_PRODUCT_NAME = (
+    rf"(?:{_PARKING_PRODUCT_NAME}|{_FORESTAL_PRODUCT_NAME}|{_BOVINE_PRODUCT_NAME}|autos)"
+)
+_FIRE = re.compile(r"\bincendios?\b", re.IGNORECASE)
+_FORESTAL_INSURANCE_PRODUCT = rf"(?:(?:de|del|para)\s+)?{_FORESTAL_PRODUCT_NAME}"
+_FORESTAL_INSURANCE = rf"(?:seguro|p[oó]liza)\s+{_FORESTAL_INSURANCE_PRODUCT}"
+_FIRE_AMOUNT_QUESTION = (
+    r"(?:qu[eé]\s+(?:valor|monto|importe)\s+(?:se\s+)?(?:paga|indemniza|reconoce)|"
+    r"cu[aá]nto\s+(?:se\s+)?(?:paga|indemniza|reconoce)|"
+    r"cu[aá]l\s+es\s+(?:el\s+(?:valor|monto|importe)|la\s+indemnizaci[oó]n))"
+)
+_FIRE_COVERAGE_QUESTION = re.compile(
+    rf"\A(?:(?:qu[eé]\s+)?(?:(?:el|la)\s+{_FORESTAL_INSURANCE}\s+)?(?:cubre|ampara)|"
+    rf"{_FIRE_AMOUNT_QUESTION}|cu[aá]l\s+es\s+la\s+cobertura\s+b[aá]sica)\b",
+    re.IGNORECASE,
+)
+_PASSIVE_FIRE_COVERAGE_QUESTION = re.compile(
+    r"est[aá]\s+cubierto\s+(?:el\s+)?da[ñn]o\s+material\s+por\s+(?:un\s+)?incendio"
+    r"(?:\s+(?:de|a)\s+un\s+[aá]rbol)?",
+    re.IGNORECASE,
+)
+_OTHER_FIRE_ASPECT = re.compile(
+    r"\b(?:exclusi[oó]n|exclusiones|exclu(?:ye|yen|id[oa]s?)|deducibles?)\b",
+    re.IGNORECASE,
+)
+_ENVIRONMENTAL_SERVICE = re.compile(
+    r"\A(?:qu[eé]|cu[aá]l(?:es)?)\s+(?:(?:es|son)\s+(?:el|los)\s+)?"
+    r"(?:servicios?|taller(?:es)?)\s+(?:de\s+)?(?:gesti[oó]n\s+)?ambiental(?:es)?\b",
+    re.IGNORECASE,
+)
+_COMMERCIAL_SHEET_NAME = r"(?:fichas?\s+comercial(?:es)?|propuesta\s+de\s+valor)"
+_SERVICE_VERB = r"(?:ofrece|presenta|incluye|brinda)"
+_SERVICE_OWNER = (
+    rf"(?:(?:el|la)\s+)?(?:{_FORESTAL_INSURANCE}|"
+    rf"{_COMMERCIAL_SHEET_NAME}(?:\s+del\s+{_FORESTAL_INSURANCE})?|(?:seguros\s+)?sura)"
+)
+_SERVICE_RECIPIENT = (
+    rf"\s+(?:a|para)\s+(?:los\s+|sus\s+)?clientes(?:\s+del\s+{_FORESTAL_INSURANCE})?"
+)
+_FORESTAL_SERVICE_OFFER = re.compile(
+    rf"\s+(?:{_SERVICE_VERB}(?:\s+{_SERVICE_OWNER}(?:{_SERVICE_RECIPIENT})?|"
+    rf"{_SERVICE_RECIPIENT}\s+{_SERVICE_OWNER})|"
+    rf"se\s+{_SERVICE_VERB}(?:\s+con\s+el\s+{_FORESTAL_INSURANCE})?"
+    rf"(?:{_SERVICE_RECIPIENT})?)",
+    re.IGNORECASE,
+)
+_UNISSUED_ANNEX_CONDITION = (
+    r"\bsi\s+no\s+se\s+ha\s+emitido\s+(?:(?:ning[uú]n|un)\s+)?anexo\b"
+)
+_FORESTAL_POLICY_LINK = (
+    r"\b(?:seg[uú]n|en|(?:de\s+acuerdo\s+)?con|consulta|usa|utiliza)"
+)
+_FORESTAL_POLICY_REQUEST = re.compile(
+    rf"{_FORESTAL_POLICY_LINK}\s+(?:(?:las?|una)\s+)?p[oó]lizas?\b",
+    re.IGNORECASE,
+)
+_FORESTAL_PAYOUT_SOURCE = (
+    rf"(?:{_FORESTAL_POLICY_LINK}\s+(?:(?:la|una)\s+)?p[oó]liza\s+"
+    rf"(?:(?:de|del)\s+)?(?:seguro\s+)?{_FORESTAL_PRODUCT_NAME}|"
+    rf"(?:en|para)\s+el\s+seguro\s+{_FORESTAL_INSURANCE_PRODUCT})"
+)
+_FIRE_PAYOUT = rf"{_FIRE_AMOUNT_QUESTION}\s+por\s+(?:un\s+)?incendios?"
+_FORESTAL_FIRE_PAYOUT = (
+    rf"(?:{_FORESTAL_PAYOUT_SOURCE}\s*,\s*¿?\s*{_FIRE_PAYOUT}|"
+    rf"¿?\s*{_FIRE_PAYOUT}\s+{_FORESTAL_PAYOUT_SOURCE})"
+)
+_FORESTAL_PAYOUT_WITHOUT_ANNEX = re.compile(
+    rf"\s*¿?\s*(?:{_UNISSUED_ANNEX_CONDITION}\s*,\s*{_FORESTAL_FIRE_PAYOUT}|"
+    rf"{_FORESTAL_FIRE_PAYOUT}(?:\s*,)?\s+{_UNISSUED_ANNEX_CONDITION})\s*\??\s*",
+    re.IGNORECASE,
+)
+_FORESTAL_SOURCE_TYPES = (
+    ("guide", re.compile(rf"\b{_COMMERCIAL_SHEET_NAME}\b", re.IGNORECASE)),
+    ("policy", _FORESTAL_POLICY_REQUEST),
+    ("annex", re.compile(r"\banexos?\b", re.IGNORECASE)),
+    ("faq", re.compile(r"\b(?:faq|preguntas frecuentes)\b", re.IGNORECASE)),
+    ("form", re.compile(r"\b(?:formatos?|formularios?)\b", re.IGNORECASE)),
+)
 _RC_PRODUCT_NAMES = {
     "rc-talleres": r"talleres",
     "rc-hoteles": r"hoteles",
@@ -131,7 +211,7 @@ _TRAILING_PRODUCT = re.compile(
     re.IGNORECASE,
 )
 _POLICY_PRODUCT = re.compile(
-    rf"\b{_POLICY_LABEL}(?P<name>{_PRODUCT_NAME})\b",
+    rf"\b(?:{_POLICY_LABEL}|clausulados?\s+(?:(?:de|del)\s+)?)(?P<name>{_PRODUCT_NAME})\b",
     re.IGNORECASE,
 )
 _NEGATED_PRODUCT = re.compile(
@@ -355,6 +435,10 @@ def canonical_turn_product(name: str) -> str:
 
     if re.fullmatch(_PARKING_PRODUCT_NAME, name, re.IGNORECASE):
         return "rc-parqueaderos"
+    if re.fullmatch(_FORESTAL_PRODUCT_NAME, name.strip(), re.IGNORECASE):
+        return FORESTAL_PRODUCT
+    if re.fullmatch(_BOVINE_PRODUCT_NAME, name.strip(), re.IGNORECASE):
+        return "bovino-y-bufalino"
     name = name.strip()
     normalized = re.sub(r"[\s-]+", "-", name.casefold())
     if normalized in _PROFORMA_PRODUCT_NAMES:
@@ -388,12 +472,16 @@ def rc_request_parts(query: str, *, include_introductions: bool = False) -> tupl
     return tuple(question.strip() for question in questions if question.strip())
 
 
+def _document_request_parts(query: str) -> tuple[str, ...]:
+    requests = tuple(part for part in re.split(r"[.!;\n]+", query)
+                     if _DOCUMENT_REQUEST.match(part))
+    return (*rc_request_parts(query, include_introductions=True), *requests)
+
+
 def explicit_rc_document_types(query: str) -> frozenset[str]:
     """Find documents explicitly requested in the question or its introduction."""
 
-    requests = tuple(part for part in re.split(r"[.!;\n]+", query)
-                     if _DOCUMENT_REQUEST.match(part))
-    requested = (*rc_request_parts(query, include_introductions=True), *requests)
+    requested = _document_request_parts(query)
     matches = (("guide", _EXPLICIT_GUIDE), ("policy", _EXPLICIT_POLICY))
     return frozenset(
         kind for kind, pattern in matches if any(pattern.search(part) for part in requested)
@@ -419,6 +507,47 @@ def rc_document_type(query: str) -> str | None:
     if _RC_POLICY.search(requested) or _RC_REPLACEMENT.search(requested):
         return "policy"
     return None
+
+
+def _asks_about_forestal_service(question: str) -> bool:
+    service = _ENVIRONMENTAL_SERVICE.match(question)
+    return service is not None and _FORESTAL_SERVICE_OFFER.fullmatch(
+        question, service.end(),
+    ) is not None
+
+
+def forestal_document_type(context: TurnProductContext) -> str | None:
+    """Identify supported questions about the named forestry insurance."""
+
+    if FORESTAL_PRODUCT not in context.affirmed:
+        return None
+    questions = rc_request_parts(context.subject)
+    if not questions:
+        return None
+    if all(
+        (_PASSIVE_FIRE_COVERAGE_QUESTION.fullmatch(part)
+         or (_FIRE_COVERAGE_QUESTION.match(part) and _FIRE.search(part)))
+        and not _OTHER_FIRE_ASPECT.search(part)
+        for part in questions
+    ):
+        return "policy"
+    if all(map(_asks_about_forestal_service, questions)):
+        return "guide"
+    return None
+
+
+def explicit_forestal_document_types(query: str) -> frozenset[str]:
+    """Recognize explicitly requested document types, including incompatible sources."""
+    # Check the whole request before discarding the simple premise for source detection.
+    source_query = query
+    if _FORESTAL_PAYOUT_WITHOUT_ANNEX.fullmatch(query):
+        source_query = re.sub(_UNISSUED_ANNEX_CONDITION, "", query, count=1, flags=re.IGNORECASE)
+    subject = parse_turn_product_context(source_query).subject
+    requested = (*_document_request_parts(source_query), *_document_request_parts(subject))
+    return explicit_rc_document_types(query) | {
+        kind for kind, pattern in _FORESTAL_SOURCE_TYPES
+        if any(pattern.search(part) for part in requested)
+    }
 
 
 def _product_reference_status(
@@ -568,6 +697,15 @@ def classify_query_scope(user_query: str) -> QueryScopeDecision:
         or explicit_rc_document_types(proforma.subject)
     )
     named_rc = any(map(is_rc_document_product, products.affirmed))
+    forestal_intent = forestal_document_type(products)
+    if forestal_intent is None and (
+        FORESTAL_PRODUCT in products.affirmed
+        or (FORESTAL_PRODUCT in products.excluded and not products.affirmed)
+    ):
+        return QueryScopeDecision(
+            scope="unsupported",
+            reason="Query is outside the supported insurance-document scope.",
+        )
     if named_rc and not (rc_intent or proforma_intent):
         return QueryScopeDecision(
             scope="unsupported",
@@ -576,6 +714,7 @@ def classify_query_scope(user_query: str) -> QueryScopeDecision:
     if (
         normalized_tokens & SUPPORTED_QUERY_TOKENS
         or (rc_intent is not None and named_rc)
+        or forestal_intent is not None
         or proforma_intent
         or GLASS_WAITING_PERIOD_EXCLUSION.search(user_query)
         or PARKING_PROPERTY_INSPECTION.fullmatch(products.subject)
