@@ -6,6 +6,8 @@ import importlib
 import importlib.util
 import logging
 import re
+from functools import partial
+from html import escape
 
 from contracts import Citation, DocumentaryBasisItem, GroundedAnswerResult, RetrievalQuery
 from core.config import Settings, get_settings, validate_startup_settings
@@ -19,6 +21,7 @@ from ops.observability import (
     log_startup_diagnostics,
     maybe_activate_phoenix,
 )
+from rag.advisor_document_answers import show_full_passage
 from rag.ingestion import (
     build_prompt_injection_refusal_response,
     build_unsupported_query_response,
@@ -37,9 +40,18 @@ APP_DESCRIPTION = (
 )
 APP_CSS = """
 .gradio-container {
+  /* The app's surfaces stay dark under either Gradio host theme. */
+  --body-text-color: #f5f7fa;
+  --body-text-color-subdued: #c8d6e8;
+  --block-label-text-color: #e6edf6;
+  --accordion-text-color: #f5f7fa;
+  --link-text-color: #a1c5ff;
+  --yini-focus-color: #a1c5ff;
+  box-sizing: border-box;
+  width: 100%;
   max-width: 1400px !important;
   margin: 0 auto !important;
-  padding: 24px 24px 64px !important;
+  padding: clamp(8px, 2vw, 24px) clamp(8px, 2vw, 24px) 64px !important;
   background:
     radial-gradient(circle at top, rgba(27, 36, 54, 0.35), transparent 32%),
     linear-gradient(180deg, #0f1115 0%, #12161d 100%);
@@ -130,6 +142,28 @@ APP_CSS = """
   box-shadow: none !important;
 }
 
+/* Form labels and the per-send instruction share the app's dark surface. */
+.gradio-container .form:has(> :is(.yini-query-input, .yini-product-input)),
+.gradio-container .block:is(.yini-query-input, .yini-product-input) {
+  --block-label-text-color: #f5f7fa;
+  --block-title-text-color: #f5f7fa;
+  --block-info-text-color: #c8d6e8;
+  background: #141a24 !important;
+}
+
+/* Keep native dropdown text, placeholder and options on matching surfaces. */
+.yini-product-input {
+  --input-background-fill: #141a24;
+  --input-background-fill-focus: #141a24;
+  --background-fill-primary: #141a24;
+  --background-fill-secondary: #212c3c;
+}
+
+.yini-query-input textarea::placeholder {
+  color: var(--body-text-color-subdued);
+  opacity: 1;
+}
+
 .yini-primary-button button {
   min-height: 56px;
   border-radius: 18px !important;
@@ -181,16 +215,21 @@ APP_CSS = """
   font-size: 0.92rem;
 }
 
+.yini-result-row,
+.yini-answer-column,
+.yini-review-column,
+.yini-accordion,
 .yini-answer-block,
 .yini-documentary-block,
 .yini-citations-block {
-  position: relative;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 8px;
-  scrollbar-gutter: stable both-edges;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(140, 159, 184, 0.75) rgba(255, 255, 255, 0.06);
+  min-width: 0 !important;
+}
+
+:where(.yini-answer-block, .yini-documentary-block, .yini-citations-block).prose {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .yini-answer-block,
@@ -211,6 +250,39 @@ APP_CSS = """
   padding: 16px 18px;
 }
 
+.yini-answer-block.prose,
+.yini-documentary-block.prose,
+.yini-citations-block.prose {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.yini-table-scroll {
+  overflow-x: auto;
+  border-radius: 0;
+  scrollbar-gutter: stable;
+}
+
+/* Inset focus stays visible inside the scroll area and clipped controls. */
+.gradio-container :is(
+  .yini-query-input textarea,
+  .yini-product-input [role="combobox"],
+  .yini-accordion button,
+  .yini-table-scroll
+):focus-visible {
+  outline: 2px solid var(--yini-focus-color) !important;
+  outline-offset: -2px;
+}
+
+/* Filled buttons attach the class to the button in native Gradio. */
+.gradio-container :is(.yini-example-button, .yini-primary-button):focus-visible,
+.gradio-container :is(.yini-example-button, .yini-primary-button) button:focus-visible {
+  outline: 2px solid var(--yini-focus-color) !important;
+  outline-offset: 2px;
+}
+
 .yini-answer-block h1,
 .yini-answer-block h2,
 .yini-answer-block h3,
@@ -227,12 +299,9 @@ APP_CSS = """
 .yini-answer-block table,
 .yini-documentary-block table,
 .yini-citations-block table {
-  display: block;
   width: max-content;
   min-width: max-content;
   max-width: none;
-  overflow-x: auto;
-  overflow-y: hidden;
   table-layout: auto;
   border-collapse: collapse;
 }
@@ -261,7 +330,7 @@ APP_CSS = """
   min-width: 14rem;
   position: sticky;
   left: 0;
-  background: rgba(8, 11, 17, 0.96);
+  background: #080b11;
   background-clip: padding-box;
   box-shadow:
     inset -1px 0 0 rgba(255, 255, 255, 0.08),
@@ -291,24 +360,27 @@ APP_CSS = """
   overflow-wrap: normal;
 }
 
-.yini-answer-block::-webkit-scrollbar,
-.yini-documentary-block::-webkit-scrollbar,
-.yini-citations-block::-webkit-scrollbar {
+.yini-table-scroll::-webkit-scrollbar {
+  width: 0;
   height: 10px;
 }
 
-.yini-answer-block::-webkit-scrollbar-track,
-.yini-documentary-block::-webkit-scrollbar-track,
-.yini-citations-block::-webkit-scrollbar-track {
+.yini-table-scroll::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 999px;
 }
 
-.yini-answer-block::-webkit-scrollbar-thumb,
-.yini-documentary-block::-webkit-scrollbar-thumb,
-.yini-citations-block::-webkit-scrollbar-thumb {
+.yini-table-scroll::-webkit-scrollbar-thumb {
   background: rgba(143, 160, 183, 0.8);
   border-radius: 999px;
+}
+
+#yini-query-status {
+  margin: 0;
+}
+
+.yini-feedback-sources {
+  display: none !important;
 }
 
 .yini-table-hint {
@@ -344,8 +416,17 @@ APP_CSS = """
 }
 
 @media (max-width: 767px) {
-  .gradio-container {
-    padding: 16px 16px 40px !important;
+  .yini-result-row {
+    flex-direction: column;
+  }
+
+  .yini-result-row > :is(.yini-answer-column, .yini-review-column) {
+    flex-basis: auto !important;
+    width: 100%;
+  }
+
+  :is(.yini-answer-block, .yini-documentary-block, .yini-citations-block):not(.prose) {
+    padding-inline: 8px;
   }
 
   .yini-shell {
@@ -356,8 +437,73 @@ APP_CSS = """
   .yini-shell h1 {
     font-size: 2.2rem;
   }
+
+  .yini-table-scroll :is(th, td) {
+    min-width: 6.5rem;
+    max-width: 6.5rem;
+  }
+
+  .yini-table-scroll :is(th, td):first-child {
+    min-width: 5.5rem;
+    max-width: 5.5rem;
+  }
+
+  .yini-table-scroll :is(th, td),
+  .yini-table-scroll :is(th, td) p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 """
+APP_JS = """() => {
+  const root = document.querySelector('gradio-app')?.shadowRoot ?? document.body;
+  const synchronizeQueryStatus = () => {
+    const status = root.querySelector('#yini-query-status');
+    const read = (selector) => root.querySelector(selector)?.textContent.trim();
+    const loading = read('.yini-loading-card.prose, .yini-loading-card .prose');
+    const error = read('.yini-error-card.prose, .yini-error-card .prose');
+    if (!status || !loading || !error) return;
+    const message = error === status.dataset.noError ? loading : error;
+    if (message !== status.textContent) status.textContent = message;
+  };
+  const tableLabels = {
+    'yini-answer-block': 'Tabla de respuesta sugerida',
+    'yini-citations-block': 'Tabla de citas clave',
+    'yini-documentary-block': 'Tabla de base documental',
+  };
+  const synchronize = () => {
+    synchronizeQueryStatus();
+    for (const accordion of root.querySelectorAll('.yini-accordion')) {
+      const button = accordion.querySelector('button.label-wrap');
+      const panel = button?.nextElementSibling;
+      if (!panel || !accordion.id) continue;
+      if (!panel.id) panel.id = `${accordion.id}-content`;
+      button.setAttribute('aria-controls', panel.id);
+      button.setAttribute('aria-expanded', String(getComputedStyle(panel).display !== 'none'));
+      button.querySelector('.icon')?.setAttribute('aria-hidden', 'true');
+    }
+    for (const [className, label] of Object.entries(tableLabels)) {
+      for (const markdown of root.querySelectorAll(`.${className}.prose`)) {
+        if (markdown.querySelector('table')) {
+          markdown.classList.add('yini-table-scroll');
+          markdown.tabIndex = 0;
+          markdown.setAttribute('role', 'region');
+          markdown.setAttribute('aria-label', label);
+        } else if (markdown.classList.contains('yini-table-scroll')) {
+          markdown.classList.remove('yini-table-scroll');
+          markdown.removeAttribute('tabindex');
+          markdown.removeAttribute('role');
+          markdown.removeAttribute('aria-label');
+        }
+      }
+    }
+  };
+  new MutationObserver(synchronize).observe(root, {
+    childList: true, subtree: true, characterData: true,
+    attributes: true, attributeFilter: ['style', 'hidden'],
+  });
+  synchronize();
+}"""
 DEFAULT_ERROR_MESSAGE = "No es posible procesar la consulta en este momento."
 DEFAULT_LOADING_MESSAGE = "Generando borrador de respuesta..."
 DEFAULT_DEGRADED_READINESS_MESSAGE = (
@@ -386,7 +532,9 @@ INITIAL_ANSWER_QUALITY_MESSAGE = (
 INITIAL_LIMITATIONS_MESSAGE = (
     "Las limitaciones para revisión se mostrarán aquí cuando exista un borrador."
 )
-INITIAL_TRACE_MESSAGE = "La trazabilidad de la consulta aparecerá aquí después de la primera ejecución."
+INITIAL_TRACE_MESSAGE = (
+    "La trazabilidad de la consulta aparecerá aquí después de la primera ejecución."
+)
 INITIAL_SUPPORT_MESSAGE = (
     "El contexto de soporte quedará disponible cuando la solicitud genere un resultado."
 )
@@ -507,6 +655,10 @@ def format_citations(citations: list[Citation]) -> str:
             max_chars = 220
             if presentation is not None:
                 max_chars = presentation.max_chars
+            if show_full_passage(citation):
+                line += f"\n   Pasaje: {preview}"
+                lines.append(line)
+                continue
             if len(preview) > max_chars and presentation is not None:
                 preview = " ".join(citation.quote[presentation.start:].split())
             if len(preview) > max_chars:
@@ -733,11 +885,17 @@ def format_debug_metadata(
     )
 
 
-def format_loading_state(*, is_loading: bool) -> str:
+CLARIFICATION_STATUS = "Se necesita aclarar la consulta."
+ABSTENTION_STATUS = "No se pudo responder con la evidencia disponible."
+
+
+def format_loading_state(*, is_loading: bool, outcome_status: str | None = None) -> str:
     """Render concise loading-state feedback for the current demo UI."""
 
     if is_loading:
         return DEFAULT_LOADING_MESSAGE
+    if outcome_status in (CLARIFICATION_STATUS, ABSTENTION_STATUS):
+        return outcome_status
     return "Borrador listo para revisión."
 
 
@@ -839,9 +997,14 @@ def run_query(
     product: str | None = None,
     settings: Settings | None = None,
     grounded_answer_fn=generate_grounded_answer,
+    include_outcome_status: bool = False,
 ) -> tuple[str, str, str, str, str, str, str, str, str, str, str]:
     """Execute one grounded QA request for the UI."""
 
+    render = (
+        partial(render_grounded_result, include_outcome_status=True)
+        if include_outcome_status else render_grounded_result
+    )
     request_id = generate_request_id("ui")
     normalized_query = query.strip()
     if not normalized_query:
@@ -886,7 +1049,7 @@ def run_query(
             triggered_signals=injection_decision.signals,
             refusal_reason=injection_decision.reason,
         )
-        return render_grounded_result(
+        return render(
             build_prompt_injection_refusal_response(query=normalized_query),
             request_id=request_id,
             runtime_surface="gradio_ui",
@@ -904,7 +1067,7 @@ def run_query(
             scope="unsupported",
             refusal_reason=scope_decision.reason,
         )
-        return render_grounded_result(
+        return render(
             build_unsupported_query_response(query=normalized_query),
             request_id=request_id,
             runtime_surface="gradio_ui",
@@ -964,7 +1127,7 @@ def run_query(
         citation_count=len(result.response.citations),
         limitation_count=len(result.response.limitations),
     )
-    return render_grounded_result(
+    return render(
         result,
         request_id=request_id,
         runtime_surface="gradio_ui",
@@ -981,6 +1144,7 @@ def render_grounded_result(
     query_length: int,
     top_k: int | None,
     support_outcome_override: str | None = None,
+    include_outcome_status: bool = False,
 ) -> tuple[str, str, str, str, str, str, str, str, str, str, str]:
     """Render the typed grounded result into UI output fields."""
 
@@ -1012,6 +1176,13 @@ def render_grounded_result(
     )
     error_state = format_error_state(error_kind=None)
     status = localize_public_text(response.advisor_review_notice)
+    if include_outcome_status:
+        if result.needs_clarification:
+            status = CLARIFICATION_STATUS
+        elif not result.verification.supported and not (
+            response.citations or response.documentary_basis
+        ):
+            status = ABSTENTION_STATUS
     return (
         answer,
         citations,
@@ -1031,6 +1202,7 @@ def build_query_handler(
     *,
     settings: Settings | None = None,
     grounded_answer_fn=generate_grounded_answer,
+    include_outcome_status: bool = False,
 ):
     """Return the UI handler bound to the current runtime settings."""
 
@@ -1043,6 +1215,7 @@ def build_query_handler(
             product=product,
             settings=settings,
             grounded_answer_fn=grounded_answer_fn,
+            include_outcome_status=include_outcome_status,
         )
 
     return handle_query
@@ -1058,6 +1231,7 @@ def build_loading_query_handler(
     sync_handler = build_query_handler(
         settings=settings,
         grounded_answer_fn=grounded_answer_fn,
+        include_outcome_status=True,
     )
 
     def handle_query(query: str, product: str | None = None):
@@ -1099,7 +1273,7 @@ def build_loading_query_handler(
             debug_metadata,
             answer_quality_state,
             error_state,
-            format_loading_state(is_loading=False),
+            format_loading_state(is_loading=False, outcome_status=status),
             status,
         )
 
@@ -1132,7 +1306,7 @@ def build_gradio_app(
         for update in updates:
             yield (*update, gr.skip())
 
-    with gr.Blocks(title=APP_TITLE, css=APP_CSS) as app:
+    with gr.Blocks(title=APP_TITLE) as app:
         gr.HTML(render_shell_header(readiness_message))
 
         query_input = gr.Textbox(
@@ -1146,6 +1320,7 @@ def build_gradio_app(
             choices=[("RC Parqueaderos", "rc-parqueaderos"), ("Autos", "auto")],
             value=None,
             info="La selección se aplica sólo a este envío.",
+            elem_classes=["yini-product-input"],
         )
         gr.HTML(render_example_query_strip())
         with gr.Row():
@@ -1164,10 +1339,29 @@ def build_gradio_app(
             elem_classes=["yini-primary-button"],
         )
 
-        with gr.Row():
+        gr.HTML(
+            '<p id="yini-query-status" role="status" aria-atomic="true" '
+            f'data-no-error="{escape(format_error_state(error_kind=None), quote=True)}">'
+            f"{INITIAL_LOADING_MESSAGE}</p>"
+        )
+        with gr.Column(elem_classes=["yini-feedback-sources"]):
+            error_output = gr.Markdown(
+                label="Estado de error",
+                show_label=False,
+                value=format_error_state(error_kind=None),
+                elem_classes=["yini-error-card"],
+            )
+            loading_output = gr.Markdown(
+                label="Estado de carga",
+                show_label=False,
+                value=INITIAL_LOADING_MESSAGE,
+                elem_classes=["yini-loading-card"],
+            )
+
+        with gr.Row(elem_classes=["yini-result-row"]):
             with gr.Column(scale=8, elem_classes=["yini-answer-column"]):
                 gr.HTML(
-                    (
+
                         '<div class="yini-main-surface">'
                         '<p class="yini-section-title">Respuesta sugerida</p>'
                         '<p class="yini-section-subtitle">'
@@ -1175,15 +1369,15 @@ def build_gradio_app(
                         "Si la salida incluye tablas anchas, desplázalas horizontalmente."
                         "</p>"
                         "</div>"
-                    )
+
                 )
                 gr.HTML(
-                    (
+
                         '<p class="yini-table-hint">'
                         "Si la respuesta incluye una tabla ancha, desplázala horizontalmente. "
                         "La primera columna permanece fija para conservar el contexto."
                         "</p>"
-                    )
+
                 )
                 answer_output = gr.Markdown(
                     label="Respuesta sugerida",
@@ -1193,16 +1387,17 @@ def build_gradio_app(
                 )
                 with gr.Accordion(
                     "Citas clave",
+                    elem_id="yini-citas-clave",
                     open=False,
                     elem_classes=["yini-accordion", "yini-evidence-accordion"],
                 ):
                     gr.HTML(
-                        (
+
                             '<p class="yini-table-hint">'
-                            "Ábrela para validar la familia documental recuperada y revisar "
-                            "evidencia puntual sin recargar la vista principal."
+                            "Si las citas incluyen una tabla ancha, desplázala horizontalmente. "
+                            "La primera columna permanece fija para conservar el contexto."
                             "</p>"
-                        )
+
                     )
                     citations_output = gr.Markdown(
                         label="Citas clave",
@@ -1212,14 +1407,14 @@ def build_gradio_app(
                     )
             with gr.Column(scale=4, elem_classes=["yini-review-column"]):
                 gr.HTML(
-                    (
+
                         '<div class="yini-side-surface">'
                         '<p class="yini-section-title">Panel de revisión</p>'
                         '<p class="yini-section-subtitle">'
                         "Evalúa estado, confianza y limitaciones antes de reutilizar el borrador."
                         "</p>"
                         "</div>"
-                    )
+
                 )
                 gr.Markdown("#### Estado de revisión")
                 status_output = gr.Markdown(
@@ -1252,11 +1447,14 @@ def build_gradio_app(
 
         with gr.Accordion(
             "Base documental y evidencia extendida",
+            elem_id="yini-base-documental",
             open=False,
             elem_classes=["yini-accordion"],
         ):
             gr.HTML(
-                '<p class="yini-table-hint">Usa esta sección para contrastar la respuesta con la evidencia recuperada. Si aparece una tabla ancha, desplázala horizontalmente; la primera columna permanece fija para mantener el contexto.</p>'
+                '<p class="yini-table-hint">Usa esta sección para contrastar la respuesta '
+                'con la evidencia recuperada. Si aparece una tabla ancha, desplázala '
+                'horizontalmente. La primera columna permanece fija para mantener el contexto.</p>'
             )
             gr.Markdown("### Base documental")
             documentary_basis_output = gr.Markdown(
@@ -1268,6 +1466,7 @@ def build_gradio_app(
 
         with gr.Accordion(
             "Detalles de revisión",
+            elem_id="yini-detalles-revision",
             open=False,
             elem_classes=["yini-accordion"],
         ):
@@ -1288,6 +1487,7 @@ def build_gradio_app(
 
         with gr.Accordion(
             "Diagnóstico técnico",
+            elem_id="yini-diagnostico-tecnico",
             open=False,
             elem_classes=["yini-accordion"],
         ):
@@ -1297,20 +1497,6 @@ def build_gradio_app(
                 show_label=False,
                 value=INITIAL_DEBUG_MESSAGE,
                 elem_classes=["yini-debug-card"],
-            )
-            gr.Markdown("### Estado de error")
-            error_output = gr.Markdown(
-                label="Estado de error",
-                show_label=False,
-                value=format_error_state(error_kind=None),
-                elem_classes=["yini-error-card"],
-            )
-            gr.Markdown("### Estado de carga")
-            loading_output = gr.Markdown(
-                label="Estado de carga",
-                show_label=False,
-                value=INITIAL_LOADING_MESSAGE,
-                elem_classes=["yini-loading-card"],
             )
 
         submit_button.click(
@@ -1331,7 +1517,7 @@ def build_gradio_app(
                 status_output,
                 product_input,
             ],
-            show_progress="full",
+            show_progress="hidden",
         )
 
         app.title = APP_TITLE
@@ -1452,7 +1638,7 @@ def main(*, launch: bool = True) -> int:
     maybe_activate_phoenix(APP_LOGGER, settings, runtime_surface="gradio_ui")
     app = build_gradio_app(settings=settings)
     if launch:
-        app.launch()
+        app.launch(css=APP_CSS, js=APP_JS)
     return 0
 
 

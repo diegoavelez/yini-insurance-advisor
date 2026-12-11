@@ -1,0 +1,815 @@
+{
+  "documents": [
+    {
+      "source_pdf_id": "conectividad__proteccion-digital-empresas__clausulado-proteccion-digital-empresas-v1",
+      "source_pdf_relative_path": "CONECTIVIDAD/PROTECCION DIGITAL EMPRESAS/clausulado proteccion digital empresas v1.pdf",
+      "pdf_sha256": "d1cb25058f2a9cf42d01f308308c3b216626d5e9e84fc1ffe7e158685c7654f2",
+      "passages": [
+        {
+          "chunk_id": "conectividad__proteccion-digital-empresas__clausulado-proteccion-digital-empresas-v1:v2:0037",
+          "text_sha256": "ef47c4336e512b2c5601cb61109761e4095acfd05e25b6ff640c9e45e3ec102c",
+          "page": 9,
+          "start": 358,
+          "end": 452
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "conectividad__proteccion-digital-empresas__preguntas-frecuentes-proteccion-digital-empresas-v1",
+      "source_pdf_relative_path": "CONECTIVIDAD/PROTECCION DIGITAL EMPRESAS/preguntas frecuentes proteccion digital empresas v1.pdf",
+      "pdf_sha256": "d2966e9af0880cb9b654bbee1a655a62d593f581832612c31a417313b7a07577",
+      "passages": [
+        {
+          "chunk_id": "conectividad__proteccion-digital-empresas__preguntas-frecuentes-proteccion-digital-empresas-v1:v2:0015",
+          "text_sha256": "80e5a7c4440f81fe9b7b1327c767073b8795b3f174273dbd0614857afd859f0d",
+          "page": 3,
+          "start": 501,
+          "end": 605
+        },
+        {
+          "chunk_id": "conectividad__proteccion-digital-empresas__preguntas-frecuentes-proteccion-digital-empresas-v1:v2:0016",
+          "text_sha256": "e38144fd4dea9a28fd6b98973ff42ac60d8f06cfc5dcb7a52fbcacea39ebc1a5",
+          "page": 3,
+          "start": 90,
+          "end": 194
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "conectividad__proteccion-digital-empresas__protocolo-asistencia-y-reclamaciones-proteccion-digital-v1",
+      "source_pdf_relative_path": "CONECTIVIDAD/PROTECCION DIGITAL EMPRESAS/protocolo asistencia y reclamaciones proteccion digital v1.pdf",
+      "pdf_sha256": "e41079df4a9c540fefbad1332b0a01171bdc4f41a756983312ead1ca7d43de8f",
+      "passages": [
+        {
+          "chunk_id": "conectividad__proteccion-digital-empresas__protocolo-asistencia-y-reclamaciones-proteccion-digital-v1:v2:0000",
+          "text_sha256": "bf73669ecde9fdbd2c74602c166c0f237ce45610795c54005704d5ce117b6268",
+          "page": 3,
+          "start": 644,
+          "end": 1056,
+          "preview": {
+            "quote_sha256": "5d00945a582f56b5a0726dc6b6408d097bfc3cad11f15db301580e06d995c03c",
+            "start": 197
+          }
+        },
+        {
+          "chunk_id": "conectividad__proteccion-digital-empresas__protocolo-asistencia-y-reclamaciones-proteccion-digital-v1:v2:0001",
+          "text_sha256": "3791d60d0c98168d696a612f58dae99330ff21a93b28b92d49e6cb537d9743ae",
+          "page": 3,
+          "start": 53,
+          "end": 69
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__bovino-y-bufalino__clausulado-bovino-y-bufalino",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Bovino y Bufalino/clausulado bovino y bufalino.pdf",
+      "pdf_sha256": "3e692071cbc4c4a16bcbbe96dc5cfc156d3fd3c99e781e6348397ad52ae8ca73",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__bovino-y-bufalino__clausulado-bovino-y-bufalino:v2:0002",
+          "text_sha256": "1e20fd41056acaa555d56df30e6864f1f109f37fbb992739b0ad9a6644190bda",
+          "page": 2,
+          "start": 1022,
+          "end": 1181,
+          "preview": {
+            "quote_sha256": "6d1c92f33b3397836fe07bed98e5dccb935a5733d98128e6b9ecc10b2917328d",
+            "start": 0,
+            "document_name": "Clausulado Bovino y Bufalino"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__bovino-y-bufalino__instructivo-fotos-y-videos-siniestros-bovinos",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Bovino y Bufalino/instructivo fotos y videos siniestros bovinos.pdf",
+      "pdf_sha256": "671a252216b54a627da3c8989132a9c7f6a01581fca9b4a8c47b1c4e479f66e5",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__bovino-y-bufalino__instructivo-fotos-y-videos-siniestros-bovinos:v2:0000",
+          "text_sha256": "40ac81b416e832d4f5f1eaf32e8e27051303ac0be9f893f3eb6ad8829c472f1e",
+          "page": 1,
+          "start": 354,
+          "end": 745,
+          "preview": {
+            "quote_sha256": "9fc46880bed43f735d0e26717a9c13943114451560f9c3dc5c7330b85930b90a",
+            "start": 152,
+            "document_name": "Instructivo de fotos y videos para siniestros bovinos",
+            "section": "a) Toma fotografías en plano general (amplias)"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__agro__bovino-y-bufalino__instructivo-fotos-y-videos-siniestros-bovinos:v2:0002",
+          "text_sha256": "6bb3f56108d7c79252f6ac15af0d9cd51a4ee969aea8f1236b69a7cfa7fa99c1",
+          "page": 2,
+          "start": 74,
+          "end": 362,
+          "preview": {
+            "quote_sha256": "5f52003d963507a5d381da2deba41c3b24dd80960414737c3c198f5f1975fa5e",
+            "start": 60,
+            "document_name": "Instructivo de fotos y videos para siniestros bovinos",
+            "section": "c) Realiza varias tomas que permitan identificar el animal"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "salud__renta-diaria__clausulado-renta-pas",
+      "source_pdf_relative_path": "SALUD/RENTA DIARIA/clausulado renta pas.pdf",
+      "pdf_sha256": "92e254e9e7051ccead7b068d88590b1536bc8dfd243fb1204699c3e69cc1a5d7",
+      "passages": [
+        {
+          "chunk_id": "salud__renta-diaria__clausulado-renta-pas:v2:0014",
+          "text_sha256": "109f72fe8f2feeadd6d813c909e91917125049171fbb2700963b0c3c7c5feb15",
+          "page": 4,
+          "start": 36,
+          "end": 78,
+          "preview": {
+            "quote_sha256": "90c9f0539afa672e996a297072ee05351d5a0a7042b1359331a92959fb3a0079",
+            "start": 0,
+            "document_name": "Clausulado Renta Diaria PAS · Proforma F-02-183-134",
+            "section": "Cláusula segunda, numeral 4 · Edad de ingreso"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "salud__renta-diaria__clausulado-renta-pos",
+      "source_pdf_relative_path": "SALUD/RENTA DIARIA/clausulado renta pos.pdf",
+      "pdf_sha256": "eb73f286f756f7b13611b2ad7d4a37e181419a66c17442492a706ab9a90e4218",
+      "passages": [
+        {
+          "chunk_id": "salud__renta-diaria__clausulado-renta-pos:v2:0013",
+          "text_sha256": "109f72fe8f2feeadd6d813c909e91917125049171fbb2700963b0c3c7c5feb15",
+          "page": 4,
+          "start": 36,
+          "end": 78,
+          "preview": {
+            "quote_sha256": "90c9f0539afa672e996a297072ee05351d5a0a7042b1359331a92959fb3a0079",
+            "start": 0,
+            "document_name": "Clausulado Renta Diaria POS · Proforma F-02-183-133",
+            "section": "Cláusula segunda, numeral 4 · Edad de ingreso"
+          }
+        },
+        {
+          "chunk_id": "salud__renta-diaria__clausulado-renta-pos:v2:0009",
+          "text_sha256": "692229337a5c871d35756a17111669a0af94839d2e4c40fc5d9dbc5094e2f4d9",
+          "page": 4,
+          "start": 115,
+          "end": 208,
+          "preview": {
+            "quote_sha256": "9cabb4287a0f9b9b233ed2ef5b32b0fa383a7d92cf6ca7cbe9ec2dc4fdd59b13",
+            "start": 0,
+            "document_name": "Clausulado Renta Diaria POS · Proforma F-02-183-133",
+            "section": "Cláusula primera, numeral 11 · Cotizante y beneficiario"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__mascotas__clausulado-seguro-mascotas",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/MASCOTAS/clausulado seguro mascotas.pdf",
+      "pdf_sha256": "1c01461193caf8cc568bdeafd120b928314248c419a2a5e35d842eeab4467e11",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__mascotas__clausulado-seguro-mascotas:v2:0003",
+          "text_sha256": "3333bbbdedb6786fa8942cfa1b22cf3ee5a8a5baee9231d59b2939c9da68273c",
+          "page": 3,
+          "start": 434,
+          "end": 599,
+          "preview": {
+            "quote_sha256": "9f86e2fb3c0aaffac25c9f7cac497b666392168d9280821edf08aa5abfd2d549",
+            "start": 0,
+            "document_name": "Clausulado seguro Mascotas"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__mascotas__clausulado-seguro-mascotas:v2:0004",
+          "text_sha256": "3333bbbdedb6786fa8942cfa1b22cf3ee5a8a5baee9231d59b2939c9da68273c",
+          "page": 3,
+          "start": 434,
+          "end": 599,
+          "preview": {
+            "quote_sha256": "9f86e2fb3c0aaffac25c9f7cac497b666392168d9280821edf08aa5abfd2d549",
+            "start": 0,
+            "document_name": "Clausulado seguro Mascotas"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__mascotas__lineamientos-suscripcion-seguro-mascotas",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/MASCOTAS/lineamientos suscripcion seguro mascotas.pdf",
+      "pdf_sha256": "8885aaf07a27356778389054bf5876cf334fadab41e8ba6da07e976cbb2fb243",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__mascotas__lineamientos-suscripcion-seguro-mascotas:v2:0008",
+          "text_sha256": "b4ee4c9426fd7e4988b6749482fc664f054baf149222ffd3aa849f5cba32702d",
+          "page": 3,
+          "start": 227,
+          "end": 472,
+          "preview": {
+            "quote_sha256": "63c74635d08acf6a77869fb8df21b2116d60bbcf47f0879473ee75eb82a7f26c",
+            "start": 0,
+            "max_chars": 250,
+            "document_name": "Lineamientos de suscripción seguro Mascotas"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__rc-parqueaderos__clausulado-rc-parqueaderos",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RC PARQUEADEROS/clausulado rc parqueaderos.pdf",
+      "pdf_sha256": "85c81b02ff883b3e15a2d16779d1ba337951df6bfbee5b19d6d2a6fb4bd6da4e",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-parqueaderos__clausulado-rc-parqueaderos:v2:0015",
+          "text_sha256": "69fade54df5ff4509900fa065fd6e3277fa6905babda5652c4807f77e6511b06",
+          "page": 4,
+          "start": 277,
+          "end": 596,
+          "preview": {
+            "quote_sha256": "d813cbbb35ff048c811fec7fe6015c20ce366207fb2c9751f21677bbfdd9bf23",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Parqueaderos",
+            "section": "Cobertura, numeral 3"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-parqueaderos__clausulado-rc-parqueaderos:v2:0016",
+          "text_sha256": "5779b8fe6ddca0d2f1ddb9d1731e3579b6f187bea234b5677e00f815b7d54fb8",
+          "page": 4,
+          "start": 70,
+          "end": 389,
+          "preview": {
+            "quote_sha256": "d813cbbb35ff048c811fec7fe6015c20ce366207fb2c9751f21677bbfdd9bf23",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Parqueaderos",
+            "section": "Cobertura, numeral 3"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__rc-parqueaderos__lineamientos-suscripcion-rc-parqueaderos",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RC PARQUEADEROS/lineamientos suscripcion rc parqueaderos.pdf",
+      "pdf_sha256": "f0b5f62f2544440872f9a7b6572234ec7d73b687da7e97e8354bb67972377c73",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-parqueaderos__lineamientos-suscripcion-rc-parqueaderos:v2:0005",
+          "text_sha256": "3be3db86d8364e234b90adf744ec34d14db8dfbe323057a6c43d09459e303a94",
+          "page": 3,
+          "start": 83,
+          "end": 203,
+          "preview": {
+            "quote_sha256": "896c09d472fd6240d3e6c3b9308a5f6408923782eba0415327cd5faaa42e1a4e",
+            "start": 0,
+            "max_chars": 220,
+            "document_name": "Lineamientos de suscripción RC Parqueaderos",
+            "section": "Preguntas recurrentes, pregunta 1"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-parqueaderos__lineamientos-suscripcion-rc-parqueaderos:v2:0006",
+          "text_sha256": "3be3db86d8364e234b90adf744ec34d14db8dfbe323057a6c43d09459e303a94",
+          "page": 3,
+          "start": 83,
+          "end": 203,
+          "preview": {
+            "quote_sha256": "896c09d472fd6240d3e6c3b9308a5f6408923782eba0415327cd5faaa42e1a4e",
+            "start": 0,
+            "max_chars": 220,
+            "document_name": "Lineamientos de suscripción RC Parqueaderos",
+            "section": "Preguntas recurrentes, pregunta 1"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__clausulado-rc-talleres",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RESPONSABILIDAD CIVIL TALLERES/clausulado rc talleres.pdf",
+      "pdf_sha256": "03dd9ee81fa646a360a63f20e87cb78c7bd5c2c68a86b78fa8d2bdc898d74e0e",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__clausulado-rc-talleres:v2:0012",
+          "text_sha256": "da17bd318929ada95062a85d41dd9fbe0fafe51e7f1a0b8482bd92a63b9df00f",
+          "page": 3,
+          "start": 813,
+          "end": 1133,
+          "preview": {
+            "quote_sha256": "c08f96de2d258ec807524381dfe87e4613f5818d4e2fb57664b9240719341843",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Talleres (F-01-10-021)",
+            "section": "Cobertura, numeral 3"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__clausulado-rc-talleres:v2:0013",
+          "text_sha256": "da17bd318929ada95062a85d41dd9fbe0fafe51e7f1a0b8482bd92a63b9df00f",
+          "page": 3,
+          "start": 813,
+          "end": 1133,
+          "preview": {
+            "quote_sha256": "c08f96de2d258ec807524381dfe87e4613f5818d4e2fb57664b9240719341843",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Talleres (F-01-10-021)",
+            "section": "Cobertura, numeral 3"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__clausulado-rc-talleres:v2:0014",
+          "text_sha256": "4670199143133771c7c73cd5f1e4bf46eb7e681e7819c580eab5cd5d42af8db6",
+          "page": 3,
+          "start": 60,
+          "end": 252,
+          "preview": {
+            "quote_sha256": "ffef64b9a55dcee0e27cd48ac16637b27e22b86d66e62969b28033b5678ac08a",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Talleres (F-01-10-021)",
+            "section": "Cobertura, numeral 3"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__lineamientos-suscripcion-rc-talleres",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RESPONSABILIDAD CIVIL TALLERES/lineamientos suscripcion rc talleres.pdf",
+      "pdf_sha256": "00f35228fe5410a7218458f5b053ee53dbc7375bfacbdbb4cbd28862e5360f99",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__lineamientos-suscripcion-rc-talleres:v2:0005",
+          "text_sha256": "941290b2bb5c91450088a68d69ea7526558ccbab81d8d6479c97bccc23cc9f56",
+          "page": 3,
+          "start": 211,
+          "end": 447,
+          "preview": {
+            "quote_sha256": "3e51e3a03ba8b07dc9d4287710efc460dca68bafec9ac9b3370e2fadcd7e6e4e",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Lineamientos de suscripción RC Talleres",
+            "section": "Pregunta 1"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__responsabilidad-civil-talleres__lineamientos-suscripcion-rc-talleres:v2:0006",
+          "text_sha256": "678f5a4fc337ce5a174e408fa935848604812d78027bd4fe082d966a49a63cd7",
+          "page": 3,
+          "start": 64,
+          "end": 300,
+          "preview": {
+            "quote_sha256": "3e51e3a03ba8b07dc9d4287710efc460dca68bafec9ac9b3370e2fadcd7e6e4e",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Lineamientos de suscripción RC Talleres",
+            "section": "Pregunta 1"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__rc-hoteles__clausulado-rc-hoteles",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RC HOTELES/clausulado rc hoteles.pdf",
+      "pdf_sha256": "293c84dfcc017bff910ea0798b5dff50f680d4e668485cba3ca270bc4d3d76de",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-hoteles__clausulado-rc-hoteles:v2:0019",
+          "text_sha256": "a6d8d9cffe352d88154b4d03ec2441b7f7390deeb7bd7c4fa0a179aac35114d9",
+          "page": 5,
+          "start": 404,
+          "end": 482,
+          "preview": {
+            "quote_sha256": "6902c914dd75204dd459d7112436912081c1284258a86225b9cdd8d3545f1974",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Hoteles (F-01-13-066)",
+            "section": "Apartado 8"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-hoteles__clausulado-rc-hoteles:v2:0020",
+          "text_sha256": "8e2b28c4cb38d398efbf4876a8c713f4b7c9d18b523e48eec270aff1656d9286",
+          "page": 5,
+          "start": 257,
+          "end": 335,
+          "preview": {
+            "quote_sha256": "6902c914dd75204dd459d7112436912081c1284258a86225b9cdd8d3545f1974",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Hoteles (F-01-13-066)",
+            "section": "Apartado 8"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__rc-hoteles__lineamientos-suscripcion-rc-hoteles",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RC HOTELES/lineamientos suscripcion rc hoteles.pdf",
+      "pdf_sha256": "cc70487b575ff6c629d24a888845bbe080069683d0c141c1c1fdbb56af9d7d09",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-hoteles__lineamientos-suscripcion-rc-hoteles:v2:0018",
+          "text_sha256": "c7949658732ccedd3908d7f39116806871292a11a385fa4601e03fd0eef792f0",
+          "page": 4,
+          "start": 725,
+          "end": 818,
+          "preview": {
+            "quote_sha256": "eddb2d8944dbdca33d12c2726bf1e377389c9be746338f2c4c1aaab34aa55c6d",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Lineamientos de suscripción RC Hoteles",
+            "section": "Pregunta G"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__rc-veterinarios__clausulado-rc-profesional-veterinario",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RC VETERINARIOS/clausulado rc profesional veterinario.pdf",
+      "pdf_sha256": "b4aacc8f98ca37fbf9ae7ec389f25bdafebd6ca12465b9d397df100add02a39e",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-veterinarios__clausulado-rc-profesional-veterinario:v2:0016",
+          "text_sha256": "81d6f2f0bc286036bd63a6aa644e0d7e135cdbfaa9730a92cb677a111bc7a628",
+          "page": 4,
+          "start": 190,
+          "end": 359,
+          "preview": {
+            "quote_sha256": "90ce57a8f1514c99910bca71e1e89a5c178815a174b6f050c3976593b6ec8c05",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado RC Profesional Veterinarios (F-01-13-044)",
+            "section": "Exclusión 1.2"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__patrimoniales__rc-veterinarios__lineamientos-suscripcion-rc-profesional-veterinarios",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/PATRIMONIALES/RC VETERINARIOS/lineamientos suscripcion rc profesional veterinarios.pdf",
+      "pdf_sha256": "7a73f700754924c722ea0e820de40e7676a7c8f12daf65227b357098f58b8065",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-veterinarios__lineamientos-suscripcion-rc-profesional-veterinarios:v2:0007",
+          "text_sha256": "bbe03996daa0f7b7c2ad3c5af091769c1c81f5db53a802b758b44d1154797a47",
+          "page": 4,
+          "start": 760,
+          "end": 824,
+          "preview": {
+            "quote_sha256": "c20b44504fdb5806570871f21a0875499f1599114b4038d2015996e24e2d1b38",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Lineamientos de suscripción RC Profesional Veterinarios",
+            "section": "Pregunta 4"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-veterinarios__lineamientos-suscripcion-rc-profesional-veterinarios:v2:0008",
+          "text_sha256": "ecd6a824691fea87cfd4c519d3babbe15089e901ae589f9f9bdd672ccdf581c9",
+          "page": 4,
+          "start": 721,
+          "end": 785,
+          "preview": {
+            "quote_sha256": "c20b44504fdb5806570871f21a0875499f1599114b4038d2015996e24e2d1b38",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Lineamientos de suscripción RC Profesional Veterinarios",
+            "section": "Pregunta 4"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__patrimoniales__rc-veterinarios__lineamientos-suscripcion-rc-profesional-veterinarios:v2:0009",
+          "text_sha256": "fe1c9decfe30de87a8865420cb132a5f01e37c524c405fdd8074db4bc19f9d66",
+          "page": 4,
+          "start": 233,
+          "end": 638,
+          "preview": {
+            "quote_sha256": "fcd327dd0e8d9749034acb5c08f07648bb5be12e894b3753912d88f9210d4421",
+            "start": 63,
+            "max_chars": 320,
+            "document_name": "Lineamientos de suscripción RC Profesional Veterinarios",
+            "section": "Pregunta 4"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__agricola-forestal__clausulado-agricola-forestal",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Agrícola Forestal/clausulado agricola forestal.pdf",
+      "pdf_sha256": "ef712a07100e0b1c54402bf071d65184162bf3f96909440cf5e31ae87e751bea",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-forestal__clausulado-agricola-forestal:v2:0007",
+          "text_sha256": "b18f7b41f593e178d78454c3a728dc4cd9d7beb46b21f7bf1b3161d4294eebb1",
+          "page": 4,
+          "start": 57,
+          "end": 162,
+          "preview": {
+            "quote_sha256": "a00d3d03c496c0ce819defce8df6e49b3fc354dea4e82feedac9fc0e2a63ce48",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro Agrícola Forestal",
+            "section": "Sección I"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__agricola-forestal__pv-seguro-agricola-forestal",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Agrícola Forestal/pv seguro agricola forestal.pdf",
+      "pdf_sha256": "62dae76e27598176707df9d483c7d9b4ad8af15741d108776e5b51a805a95237",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-forestal__pv-seguro-agricola-forestal:v2:0013",
+          "text_sha256": "530044e9b1531a00cfba1390d3866cb7dfb590f2dcedf7533c51bc4f2103bb8c",
+          "page": 5,
+          "start": 466,
+          "end": 502,
+          "preview": {
+            "quote_sha256": "4c21a4bcd1e757c807a2197363b7ed765956982777ad58073672c45581297d62",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Ficha comercial Seguro Agrícola Forestal",
+            "section": "Servicios de gestión"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-forestal__pv-seguro-agricola-forestal:v2:0014",
+          "text_sha256": "ab798d659a82f22dad9300e524910c03fe5ba0720f0d39fa616253a4f07dcd1d",
+          "page": 5,
+          "start": 355,
+          "end": 391,
+          "preview": {
+            "quote_sha256": "4c21a4bcd1e757c807a2197363b7ed765956982777ad58073672c45581297d62",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Ficha comercial Seguro Agrícola Forestal",
+            "section": "Servicios de gestión"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__agricola-de-planta__clausulado-agricola-de-planta",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Agrícola de Planta/clausulado agricola de planta.pdf",
+      "pdf_sha256": "05c8584929e5016ded4e5ed921b60d185cbfb8212f43a2b65eb2201d48d152f0",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-de-planta__clausulado-agricola-de-planta:v2:0018",
+          "text_sha256": "e035ca858c4e94ec3aaaa67e5e53d9f1a7fb7324284d7c276f30812b8c1dfb9d",
+          "page": 6,
+          "start": 45,
+          "end": 202,
+          "preview": {
+            "quote_sha256": "e1dba9d27b0f4e0cb351fbd699969f1b8e65990303d7abb4854ddc2b7694fcfc",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro Agrícola de Planta",
+            "section": "Sección III. Otras condiciones · numeral 3"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__agricola-de-planta__pv-seguro-agricola-planta",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Agrícola de Planta/pv seguro agricola planta.pdf",
+      "pdf_sha256": "859b36955ca7aeca9bbb8d1269d334fa2218265eb841ea05159ebefd9f83d4e1",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-de-planta__pv-seguro-agricola-planta:v2:0019",
+          "text_sha256": "a0bcfcca5e5f05e5946b4ac53ae56ed2225c0907273565d66fe81c97a92b7b0c",
+          "page": 5,
+          "start": 371,
+          "end": 541,
+          "preview": {
+            "quote_sha256": "b41506ff0d66909e0b52c68351b0a8eeb5b720907ac9ee5fad38c8a37db1a910",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Ficha comercial Seguro Agrícola de Planta",
+            "section": "Siniestros y reclamaciones · paso 2"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-de-planta__pv-seguro-agricola-planta:v2:0018",
+          "text_sha256": "7fc2c9b64138307183bb96de0e1096eeae31f83101d939ad8d2c5c424357fed8",
+          "page": 5,
+          "start": 264,
+          "end": 370,
+          "preview": {
+            "quote_sha256": "cb1c17d68f0515b0f13e30646eda01c68106524d85c8f9db353208d353378537",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Ficha comercial Seguro Agrícola de Planta",
+            "section": "Siniestros y reclamaciones · paso 3"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "competitividad-empresarial__agro__agricola-de-cosecha__clausulado-agricola-de-cosecha",
+      "source_pdf_relative_path": "COMPETITIVIDAD EMPRESARIAL/AGRO/Agrícola de Cosecha/clausulado agricola de cosecha.pdf",
+      "pdf_sha256": "57d4671c9a47cfd1a69a62e43043e39af512c282e832df1897fcd0d1e678deea",
+      "passages": [
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-de-cosecha__clausulado-agricola-de-cosecha:v2:0004",
+          "text_sha256": "b5625c3b70e66d62cb64889610f3b1d8a94384e30e308df75d56d0bbdce1e771",
+          "page": 4,
+          "start": 268,
+          "end": 366,
+          "preview": {
+            "quote_sha256": "2c78334ad6551ff6d5915fac4c484fdc395ec28f1e0489c25de5aefd3ab6aba4",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro Agrícola de Cosecha",
+            "section": "Sección I. Cobertura"
+          }
+        },
+        {
+          "chunk_id": "competitividad-empresarial__agro__agricola-de-cosecha__clausulado-agricola-de-cosecha:v2:0033",
+          "text_sha256": "614ecca35b05f618a1dd44d6e17919a9c1b224cafa1ea42d96554717c1b65cd6",
+          "page": 8,
+          "start": 57,
+          "end": 177,
+          "preview": {
+            "quote_sha256": "26338e7c5139327fcc81b1ebe3326a8a404412c704fc19913bf2771ba9186e64",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro Agrícola de Cosecha",
+            "section": "Numeral 10. Obligaciones en caso de siniestro · literal a"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "movilidad__autos__clausulado-seguro-de-autos",
+      "source_pdf_relative_path": "MOVILIDAD/AUTOS/clausulado seguro de autos.pdf",
+      "pdf_sha256": "b4eed007b9c7d859f7f3e5a2a959d1c1203b93ee2e5c46a97f303ed851204b65",
+      "passages": [
+        {
+          "chunk_id": "movilidad__autos__clausulado-seguro-de-autos:v2:0071",
+          "text_sha256": "040a516782c887092ff0751f876be56eb78de9c34f05053783c56e5ae0976b26",
+          "page": 16,
+          "start": 59,
+          "end": 354,
+          "preview": {
+            "quote_sha256": "65b7e846716af62fdae0dbae94b28d53c94e4a85c4653a03c33fae58a4231253",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro de Autos",
+            "section": "7. Deducible"
+          }
+        },
+        {
+          "chunk_id": "movilidad__autos__clausulado-seguro-de-autos:v2:0155",
+          "text_sha256": "8ed8448ee4ae8d2bdc0080713983889333562fa45969d7f2bf8a666dff33feb2",
+          "page": 37,
+          "start": 79,
+          "end": 267,
+          "preview": {
+            "quote_sha256": "0400e003501507e7588d8376409485ea871a54eaaba83c5f57d142eb1667df07",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro de Autos",
+            "section": "5.3.9. Exclusiones de asistencia"
+          }
+        },
+        {
+          "chunk_id": "movilidad__autos__clausulado-seguro-de-autos:v2:0154",
+          "text_sha256": "228ce3c307956c9b95d3277ee33801fc626493b716a114448e24ab7d5d30f417",
+          "page": 36,
+          "start": 75,
+          "end": 233,
+          "preview": {
+            "quote_sha256": "b1931d7ab9b423693bfca3eb5683f384cd55a50cc6cbdad1f8541e0e1ec6c453",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro de Autos",
+            "section": "5.3.1. Exclusiones de asistencia"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "movilidad__motos__clausulado-plan-motos",
+      "source_pdf_relative_path": "MOVILIDAD/MOTOS/clausulado-plan motos.pdf",
+      "pdf_sha256": "7a016f4edb1e38edba52cff8ec4553c000d1322296ff47aeba5bc305126a24f1",
+      "passages": [
+        {
+          "chunk_id": "movilidad__motos__clausulado-plan-motos:v2:0131",
+          "text_sha256": "7f52259af4d95eb7adf3fb2503932d6b79e29f5aeb883fad6ff4d5b81950f31b",
+          "page": 19,
+          "start": 113,
+          "end": 279,
+          "preview": {
+            "quote_sha256": "f745fbd8ed228292b2c1826da64912d1d756b1acc818f44f8b0f692e31de20e2",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Plan Motos SURA",
+            "section": "4.1.1. Autorización previa"
+          }
+        },
+        {
+          "chunk_id": "movilidad__motos__clausulado-plan-motos:v2:0151",
+          "text_sha256": "6bf129f6753006c85cca8f28b2d5bd0b0b76475d38fc39c2619e3ed420873330",
+          "page": 22,
+          "start": 81,
+          "end": 283,
+          "preview": {
+            "quote_sha256": "6ca7079392b5146cd6c12e528a4be3bde1b5223bb2ba5c23d9f2d0824dc1e407",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Plan Motos SURA",
+            "section": "6. Solicitud de asistencia"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "movilidad__viajes__clausulado-viaje-nacional-v1",
+      "source_pdf_relative_path": "MOVILIDAD/VIAJES/clausulado viaje nacional v1.pdf",
+      "pdf_sha256": "92d3b3e64aeaa6a12cd28ca24da1680f3e31186e45330e169361f8f3f54a9f1f",
+      "passages": [
+        {
+          "chunk_id": "movilidad__viajes__clausulado-viaje-nacional-v1:v2:0004",
+          "text_sha256": "8ee94ed071cfa5fdea8e3950384cc051765213f3448339cff2b5288a18b4e45e",
+          "page": 2,
+          "start": 87,
+          "end": 317,
+          "preview": {
+            "quote_sha256": "978c7de84caf75e1a47ecdd889dcffc1b82853db3a4df8d548adbc33ce63d5d0",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro de Viaje Nacional",
+            "section": "3. Gastos médicos por accidente o enfermedad"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "movilidad__viajes__clausulado-viaje-internacional-v1",
+      "source_pdf_relative_path": "MOVILIDAD/VIAJES/clausulado viaje internacional v1.pdf",
+      "pdf_sha256": "3e48848d916bf04b84eb52a6fa9d4a2fb2bbfd32bf97e80d5aea6170176249c1",
+      "passages": [
+        {
+          "chunk_id": "movilidad__viajes__clausulado-viaje-internacional-v1:v2:0006",
+          "text_sha256": "46d378b5e826e31e99b8fecd06f20731408e58620a631305d542b9ffbabdc91a",
+          "page": 2,
+          "start": 92,
+          "end": 338,
+          "preview": {
+            "quote_sha256": "caf38347d62026d07d92809f901d765f7b7067092b61a467129e12d74e6fd606",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Clausulado Seguro de Viaje Internacional",
+            "section": "1. Gastos médicos por accidente o enfermedad"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "salud__salud-clasico__brochure-salud-clasico",
+      "source_pdf_relative_path": "SALUD/SALUD CLASICO/brochure salud clasico.pdf",
+      "pdf_sha256": "32f4de03dff0eb9904e7c0cb4f03ce9c207e90d4a311f6f2c176585eacad6f37",
+      "passages": [
+        {
+          "chunk_id": "salud__salud-clasico__brochure-salud-clasico:v2:0010",
+          "text_sha256": "1a63347dcfbc449597b3f0745a19ba69a9078e6fff0096a69ff0cf38877cb641",
+          "page": 2,
+          "start": 43,
+          "end": 121,
+          "preview": {
+            "quote_sha256": "b4c84e4c0cf347b518c33a09c4165c25032e2ca9d13bc6e52a4427a03d087a48",
+            "start": 0,
+            "max_chars": 320,
+            "document_name": "Brochure Salud Clásico",
+            "section": "Coberturas · Red abierta"
+          }
+        }
+      ]
+    },
+    {
+      "source_pdf_id": "salud__salud-clasico__clausulado-plan-salud-clasico",
+      "source_pdf_relative_path": "SALUD/SALUD CLASICO/clausulado plan salud clasico.pdf",
+      "pdf_sha256": "b051e4493c22e8277984e786230f161d67767c44709f71b1be6ae30f8173197c",
+      "passages": [
+        {
+          "chunk_id": "salud__salud-clasico__clausulado-plan-salud-clasico:v2:0025",
+          "text_sha256": "d6aa789797581b8d8c9093be70a350b5486e2675182b50e2c3bcc108e803275c",
+          "page": 6,
+          "start": 89,
+          "end": 445,
+          "preview": {
+            "quote_sha256": "ba282f0c75c1e4583418109e83a71a079d29237c2566c72fa0eccbc5d0565f5d",
+            "start": 0,
+            "max_chars": 356,
+            "document_name": "Clausulado Plan Salud Clásico",
+            "section": "Sección I · 1.8. Atención médica hospitalaria domiciliaria"
+          }
+        }
+      ]
+    }
+  ]
+}

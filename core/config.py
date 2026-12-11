@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     qdrant_url: str | None = None
     qdrant_api_key: SecretStr | None = None
     qdrant_collection: str = "yini-policies"
+    autos_verified_retrieval: Literal["local", "qdrant"] = "local"
+    salud_s1_verified_retrieval: Literal["local", "qdrant"] = "local"
+    salud_s2_verified_retrieval: Literal["local", "qdrant"] = "local"
     embedding_provider: str = "sentence-transformers"
     embedding_model: str = DEFAULT_EMBEDDING_MODEL
     phoenix_project_name: str = "yini-local"

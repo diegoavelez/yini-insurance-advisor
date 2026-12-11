@@ -62,3 +62,4 @@ class GroundedAnswerResult(BaseModel):
     query: str = Field(min_length=1)
     response: AdvisorDraftResponse
     verification: GroundingVerification
+    needs_clarification: bool = Field(default=False, exclude=True)

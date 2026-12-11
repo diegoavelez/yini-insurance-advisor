@@ -37,7 +37,7 @@ from rag.physical_citation_pages import RegisteredExcerpt
             "guide",
         ),
         (
-            "Según la proforma X-23-456-789 de Talleres, ¿qué cubre el vehículo sustituto?",
+            "Según la proforma F-01-10-021 de Talleres, ¿qué cubre el vehículo sustituto?",
             "rc-talleres",
             "policy",
         ),
@@ -54,7 +54,7 @@ def test_rc_scope_uses_policy_identity_and_documentary_intent(question, product,
     [
         "¿A qué hora cierra el taller RC Talleres?",
         "¿Dónde estudiar medicina veterinaria?",
-        "¿Cuántos años dura la carrera según la proforma X-23-456-789 de Talleres?",
+        "¿Cuántos años dura la carrera según la proforma F-01-10-021 de Talleres?",
         "¿Cuánto cuesta la habitación de RC Hoteles?",
         "¿Cuál es el tiempo mínimo de espera para entrar a la piscina de RC Hoteles?",
         "¿Cuál es el tiempo mínimo de espera para entrar a un hotel de RC Hoteles?",
@@ -90,7 +90,7 @@ def test_rc_context_distinguishes_competing_products_from_activity():
 )
 def test_proforma_owner_is_explicit_even_when_product_is_bare(owner, product):
     context = parse_turn_product_context(
-        f"Según la proforma X-23-456-789 de {owner}, ¿qué cubre el vehículo sustituto?"
+        f"Según la proforma F-01-10-021 de {owner}, ¿qué cubre el vehículo sustituto?"
     )
     assert context.affirmed == {product}
 

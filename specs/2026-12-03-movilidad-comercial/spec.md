@@ -10,6 +10,26 @@ Nivel 1 · YINI-MOVILIDAD-CORRECCION · 2026-12-03
 - Gastos médicos por enfermedad durante el viaje. Solicitar que se identifique Nacional o Internacional y se reenvíe la pregunta cuando falte plan o haya conflicto. Con plan explícito, citar sólo su cláusula médica (p. 2). La cobertura general de Internacional especifica enfermedad no preexistente y el tope asegurado. La regla nacional menciona enfermedad durante el viaje y el tope asegurado.
 - Ante un producto negado, filtro incompatible, tema vecino coordinado o evidencia incompleta, aclarar o abstenerse. El nombre de Viaje Nacional o Internacional debe estar vinculado al nombre del plan o seguro. La descripción de un congreso, torneo o destino no identifica la póliza. Una pregunta que coordina otra prestación exige separación aunque nombre un plan. Las respuestas acotadas se construyen de forma determinista a partir de pasajes registrados verificados, con confianza media para respaldo general y baja para abstención.
 
+## Lectura por ID para deducible y remolque de Autos
+
+- `AUTOS_VERIFIED_RETRIEVAL=local` es el modo predeterminado. Con
+  `AUTOS_VERIFIED_RETRIEVAL=qdrant`, una consulta reconocida de deducible
+  o remolque de Autos solicita por ID determinista sólo sus fragmentos
+  aprobados del clausulado. Deducible usa `0071` (p. 16). Remolque exige
+  `0154` y `0155` (pp. 36 y 37) y conserva ese orden en las citas.
+- El selector existente confirma fuente, producto, tipo, ancla y
+  correspondencia con el registro físico y el PDF local. La lectura usa
+  consistencia `all` y aplica la abstención habitual ante un faltante,
+  un punto duplicado, una identidad inconsistente o un error de lectura.
+  El corpus local queda fuera de la recuperación para esas consultas
+  cuando el modo es `qdrant`.
+- Verificar ambos positivos y la omisión individual de cada fragmento
+  desde el handler normal. Las tres omisiones deben producir confianza
+  baja y cero citas y base documental. Cotejar los campos visibles con
+  el modo local en los positivos. Mantener la ruta de las consultas
+  ambiguas y los demás temas, y probar payload alterado, lectura fallida
+  y preservación del modo predeterminado.
+
 ## Corrección C2
 
 - Remolque. Mantener las dos cláusulas y presentar el consentimiento previo de SURA como condición. Si la consulta plantea contratación propia, indicar qué verificar sobre ese consentimiento y la fuerza mayor. La respuesta no atribuye una autorización a SURA ni al organizador ni determina la cobertura particular.

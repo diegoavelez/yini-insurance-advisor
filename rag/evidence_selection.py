@@ -12,7 +12,16 @@ from rag.arl_remuneration import (
     query_has_arl_remuneration_policy_intent,
 )
 from rag.local_retrieval_rules import load_local_rules
-from rag.physical_citation_pages import RegisteredExcerpt, resolve_registered_excerpt
+from rag.physical_citation_pages import (
+    SALUD_S1_CHUNK_ID,
+    SALUD_S1_EXCERPT_ID,
+    SALUD_S2_CHUNK_ID,
+    SALUD_S2_EXCERPT_ID,
+    RegisteredExcerpt,
+    resolve_registered_excerpt,
+    resolve_salud_s1_indexed_excerpt,
+    resolve_salud_s2_indexed_excerpt,
+)
 from rag.term_equivalences import (
     normalize_equivalence_text,
     query_contains_equivalent_phrase,
@@ -331,12 +340,23 @@ def select_salud_clasico_evidence(
             SALUD_CLASICO_PRODUCT, document_type, source,
         ):
             continue
-        passage = resolve_registered_excerpt(chunk)
+        original_id = chunk.chunk_id
+        if document_type == "guide" and chunk.chunk_id == SALUD_S1_EXCERPT_ID:
+            passage = resolve_salud_s1_indexed_excerpt(chunk)
+            original_id = SALUD_S1_CHUNK_ID
+        elif document_type == "policy" and chunk.chunk_id == SALUD_S2_EXCERPT_ID:
+            passage = resolve_salud_s2_indexed_excerpt(chunk)
+            original_id = SALUD_S2_CHUNK_ID
+        else:
+            passage = resolve_registered_excerpt(chunk)
         if not passage or passage.page != page or not (passage.section and passage.document_name):
             continue
         quote = " ".join(re.findall(r"[a-z0-9]+", normalize_equivalence_text(passage.text)))
         if all(phrase in quote for phrase in required):
-            matches.append((chunk, _project_registered_passage(chunk, passage)))
+            projected = _project_registered_passage(chunk, passage)
+            if original_id != chunk.chunk_id:
+                projected = projected.model_copy(update={"chunk_id": original_id})
+            matches.append((chunk, projected))
     return matches[0] if len(matches) == 1 else None
 
 

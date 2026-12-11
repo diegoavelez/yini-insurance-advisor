@@ -7,7 +7,6 @@ from types import SimpleNamespace
 import pytest
 
 from app.ui import (
-    APP_CSS,
     APP_DESCRIPTION,
     APP_TITLE,
     build_demo_readiness_message,
@@ -740,7 +739,9 @@ def test_run_query_surfaces_runtime_failures_as_explicit_errors() -> None:
         == "Error de ejecución — No es posible procesar la consulta en este momento. "
         "Inténtalo de nuevo."
     )
-    assert status == "No se pudo generar el borrador para revisión. Inténtalo de nuevo en unos minutos."
+    assert status == (
+        "No se pudo generar el borrador para revisión. Inténtalo de nuevo en unos minutos."
+    )
     assert "backend offline" not in status
 
 
@@ -1096,7 +1097,7 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     )
 
     assert app.kwargs["title"] == APP_TITLE
-    assert app.kwargs["css"] == APP_CSS
+    assert "css" not in app.kwargs
     assert app.title == APP_TITLE
     assert app.description == APP_DESCRIPTION
     assert app.flagging_mode == "never"
@@ -1141,8 +1142,9 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     assert "### Base documental" in markdown_values
     assert "### Resumen de trazabilidad" in markdown_values
     assert "### Contexto de soporte" in markdown_values
-    assert "### Estado de error" in markdown_values
-    assert "### Estado de carga" in markdown_values
+    feedback = [value for value in html_values if 'role="status"' in value]
+    assert len(feedback) == 1
+    assert 'aria-atomic="true"' in feedback[0]
     assert "### Metadatos de depuración" in markdown_values
     citations_accordion = next(
         component
@@ -1169,15 +1171,6 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     )
     assert answer_markdown.kwargs["elem_classes"] == ["yini-answer-block"]
     assert documentary_markdown.kwargs["elem_classes"] == ["yini-documentary-block"]
-    assert ".yini-answer-block table" in app.kwargs["css"]
-    assert ".yini-shell" in app.kwargs["css"]
-    assert ".yini-example-strip" in app.kwargs["css"]
-    assert ".yini-example-button button" in app.kwargs["css"]
-    assert "white-space: nowrap;" in app.kwargs["css"]
-    assert "min-width: 14rem;" in app.kwargs["css"]
-    assert "scrollbar-width: thin;" in app.kwargs["css"]
-    assert "scrollbar-gutter: stable both-edges;" in app.kwargs["css"]
-    assert "position: sticky;" in app.kwargs["css"]
     assert any(
         "La primera columna permanece fija para conservar el contexto." in value
         for value in html_values
@@ -1210,7 +1203,7 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     )
     assert submit_button.kwargs["elem_classes"] == ["yini-primary-button"]
     click_call = submit_button.click_calls[0]
-    assert click_call["show_progress"] == "full"
+    assert click_call["show_progress"] == "hidden"
     question_input, product_input = click_call["inputs"]
     assert question_input.kind == "Textbox"
     assert product_input.kind == "Dropdown" and product_input.kwargs["value"] is None
@@ -1245,7 +1238,8 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     )
     assert (
         initial_answer_output.kwargs["value"]
-        == "Escribe una pregunta del asesor para generar un borrador fundamentado con evidencia recuperada del corpus."
+        == "Escribe una pregunta del asesor para generar un borrador fundamentado "
+        "con evidencia recuperada del corpus."
     )
     initial_status_output = next(
         component
@@ -1296,3 +1290,19 @@ def test_build_gradio_app_creates_expected_blocks_layout() -> None:
     assert loading_status == "Borrador listo para revisión."
     assert status == "Se requiere revisión del asesor antes del uso externo."
     assert selector_update == {"__type__": "update"}
+
+
+def test_main_delivers_page_assets_only_when_launching(monkeypatch):
+    from app import ui
+
+    launches = []
+    app = SimpleNamespace(launch=lambda **kwargs: launches.append(kwargs))
+    monkeypatch.setattr(ui, "get_settings", make_settings)
+    monkeypatch.setattr(ui, "build_gradio_app", lambda **kwargs: app)
+    for name in ("log_readiness_status", "maybe_activate_phoenix"):
+        monkeypatch.setattr(ui, name, lambda *args, **kwargs: None)
+
+    assert ui.main(launch=False) == 0
+    assert launches == []
+    assert ui.main() == 0
+    assert launches == [{"css": ui.APP_CSS, "js": ui.APP_JS}]

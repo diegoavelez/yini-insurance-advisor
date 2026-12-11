@@ -10,7 +10,7 @@ from core.query_scope import classify_query_scope, parse_proforma_reference
 @pytest.mark.parametrize(
     ("query", "codes", "variants"),
     [
-        ("Cláusulas de la proforma x – 23 – 456 – 789", {"X-23-456-789"}, set()),
+        ("Cláusulas de la proforma f – 02 – 183 – 134", {"F-02-183-134"}, set()),
         ("¿Qué cubre el POS de Renta Diaria?", set(), {"POS"}),
         ("Compara Renta Diaria PAS y POS", set(), {"PAS", "POS"}),
         ("Proforma: X-123, ¿qué dice la póliza?", {"X-123"}, set()),
@@ -25,7 +25,7 @@ def test_proforma_reference(query, codes, variants):
 @pytest.mark.parametrize(
     "question",
     [
-        "¿Cuál es la temperatura de Bogotá según la proforma X-23-456-789?",
+        "¿Cuál es la temperatura de Bogotá según la proforma F-02-183-134?",
         "En Renta Diaria POS, ¿cómo se define la fotosíntesis?",
         "¿Qué hora es?",
     ],

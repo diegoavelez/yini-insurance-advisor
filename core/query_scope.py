@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
@@ -776,6 +777,457 @@ def salud_clasico_document_type(user_query: str) -> Literal["guide", "policy"] |
     return None
 
 
+AdvisorDocumentTopic = Literal[
+    "theft", "cargo", "bariatric", "home_admission",
+    "salud_form", "salud_pre_post", "salud_elective", "salud_sclerotherapy",
+    "salud_brochure_cover", "salud_open_network_count", "salud_brochure_pre_post",
+    "salud_program_duration",
+]
+
+# The source and the requested detail both matter. A mention in a narrative
+# sentence cannot select one of these passages.
+SALUD_PAGE_TOPICS = frozenset({
+    "salud_form", "salud_pre_post", "salud_elective", "salud_sclerotherapy",
+    "salud_brochure_cover", "salud_open_network_count", "salud_brochure_pre_post",
+    "salud_program_duration",
+})
+_SALUD_GUIDE_PAGE_TOPICS = frozenset({
+    "salud_brochure_cover", "salud_open_network_count", "salud_brochure_pre_post",
+    "salud_program_duration",
+})
+# These expressions bind the question word to the requested attribute.
+# A month mentioned as context does not turn a payment question into a waiting period.
+_SALUD_ELECTIVE_SUBJECT = (
+    r"(?:cirugias? (?:programadas?|electivas?)|tratamientos quirurgicos "
+    r"(?:hospitalarios o ambulatorios )?(?:programados|electivos))"
+)
+_SALUD_WAITING_REQUEST = (
+    r"(?:(?:cuando|desde cuando|desde que mes|en que mes|a partir de que mes) "
+    r"(?:inicia|empieza|comienza|aplica|rige|se inicia|se activa|arranca) "
+    r"(?:(?:el|la|su) )?(?:(?:fila general|carencia|cobertura) (?:de (?:la |las )?)?)?|"
+    r"(?:cual es|cuanto dura|que) (?:la |el )?"
+    r"(?:carencia|plazo de carencia|periodo de carencia|plazo de inicio) "
+    r"(?:de (?:(?:la|las) )?|del (?:anexo|endoso) de )|"
+    r"(?:cual es|cuando es) (?:el )?inicio de (?:la )?cobertura de (?:la |las )?)"
+)
+_SALUD_OBESITY_PROGRAM = r"(?:el )?(?:programa|acompanamiento) (?:de|para la) obesidad"
+_SALUD_PAGE_REQUESTS = {
+    "salud_form": (r"\b(?:clausulado|proforma)\b", r"\bnota tecnica\b",
+                   r"\b(?:fecha|codigo[s]?|proforma)\b"),
+    "salud_brochure_cover": (r"\bportada\b", r"\b(?:fecha|proforma|fecha de edicion)\b"),
+    "salud_open_network_count": (
+        r"\bred abierta\b", r"\bespecialistas?\b",
+        r"\b(?:cuantos|cuantos medicos|unidad|cifra|numero|cantidad|conteo)\b",
+    ),
+    "salud_elective": (rf"^{_SALUD_WAITING_REQUEST}{_SALUD_ELECTIVE_SUBJECT}\b",),
+    "salud_sclerotherapy": (
+        rf"^(?:{_SALUD_WAITING_REQUEST}|cuales son las condiciones de "
+        r"(?:continuidad y red|red y continuidad) (?:de |para la ))escleroterapia\b",
+    ),
+    "salud_program_duration": (
+        rf"^(?:(?:cuanto dura|cuantos meses dura|cuantos meses comprende) "
+        rf"(?:(?:la intervencion|el seguimiento) (?:del|de) )?{_SALUD_OBESITY_PROGRAM}|"
+        rf"(?:cual es|que indica) la duracion (?:del|de) {_SALUD_OBESITY_PROGRAM}|"
+        rf"como se distribuyen los meses (?:de )?intervencion y seguimiento (?:del|de) "
+        rf"{_SALUD_OBESITY_PROGRAM})\b",
+    ),
+}
+_SALUD_PAGE_COMPANIONS = {
+    "salud_brochure_pre_post": r"que plazo",
+    "salud_pre_post": (
+        r"que relacion (?:directa )?deben tener(?: con la (?:hospitalizacion|cirugia))?"
+    ),
+    "salud_elective": r"que (?:nota|observacion|condicion)(?: especifica)? (?:acompana|aplica) "
+                      r"(?:a |para )(?:la )?vasectomia (?:o|y) tubectomia",
+    "salud_sclerotherapy": r"cuales son las condiciones de (?:continuidad y red|red y continuidad)",
+    "salud_open_network_count": r"que unidad (?:usa|utiliza|emplea) para (?:los )?especialistas",
+}
+_SALUD_PRE_POST_REQUEST = (
+    r"\bmedicamentos?\b", r"\b(?:pre y post|pre y pos|antes.*despues|previos.*posteriores)\b",
+    r"\b(?:hospitalarios?|hospitalizacion|hospitalaria|quirurgicos?)\b",
+    r"\b(?:dias|plazo|ventana|periodo|duracion|que relacion|cuanto|tiempo|condicion)\b",
+)
+_SALUD_GUIDE_WORD = re.compile(r"\b(?:brochure|folleto)\b")
+_SALUD_UNVERIFIED_REQUEST = re.compile(
+    r"\b(?:vigente|vigencia actual|mi poliza|mi caso|mi cirugia|mi tratamiento|"
+    r"me cubre|me autorizan|tengo derecho|recomienda[s]?|dosis|diagnostico|"
+    r"cuando (?:puedo|debo) operarme|que (?:medicamento|tratamiento) (?:tomo|debo|puedo)|"
+    r"que (?:documentos|soportes|tramites)|que [a-z]+ (?:debo|tengo que) presentar|"
+    r"como (?:radicar|radico|solicito|presento|me opero)|pago de la prima)\b"
+)
+
+
+def _salud_page_topics(request: str, context: str) -> set[AdvisorDocumentTopic]:
+    if "salud clasico" not in context:
+        return set()
+    guide = bool(_SALUD_GUIDE_WORD.search(context))
+    topics = {
+        topic for topic, required in _SALUD_PAGE_REQUESTS.items()
+        if (topic in _SALUD_GUIDE_PAGE_TOPICS) == guide
+        and all(re.search(pattern, request) for pattern in required)
+    }
+    if guide and re.search(r"\bred abierta\b", request) and re.search(
+        r"\bespecialistas?\b", context,
+    ) and re.search(r"\b(?:servicios|alcance|cubre)\b", request):
+        topics.add("salud_open_network_count")
+    if all(re.search(pattern, request) for pattern in _SALUD_PRE_POST_REQUEST):
+        topics.add("salud_brochure_pre_post" if guide else "salud_pre_post")
+    return topics
+
+
+
+def _advisor_terms(text: str) -> str:
+    flat = unicodedata.normalize("NFKD", text.casefold())
+    return " ".join(re.findall(r"[a-z0-9]+", flat.encode("ascii", "ignore").decode()))
+
+
+_ADVISOR_REQUEST = (
+    r"(?:qu[eé]|cu[aá]l(?:es)?|c[oó]mo|cu[aá]ndo|cu[aá]nt[oa]s?|d[oó]nde|"
+    r"necesito saber|quiero saber|dime|ind[ií]came|conf[ií]rmame|"
+    r"me (?:confirmas|ayudas|puedes)|podr[ií]as)"
+)
+_ADVISOR_REQUEST_SPLIT = re.compile(
+    rf"(?<=[?!;.])\s*|(?=¿)|"
+    rf"(?:,\s*(?!cuando\b)|\s+(?:y|adem[aá]s)\s+)(?={_ADVISOR_REQUEST}\b)",
+    re.IGNORECASE,
+)
+_ADVISOR_UNCOVERED_REQUEST = re.compile(
+    r"\b(?:que (?:documentos|papeles|soportes|requisitos) (?:debo |hay que )?"
+    r"(?:presentar|entregar|adjuntar)|como (?:reporto|denuncio|radico)|"
+    r"que (?:debo|hay que) (?:hacer|presentar) para (?:reportar|denunciar|reclamar)|"
+    r"(?:cual es|que) (?:el )?deducible|cuanto (?:cuesta|vale) la cirugia)\b"
+)
+
+
+_ADVISOR_THEFT_VALUATION = re.compile(
+    r"\b(?:"
+    r"(?:que|cual es|como (?:se )?(?:calcula|determina)) (?:el |la )?"
+    r"(?:valor|base|monto|importe|criterio)\b|"
+    r"cuanto (?:se )?(?:paga[n]?|reconoce[n]?|indemniza[n]?)\b|"
+    r"cuanto (?:me |te )?(?:paga[n]?|reconoce[n]?|indemniza[n]?)\b|"
+    r"(?:como|con que (?:valor|base|criterio)) (?:se )?valor\w+\b|"
+    r"calculan el valor\b|"
+    r"(?:cubre|incluye|reconoce|repone) (?:el |la |los |las )?"
+    r"(?:valor (?:de reposicion|comercial|de factura)|reposicion|matricula|soat|"
+    r"gastos de matricula)\b"
+    r")"
+)
+_ADVISOR_THEFT_PROCEDURE = re.compile(
+    r"\b(?:"
+    r"cuando (?:se |me |te |sura )?(?:paga[n]?|pagaria|indemniza[n]?|"
+    r"debo|puedo|reporto|denuncio|presento|radico|recibo|recibire)|"
+    r"(?:plazo|fecha|termino|limite|tiempo|cuantos dias) (?:de |del |para |tengo para )?"
+    r"(?:pago|pagar|recibir|reportar|denunciar|reclamar|radicar)|"
+    r"(?:cuanto (?:tiempo|se demora|tarda)|cuantos dias|en que plazo|"
+    r"en cuanto tiempo|a partir de cuando|hasta cuando)\b"
+    r")\b"
+)
+
+
+def _advisor_request_topics(request: str, context: str) -> set[AdvisorDocumentTopic]:
+    def asks(pattern: str) -> bool:
+        return re.search(pattern, request) is not None
+
+    def mentions(pattern: str) -> bool:
+        return re.search(pattern, context) is not None
+
+    topics: set[AdvisorDocumentTopic] = set()
+    valuation = _ADVISOR_THEFT_VALUATION.search(request)
+    procedure = _ADVISOR_THEFT_PROCEDURE.search(request)
+    if (
+        mentions(r"\b(?:hurto|robo|roban|robaron)\b")
+        and mentions(r"\b(?:autos global|perdida total|cero kilometros|0 km)\b")
+        and valuation is not None
+        and (procedure is None or valuation.start() < procedure.start())
+    ):
+        topics.add("theft")
+    if (
+        mentions(r"\b(?:mercancia|productos|bienes|carga)\b")
+        and mentions(r"\b(?:propia|propio|propios|negocio|emprendimiento|flete)\b")
+        and mentions(r"\b(?:vehiculo|auto|autos|carro|camioneta)\b")
+        and asks(r"\b(?:uso|ampara|anexo|cubre|cobertura|agravacion)\b")
+    ):
+        topics.add("cargo")
+    if mentions(r"\bbariatric\w*\b") and asks(
+        r"\b(?:carencia|protocolo|autoriz\w*|requisitos|nutricion\w*|condiciones|exige|"
+        r"requiere|previo|previa)\b"
+    ):
+        topics.add("bariatric")
+    if (
+        mentions(r"\b(?:hospitalizacion|hospitalaria|hospital)\b")
+        and mentions(r"\b(?:domicili\w*|en casa|en el hogar)\b")
+        and asks(r"\b(?:previa|previo|antes|extension|continuacion|consulta externa|urgencias|"
+                 r"orden\w*|ingreso|iniciar|inicio|remitir|remision)\b")
+    ):
+        topics.add("home_admission")
+    return topics
+
+
+def advisor_document_topic(query: str) -> AdvisorDocumentTopic | Literal["multiple"] | None:
+    """Consider requests individually so narrative facts cannot select an answer."""
+    context = _advisor_terms(query)
+    requests = [
+        _advisor_terms(part)
+        for part in _ADVISOR_REQUEST_SPLIT.split(query)
+        if "?" in part or "¿" in part or re.match(
+            rf"\s*{_ADVISOR_REQUEST}\b", part, flags=re.IGNORECASE,
+        )
+    ]
+    topics: set[AdvisorDocumentTopic] = set()
+    has_other_request = False
+    unmatched = []
+    for request in filter(None, requests):
+        if _ADVISOR_UNCOVERED_REQUEST.search(request):
+            has_other_request = True
+            continue
+        matches = _advisor_request_topics(request, context)
+        page_topics = _salud_page_topics(request, context)
+        if page_topics and _SALUD_UNVERIFIED_REQUEST.search(request):
+            has_other_request = True
+        matches.update(page_topics)
+        topics.update(matches)
+        if not matches:
+            unmatched.append(request)
+        has_other_request |= (
+            "theft" in matches and _ADVISOR_THEFT_PROCEDURE.search(request) is not None
+        )
+    companion = _SALUD_PAGE_COMPANIONS.get(next(iter(topics))) if len(topics) == 1 else None
+    has_other_request |= any(
+        not companion or not re.fullmatch(companion, part) for part in unmatched
+    )
+    if not topics:
+        return None
+    if len(topics) > 1 or has_other_request:
+        return "multiple"
+    return next(iter(topics))
+
+
+_ADVISOR_DOC_LABEL = re.compile(r"\b(?:clausulado|edicion|version)\b")
+_ADVISOR_EDITION_ATTRIBUTE = re.compile(
+    r"\b(?:fecha(?! (?:del? )?(?:siniestro|evento|hurto|robo|reclamacion)\b)|"
+    r"fechad[oa]|emitid[oa]|expedid[oa]|publicad[oa]|actualizad[oa]|identificad[oa]|"
+    r"correspondiente)\b"
+)
+_ADVISOR_EDITION_VALUE = re.compile(
+    r"^\s*(?:de(?:l)? |en |al? |es |se indica |dia |ano )*"
+    r"(?P<value>v?\d+(?:\s+de\s+[a-z]+\s+de\s+\d{4}"
+    r"|\s+\d{1,2}\s+\d{4})?)\b"
+)
+_ADVISOR_DOCUMENT_QUALIFIERS = re.compile(
+    r"^(?:(?:aplicable|contratad[oa]|actual|particular|general|vigente) +)*"
+    r"(?:de(?:l)? (?:seguro |plan )?(?:autos(?: global)?|salud clasico) +)?"
+)
+_ADVISOR_OTHER_EDITION = re.compile(
+    r"\b(?:otro|otra|anterior|previa|previo|posterior|diferente|distinta|distinto)\b"
+)
+_ADVISOR_OTHER_SOURCE = re.compile(
+    r"\b(?:segun|(?:con )?base(?:ado|ada)? en|citando|consulta|usa) "
+    r"(?:(?:el|la|los|las|este|esta|mi|un|una) )*"
+    r"(?:ficha|brochure|folleto|certificado|anexo|condiciones particulares|"
+    r"documento|archivo)\b"
+)
+_MONTHS = (
+    "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre",
+)
+
+
+def _advisor_date(phrase: str) -> tuple[int, ...] | None:
+    match = _ADVISOR_EDITION_VALUE.match(phrase)
+    if match is None:
+        return None
+    words = match["value"].split()
+    if len(words) == 5 and words[2] in _MONTHS:
+        return (int(words[0]), _MONTHS.index(words[2]) + 1, int(words[4]))
+    if len(words) == 3:
+        return tuple(map(int, words))
+    return None
+
+
+def _advisor_edition_matches(query: str, expected: tuple[int, int, int]) -> bool:
+    """Accept a specified edition only if its documentary date can be verified."""
+    # Sentence boundaries keep an unrelated date in a different assertion out of the check.
+    for clause in re.split(r"[!?;]|\.(?=\s|$)", query):
+        text = _advisor_terms(clause)
+        for label in _ADVISOR_DOC_LABEL.finditer(text):
+            before = text[:label.start()].split()[-2:]
+            tail = text[label.end():].strip()
+            if _ADVISOR_OTHER_EDITION.search(" ".join(before)) or (
+                _ADVISOR_OTHER_EDITION.match(tail)
+            ):
+                return False
+            direct_tail = _ADVISOR_DOCUMENT_QUALIFIERS.sub("", tail, count=1)
+            direct = _ADVISOR_EDITION_VALUE.match(direct_tail)
+            if direct and _advisor_date(direct_tail) != expected:
+                return False
+            attributes = list(_ADVISOR_EDITION_ATTRIBUTE.finditer(tail))
+            for index, attr in enumerate(attributes):
+                # In "publicado con fecha del …", the last attribute binds the date.
+                end = attributes[index + 1].start() if index + 1 < len(attributes) else len(tail)
+                after = tail[attr.end():end].strip()
+                if index + 1 < len(attributes) and after in {"", "con", "en", "de", "de la"}:
+                    continue
+                if _advisor_date(after) != expected:
+                    return False
+            if label[0] in {"edicion", "version"} and not (direct or attributes):
+                return False
+    return True
+
+
+def _advisor_exact_plan(query: str, name: str, *, extra_continuations: str = "") -> bool:
+    # A qualifier after the plan name can change the policy identity. Allow ordinary
+    # sentence continuations and punctuation, not arbitrary words inside the name.
+    normalized = unicodedata.normalize("NFKD", query.casefold())
+    normalized = "".join(char for char in normalized if not unicodedata.combining(char))
+    matches = list(re.finditer(rf"\b{name}\b", normalized))
+    return bool(matches) and all(
+        re.match(
+            r"\s*(?:$|[,.;:?!()¿“”]|"
+            r"(?:la|el|los|las|se|para|cuando|si|en|de|que|y|o|puedo|aplica|cubre"
+            + (f"|{extra_continuations}" if extra_continuations else "") + r")\b)",
+            normalized[match.end():],
+        )
+        for match in matches
+    )
+
+
+def _salud_page_matches_source(query: str, text: str, topic: AdvisorDocumentTopic) -> bool:
+    guide = topic in _SALUD_GUIDE_PAGE_TOPICS
+    reference = parse_proforma_reference(query)
+    if reference is not None and (
+        guide or reference.codes != {"F-14-11-0090-296"} or reference.variants
+    ):
+        return False
+    if re.search(
+        r"\b(?:adjunt[oa]|presentacion|pdf externo|documento externo|"
+        r"condiciones particulares|salud (?:global|evoluciona|modular|para dos)|"
+        r"version vigente|edicion vigente|vigencia actual|clausulado vigente)\b", text,
+    ):
+        return False
+    if re.search(r"\b(?:mi|nuestro) (?:brochure|folleto|clausulado|contrato|poliza)\b", text):
+        return False
+    # S1 compares identifiers printed on the clausulado cover. This does not
+    # authenticate the technical note as an independently requested source.
+    if (
+        _SALUD_OTHER_SOURCE.search(text)
+        or _SALUD_REQUESTED_ALTERNATE_ROLE.search(text)
+        or _SALUD_UNVERIFIED_DOCUMENT_VARIANT.search(text)
+        or _SALUD_POSTPOSED_EDITION.search(text)
+        or (topic != "salud_form" and re.search(r"\bnota tecnica\b", text))
+    ):
+        return False
+    if guide:
+        if re.search(r"\b(?:clausulado|nota tecnica)\b", text):
+            return False
+        if re.search(r"\b(?:19|20)[0-9]{2}\b", text):
+            return False
+        if re.search(r"\b(?:edicion|version)\b", text) and topic != "salud_brochure_cover":
+            return False
+        if re.search(r"\b(?:edicion|version) (?:actual|vigente|anterior|posterior|v?\d+)\b", text):
+            return False
+    else:
+        if _SALUD_GUIDE_WORD.search(text) or not _advisor_edition_matches(query, (2, 3, 2026)):
+            return False
+        # A date can identify the requested source even when introduced by
+        # "póliza" or "documento", which need not label a C2 edition attribute.
+        remaining = re.sub(r"\b0?2 (?:0?3|de marzo de) 2026\b", "", text)
+        if re.search(r"\b(?:19|20)[0-9]{2}\b", remaining):
+            return False
+    if reference is None and re.search(r"\bproforma\b", text) and topic not in {
+        "salud_form", "salud_brochure_cover",
+    }:
+        return False
+    return _advisor_exact_plan(
+        query, "salud clasico", extra_continuations="muestra|indica|trae|tiene|publica",
+    )
+
+
+_SALUD_REQUESTED_ALTERNATE_ROLE = re.compile(
+    r"\b(?:(?:segun|de acuerdo con|en|citando|con base en|consulta|usa|utiliza) "
+    r"(?:(?:el|la|los|las|una?|esta|esa) )*(?:nota tecnica|anexo|endoso)|"
+    r"(?:del|de (?:la|el)) (?:anexo|endoso))\b"
+)
+_SALUD_DOCUMENT_NOUN = (
+    r"(?:brochure|folleto|ficha|clausulado|nota tecnica|poliza|documento|edicion|version)"
+)
+_SALUD_DOCUMENT_VARIANT = (
+    r"(?:anterior|previa?|posterior|antigu[oa]|nuev[oa]|actual|vigente|ultim[oa]|"
+    r"mas (?:reciente|nuev[oa]|antigu[oa])|diferente|distint[oa]|otra?)"
+)
+_SALUD_UNVERIFIED_DOCUMENT_VARIANT = re.compile(
+    rf"\b(?:{_SALUD_DOCUMENT_NOUN}(?: (?:comercial|general|contractual))? "
+    rf"{_SALUD_DOCUMENT_VARIANT}|{_SALUD_DOCUMENT_VARIANT} {_SALUD_DOCUMENT_NOUN})\b"
+)
+
+
+# The source name may intervene between the document role and its qualifier.
+# Match modifiers attached to that reference, not a request such as "qué fecha
+# de edición muestra la portada", which asks about the contents of the source.
+_SALUD_POSTPOSED_EDITION = re.compile(
+    rf"\b{_SALUD_DOCUMENT_NOUN}(?: (?:comercial|general|contractual))? (?:de )?"
+    rf"(?:(?:el )?(?:plan|seguro) )?salud clasico "
+    rf"(?:(?:(?:de(?: la)?|del|el|la|su|en (?:la|su)) )?"
+    rf"(?:{_SALUD_DOCUMENT_VARIANT}|(?:edicion|version)"
+    r"(?! muestra| indica| trae| (?:de|del) 0?2 (?:0?3|de marzo de) 2026\b)|"
+    r"(?:semana|mes|ano) (?:pasad[oa]|anterior)|hace|ayer|anteayer|anoche|"
+    r"(?:antes|despues) de)|"
+    r"(?:el|la) que|"
+    r"que (?:(?:me|nos|te|le) )?"
+    r"(?:circul\w*|public\w*|estab\w*|teni\w*|usab\w*|correspond\w*|"
+    r"envi\w*|mand\w*|comparti\w*|entreg\w*|"
+    r"se (?:usaba|publico|entrego|distribuyo|utilizaba)))\b"
+)
+
+
+_SALUD_OTHER_SOURCE = re.compile(
+    r"\b(?:segun|consulta|usa|citando|con base en) (?:el |la |un |una )?"
+    r"(?:ficha|anexo|certificado|caratula|tabla externa|presentacion|archivo)\b"
+)
+
+
+def advisor_document_matches_policy(
+    query: str, selected_product: str | None, topic: AdvisorDocumentTopic,
+) -> bool:
+    """Require evidence of the intended plan and reject competing product or form identities."""
+    text = _advisor_terms(query)
+    autos = topic in {"theft", "cargo"}
+    expected = "auto" if autos else SALUD_CLASICO_PRODUCT
+    if selected_product and canonical_turn_product(selected_product) != expected:
+        return False
+    products = parse_turn_product_context(query)
+    if products.affirmed - {expected} or expected in products.excluded:
+        return False
+    if topic in SALUD_PAGE_TOPICS:
+        return _salud_page_matches_source(query, text, topic)
+    reference = parse_proforma_reference(query)
+    form = "F-13-18-0040-289" if autos else "F-14-11-0090-296"
+    if reference is not None and (reference.codes != {form} or reference.variants):
+        return False
+    if reference is None and re.search(r"\bproforma\b", text):
+        return False
+    expected_date = (16, 3, 2026) if autos else (2, 3, 2026)
+    if not _advisor_edition_matches(query, expected_date) or _ADVISOR_OTHER_SOURCE.search(text):
+        return False
+    if re.search(r"\b(?:no es|no se trata de|no hablo de) (?:el |del )?"
+                 r"(?:plan )?(?:autos global|salud clasico)\b", text):
+        return False
+    if autos:
+        if "autos global" in text and not _advisor_exact_plan(query, "autos global"):
+            return False
+        if re.search(r"\b(?:salud|motos?|autos (?:clasico|basico)|viajes|remolque)\b", text):
+            return False
+        return bool(
+            _advisor_exact_plan(query, "autos global") if topic == "theft"
+            else selected_product or "auto" in products.affirmed
+            or re.search(r"\b(?:de autos|autos global)\b", text)
+        )
+    if re.search(
+        r"\b(?:salud (?:global|evoluciona)|renta diaria|autos|viajes|medicina prepagada)\b", text,
+    ):
+        return False
+    return _advisor_exact_plan(query, "salud clasico")
+
+
 def classify_query_scope(user_query: str) -> QueryScopeDecision:
     """Return a deterministic scope decision for one user query."""
 
@@ -784,6 +1236,8 @@ def classify_query_scope(user_query: str) -> QueryScopeDecision:
             scope="supported",
             reason="Query matches a verified Salud Clásico document topic.",
         )
+    if advisor_document_topic(user_query):
+        return QueryScopeDecision(scope="supported", reason="Bounded advisor document question.")
     if _SALUD_CLASICO_DOCUMENT_HEADER.match(user_query):
         return QueryScopeDecision(
             scope="unsupported",

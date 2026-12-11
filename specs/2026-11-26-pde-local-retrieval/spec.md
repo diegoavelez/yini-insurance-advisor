@@ -40,3 +40,10 @@ el recibo verifica el localizador físico contra el PDF y lo enlaza con la
 cita emitida por ID. El campo de página tipado conserva la procedencia
 disponible. El completador inerte comprueba el ensamble. El ranking semántico
 remoto y la calidad de una respuesta generada requieren evidencia posterior.
+
+### Lectura de las citas físicas
+
+Vigencia Q1 usa el clausulado, p. física 9, numeral 5. Renovación Q2 usa
+la FAQ, p. física 3. Incidente Q3 usa el protocolo, p. física 3. El
+[estado de ejecución](../../docs/operations/execution-state.md)
+conserva el alcance local de los cierres.

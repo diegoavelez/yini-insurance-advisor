@@ -8,6 +8,7 @@ import importlib.util
 import logging
 import sys
 from collections.abc import Sequence
+from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
 from typing import TypeVar
@@ -40,6 +41,8 @@ from core.query_scope import (
     PLANTA_PRODUCT,
     SALUD_CLASICO_PRODUCT,
     ProformaReference,
+    advisor_document_matches_policy,
+    advisor_document_topic,
     canonical_turn_product,
     classify_query_scope,
     cosecha_topic,
@@ -61,6 +64,7 @@ from ops.observability import (
     log_timed_event,
 )
 from rag import (
+    advisor_document_answers,
     cli_runtime,
     evidence_selection,
     ingestion_artifacts,
@@ -769,6 +773,68 @@ recover_failed_embedding_generation_record = (
 recover_failed_indexing_record = ingestion_batch_runtime.recover_failed_indexing_record
 
 
+def _retrieve_verified_autos_points(
+    chunk_ids: tuple[str, ...], settings: Settings, *, client: object | None,
+    request_id: str | None,
+) -> list[RetrievedChunk]:
+    try:
+        validate_startup_settings(settings, require_qdrant=True)
+        if client is not None:
+            chunks = qdrant_store.retrieve_qdrant_chunks_by_ids(
+                client=client, settings=settings, chunk_ids=chunk_ids,
+            )
+        else:
+            with closing(create_qdrant_client(settings, check_compatibility=False)) as owned_client:
+                chunks = qdrant_store.retrieve_qdrant_chunks_by_ids(
+                    client=owned_client, settings=settings, chunk_ids=chunk_ids,
+                )
+        # The accepted source has this uniform index identity and no version metadata.
+        if any(
+            chunk.document_name != "SEGURO DE AUTOS" or chunk.document_version is not None
+            for chunk in chunks
+        ):
+            raise RuntimeError("Qdrant point metadata does not match the approved Autos source.")
+    except Exception as exc:
+        log_event(
+            RAG_LOGGER, event_type="verified_autos_point_read_failed",
+            request_id=request_id, level=logging.WARNING, error_type=type(exc).__name__,
+        )
+        return []
+    log_event(
+        RAG_LOGGER, event_type="verified_autos_point_read_completed",
+        request_id=request_id, point_count=len(chunks),
+    )
+    return chunks
+
+
+def _retrieve_salud_points(
+    settings: Settings, document_type: str, *, client: object | None, request_id: str | None,
+) -> list[RetrievedChunk]:
+    read = (
+        qdrant_store.retrieve_salud_s2_excerpt if document_type == "policy"
+        else qdrant_store.retrieve_salud_s1_excerpt
+    )
+    try:
+        validate_startup_settings(settings, require_qdrant=True)
+        if client is not None:
+            chunk = read(client=client, settings=settings)
+        else:
+            with closing(create_qdrant_client(settings, check_compatibility=False)) as owned_client:
+                chunk = read(
+                    client=owned_client, settings=settings,
+                )
+    except Exception as exc:
+        log_event(
+            RAG_LOGGER, event_type=(
+                "verified_salud_s2_point_read_failed" if document_type == "policy"
+                else "verified_salud_s1_point_read_failed"
+            ),
+            request_id=request_id, level=logging.WARNING, error_type=type(exc).__name__,
+        )
+        return []
+    return [chunk]
+
+
 def retrieve_ranked_chunks(
     retrieval_query: RetrievalQuery,
     *,
@@ -794,18 +860,29 @@ def retrieve_ranked_chunks(
         if mobility:
             result = DocumentRetrievalResult()
             if mobility.policy:
-                records = load_local_chunk_corpus()
                 terms = load_term_equivalences()
                 scoped = _normalize_scoped_filters(retrieval_query, terms)
+                point_chunks = mobility_commercial.verified_qdrant_chunk_ids(mobility)
+                autos_settings = (settings or get_settings()) if point_chunks else None
+                local_rule = mobility_commercial.load_mobility_passage_rules(mobility)
+                if autos_settings and autos_settings.autos_verified_retrieval == "qdrant":
+                    if local_rule is None or scoped.top_k < len(point_chunks):
+                        return result
+                    source_chunks = _retrieve_verified_autos_points(
+                        point_chunks, autos_settings, client=client, request_id=request_id,
+                    )
+                else:
+                    source_chunks = load_local_chunk_corpus()
                 candidates = [
-                    local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
-                    for row in records if local_hybrid_recall.chunk_record_matches_filters(
+                    row if isinstance(row, RetrievedChunk)
+                    else local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
+                    for row in source_chunks if local_hybrid_recall.chunk_record_matches_filters(
                         row, scoped.filters, term_equivalences=terms,
                     )
                 ]
                 passages = mobility_commercial.select_mobility_passages(
                     candidates, mobility, top_k=scoped.top_k,
-                    local_rule=mobility_commercial.load_mobility_passage_rules(mobility),
+                    local_rule=local_rule,
                 )
                 result = DocumentRetrievalResult(chunks=[chunk for chunk, _ in passages])
             return result
@@ -813,13 +890,31 @@ def retrieve_ranked_chunks(
         if salud_type:
             terms = load_term_equivalences()
             scoped = _normalize_scoped_filters(retrieval_query, terms)
-            records = _single_scoped_document(
-                scoped, SALUD_CLASICO_PRODUCT, salud_type, load_local_chunk_corpus(), terms,
+            salud_settings = settings or get_settings()
+            mode = (
+                salud_settings.salud_s2_verified_retrieval if salud_type == "policy"
+                else salud_settings.salud_s1_verified_retrieval
             )
+            if mode == "qdrant":
+                if scoped.filters.product not in (None, SALUD_CLASICO_PRODUCT):
+                    return DocumentRetrievalResult()
+                candidates = _single_scoped_document(
+                    scoped, SALUD_CLASICO_PRODUCT, salud_type,
+                    _retrieve_salud_points(
+                        salud_settings, salud_type, client=client, request_id=request_id,
+                    ),
+                    terms,
+                )
+            else:
+                records = _single_scoped_document(
+                    scoped, SALUD_CLASICO_PRODUCT, salud_type, load_local_chunk_corpus(), terms,
+                )
+                candidates = [
+                    local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
+                    for row in records
+                ]
             evidence = evidence_selection.select_salud_clasico_evidence(
-                [local_hybrid_recall.build_retrieved_chunk_from_chunk_record(row, score=0.0)
-                 for row in records],
-                document_type=salud_type,
+                candidates, document_type=salud_type,
             )
             result = DocumentRetrievalResult(chunks=[evidence[0]] if evidence else [])
             return result
@@ -1124,6 +1219,7 @@ def _build_product_clarification(
     result = build_insufficient_evidence_response(
         query=query, retrieved_chunks=[], limitation_note=reason,
     )
+    result.needs_clarification = True
     result.response.suggested_answer = (
         f"{reason} ¿A qué producto o póliza te refieres? {instruction}"
     )
@@ -1140,6 +1236,7 @@ def _answer_commercial_mobility(
         response = build_insufficient_evidence_response(
             query=query.query, retrieved_chunks=[], limitation_note=question,
         )
+        response.needs_clarification = True
         response.response.suggested_answer = question
         return response
 
@@ -1157,6 +1254,7 @@ def _answer_commercial_mobility(
         response = build_insufficient_evidence_response(
             query=query.query, retrieved_chunks=[], limitation_note=reason,
         )
+        response.needs_clarification = True
         response.response.suggested_answer = f"{reason} {instruction}"
         return response
 
@@ -1188,12 +1286,12 @@ def _answer_commercial_mobility(
 
     projected = [excerpt for _, excerpt in passages]
     limitation = "Las condiciones del documento deben cotejarse con tu póliza."
+    follow_up = mobility_commercial.tow_follow_up(query.query) if mobility.topic == "tow" else []
     return GroundedAnswerResult(
         query=query.query,
+        needs_clarification=any(item.startswith("¿") for item in follow_up),
         response=AdvisorDraftResponse(
-            suggested_answer=mobility_commercial.mobility_answer(
-                mobility, query.query, local_rule.answer,
-            ),
+            suggested_answer=" ".join([local_rule.answer, *follow_up]),
             documentary_basis=build_documentary_basis(projected),
             citations=build_citations_from_chunks(projected, verified_excerpts=True),
             confidence="medium", limitations=[limitation],
@@ -1264,6 +1362,39 @@ def generate_grounded_answer(
             )
             return result
         question = retrieval_query.query
+        advisor_topic = advisor_document_topic(question)
+        if advisor_topic == "multiple":
+            reason = "Identifiqué más de una solicitud. ¿Cuál quieres revisar primero?"
+            result = build_insufficient_evidence_response(
+                query=question, retrieved_chunks=[], limitation_note=reason,
+            )
+            result.response.suggested_answer = reason
+            result.needs_clarification = True
+            return result
+        if advisor_topic and not salud_clasico_document_type(question):
+            matches_policy = advisor_document_matches_policy(
+                question, retrieval_query.filters.product, advisor_topic,
+            )
+            matches_filters = advisor_document_answers.matches_filters(
+                advisor_topic, retrieval_query.filters,
+            )
+            if not (matches_policy and matches_filters):
+
+                result = _build_product_clarification(
+                    query=question,
+                    reason="No puedo ligar esta consulta a una sola póliza verificada.",
+                    instruction="Confirma el plan, la proforma, la edición y los filtros.",
+                )
+                return result
+            result = advisor_document_answers.answer(
+                question, advisor_topic, advisor_review_notice=ADVISOR_REVIEW_NOTICE,
+            )
+            if result is None:
+                result = build_insufficient_evidence_response(
+                    query=question, retrieved_chunks=[],
+                    limitation_note="No pude verificar las fuentes locales requeridas.",
+                )
+            return result
         mobility = commercial_mobility_request(question, retrieval_query.filters.product)
         if mobility:
             result = _answer_commercial_mobility(
@@ -1337,12 +1468,16 @@ def generate_grounded_answer(
                     "query": subject,
                     "filters": scoped_query.filters.model_copy(update={"product": product}),
                 })
-        resolved_settings = validate_startup_settings(
-            settings or get_settings(),
-            require_groq=not planta_claim,
-            require_qdrant=not planta_claim,
+        active_settings = settings or get_settings()
+        indexed_s2 = (
+            salud_type == "policy" and active_settings.salud_s2_verified_retrieval == "qdrant"
         )
-        if not planta_claim:
+        resolved_settings = validate_startup_settings(
+            active_settings,
+            require_groq=not (planta_claim or indexed_s2),
+            require_qdrant=not (planta_claim or indexed_s2),
+        )
+        if not (planta_claim or indexed_s2):
             validate_embedding_settings(resolved_settings)
             ensure_groq_backend_available()
 
@@ -1533,17 +1668,26 @@ def generate_grounded_answer(
                 "la documentación requerida esté en orden."
             )
         else:
-            prompt = build_grounded_prompt(
-                query=retrieval_query.query,
-                retrieved_chunks=answer_evidence_chunks,
-            )
-            completion_fn = completion_generator or generate_grounded_completion
-            literal_answer = completion_fn(prompt, resolved_settings)
-            suggested_answer = ensure_decisive_case_question(
-                query=retrieval_query.query,
-                literal_answer=literal_answer,
-                cited_chunks=citation_evidence_chunks,
-            )
+            if not indexed_s2:
+                prompt = build_grounded_prompt(
+                    query=retrieval_query.query,
+                    retrieved_chunks=answer_evidence_chunks,
+                )
+                completion_fn = completion_generator or generate_grounded_completion
+                literal_answer = completion_fn(prompt, resolved_settings)
+            if salud_type == "policy":
+                # The verified S2 passage requires both agreement and territorial coverage.
+                suggested_answer = (
+                    "Para la atención médica hospitalaria domiciliaria deben estar de acuerdo "
+                    "la persona asegurada, el médico tratante y SURA. El servicio está sujeto "
+                    "a la zona de cobertura de la red de proveedores de SURA."
+                )
+            else:
+                suggested_answer = ensure_decisive_case_question(
+                    query=retrieval_query.query,
+                    literal_answer=literal_answer,
+                    cited_chunks=citation_evidence_chunks,
+                )
         presented_citation_chunks = select_presented_citation_chunks(
             suggested_answer, citation_evidence_chunks
         )

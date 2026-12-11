@@ -256,7 +256,8 @@ _TRAVEL_FOLLOWING_QUESTION = re.compile(
 _RACE = r"\b(?:competencias?|carreras?|practicas? deportivas?)\b"
 _DEDUCTIBLE_CASE = (
     r"\b(?:mi caso|me (?:aplica|corresponde)|deducible (?:que )?aplica|"
-    r"donde (?:verifico|consulto|encuentro|reviso))\b"
+    r"donde (?:verifico|consulto|encuentro|reviso)|"
+    r"en que parte de la poliza se (?:revisa|consulta|verifica) el deducible por danos parciales)\b"
 )
 _SMALL_EVENT = r"\b(?:pequenos? eventos?|eventos? pequenos?)\b"
 _PROCEDURE = r"\b(?:solicit\w*|pido|pedir|contact\w*|canal(?:es)?|tramito|tramitar)\b"

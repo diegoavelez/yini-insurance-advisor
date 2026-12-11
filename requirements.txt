@@ -3,11 +3,12 @@
 
 dspy>=2,<3
 docling>=2,<3
-gradio>=5,<6
+gradio==6.33.0
 groq>=0.11,<1
 langgraph>=0.2,<1
 pydantic>=2.7,<3.0
 pydantic-settings>=2.3,<3.0
+pypdfium2==5.15.2
 python-dotenv>=1.0,<2.0
 qdrant-client>=1.9,<2
-sentence-transformers>=3,<4
+sentence-transformers==5.6.1

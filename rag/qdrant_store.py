@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import hashlib
 import importlib
+import inspect
+import json
 import time
 import uuid
+from collections.abc import Sequence
 
 from contracts import EmbeddingBundle, EmbeddingRecord, RetrievalQuery, RetrievedChunk
 from core.config import Settings
+from rag import physical_citation_pages
 
 QDRANT_POINT_ID_NAMESPACE = uuid.UUID("8c39ce79-53d7-47e5-baad-95c5f1548599")
 QDRANT_FILTERABLE_PAYLOAD_FIELDS = (
@@ -22,20 +27,28 @@ def get_qdrant_models():
     return importlib.import_module("qdrant_client.http.models")
 
 
-def create_qdrant_client(settings: Settings):
+def create_qdrant_client(settings: Settings, *, check_compatibility: bool = True):
     """Instantiate the configured Qdrant client."""
 
-    qdrant_client_module = importlib.import_module("qdrant_client")
-    return qdrant_client_module.QdrantClient(
-        url=settings.qdrant_url,
-        api_key=settings.qdrant_api_key.get_secret_value() if settings.qdrant_api_key else None,
-    )
+    client_class = importlib.import_module("qdrant_client").QdrantClient
+    kwargs = {
+        "url": settings.qdrant_url,
+        "api_key": settings.qdrant_api_key.get_secret_value() if settings.qdrant_api_key else None,
+    }
+    # Older clients lack the option and forward unknown keywords to HTTPX.
+    if "check_compatibility" in inspect.signature(client_class).parameters:
+        kwargs["check_compatibility"] = check_compatibility
+    return client_class(**kwargs)
 
 
 def build_qdrant_point_id(embedding_record: EmbeddingRecord) -> str:
     """Return the deterministic Qdrant point id for one embedding record."""
 
-    return str(uuid.uuid5(QDRANT_POINT_ID_NAMESPACE, embedding_record.chunk_id))
+    return _point_id_for_chunk(embedding_record.chunk_id)
+
+
+def _point_id_for_chunk(chunk_id: str) -> str:
+    return str(uuid.uuid5(QDRANT_POINT_ID_NAMESPACE, chunk_id))
 
 
 def build_qdrant_point_payload(embedding_record: EmbeddingRecord) -> dict[str, object]:
@@ -195,6 +208,106 @@ def map_search_hit_to_retrieved_chunk(hit: object) -> RetrievedChunk:
         section_path=section_path,
         clause_id=clause_id,
         score=float(score),
+    )
+
+
+def retrieve_qdrant_chunks_by_ids(
+    *, client: object, settings: Settings, chunk_ids: Sequence[str],
+) -> list[RetrievedChunk]:
+    """Read the requested unversioned points and verify their payload identities."""
+
+    expected = {_point_id_for_chunk(chunk_id): chunk_id for chunk_id in chunk_ids}
+    records = client.retrieve(
+        collection_name=settings.qdrant_collection,
+        ids=list(expected),
+        with_payload=[
+            "chunk_id", "source_pdf_id", "source_pdf_relative_path", "chunk_schema_version",
+            "chunk_index", "text", "document_name", "document_version", "document_type", "product",
+        ],
+        with_vectors=False,
+        consistency="all",
+    )
+    chunks = {}
+    for record in records:
+        point_id = str(record.id)
+        payload = getattr(record, "payload", None)
+        if not isinstance(payload, dict) or payload.get("document_version") is not None:
+            raise RuntimeError("Qdrant point read expected an unversioned payload.")
+        chunk = map_search_hit_to_retrieved_chunk(record)
+        if point_id in chunks or expected.get(point_id) != chunk.chunk_id:
+            raise RuntimeError("Qdrant point read returned an unexpected or duplicate identity.")
+        # Physical page and citation labels must come from the local registry.
+        chunks[point_id] = chunk.model_copy(update={
+            "page": None, "section": None, "section_path": [], "clause_id": None, "score": 0.0,
+        })
+    if chunks.keys() != expected.keys():
+        raise RuntimeError("Qdrant point read is incomplete.")
+    return list(chunks.values())
+
+
+SALUD_S1_POINT_ID = "a9e8fdb8-4975-5249-8890-b8ddbef76a27"
+_SALUD_S1_FIELDS = (
+    "chunk_id", "document_name", "document_type", "original_chunk_id", "original_text_sha256",
+    "page", "passage_sha256", "product", "section", "source_end", "source_path_sha256",
+    "source_pdf_id", "source_pdf_sha256", "source_start", "text",
+)
+_SALUD_S1_PAYLOAD_SHA256 = "734bca4f2bf19a7f7b1d66a0c541d1b8ce62f6418bfa1c5cd78b5d43d8b63610"
+
+
+SALUD_S2_POINT_ID = "10d3777d-dede-5be3-8c67-69209ac32ec6"
+_SALUD_S2_FIELDS = tuple(field for field in _SALUD_S1_FIELDS if field != "section") + ("clause_id",)
+_SALUD_S2_PAYLOAD_SHA256 = "a687326ee3ca4ae6506cdbc778914cb97032c8528d3fbed3bb131070b9a9167a"
+
+
+def retrieve_salud_s1_excerpt(*, client: object, settings: Settings) -> RetrievedChunk:
+    return _retrieve_salud_excerpt(
+        client=client, settings=settings, point_id=SALUD_S1_POINT_ID, fields=_SALUD_S1_FIELDS,
+        payload_sha=_SALUD_S1_PAYLOAD_SHA256,
+        original_sha=physical_citation_pages.SALUD_S1_ORIGINAL_SHA256,
+        relative_path=physical_citation_pages.SALUD_S1_PATH,
+    )
+
+
+def retrieve_salud_s2_excerpt(*, client: object, settings: Settings) -> RetrievedChunk:
+    return _retrieve_salud_excerpt(
+        client=client, settings=settings, point_id=SALUD_S2_POINT_ID, fields=_SALUD_S2_FIELDS,
+        payload_sha=_SALUD_S2_PAYLOAD_SHA256,
+        original_sha=physical_citation_pages.SALUD_S2_ORIGINAL_SHA256,
+        relative_path=physical_citation_pages.SALUD_S2_PATH,
+    )
+
+
+def _retrieve_salud_excerpt(
+    *, client: object, settings: Settings, point_id: str, fields: tuple[str, ...],
+    payload_sha: str, original_sha: str, relative_path: str,
+) -> RetrievedChunk:
+    """Read and authenticate one approved Salud Clásico extract."""
+    if settings.qdrant_collection != "yini-policies":
+        raise ValueError("Unexpected collection for Salud Clásico.")
+    records = client.retrieve(
+        collection_name=settings.qdrant_collection,
+        ids=[point_id],
+        with_payload=[*fields, "document_version"],
+        with_vectors=False,
+        consistency="all",
+    )
+    if len(records) != 1 or str(records[0].id) != point_id:
+        raise RuntimeError("Missing or unexpected Salud Clásico point.")
+    payload = records[0].payload
+    if not isinstance(payload, dict) or payload.get("document_version") is not None:
+        raise RuntimeError("Invalid Salud Clásico payload.")
+    approved = {field: payload[field] for field in fields}
+    canonical = json.dumps(approved, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    if (
+        approved["original_text_sha256"] != original_sha
+        or hashlib.sha256(canonical.encode()).hexdigest() != payload_sha
+    ):
+        raise RuntimeError("Salud Clásico payload differs from the verified extract.")
+    return RetrievedChunk(
+        chunk_id=approved["chunk_id"], source_pdf_id=approved["source_pdf_id"],
+        source_pdf_relative_path=relative_path, text=approved["text"],
+        document_name=approved["document_name"], document_type=approved["document_type"],
+        product=approved["product"], score=0.0,
     )
 
 

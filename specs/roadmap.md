@@ -2236,3 +2236,14 @@ The MVP is complete when:
 - the app is publicly deployed;
 - evaluation metrics exist;
 - Docker deployment is stable.
+
+## Conciliación de cierres posteriores — 2026-12-11
+
+- La integración local de Gradio 6 y la paridad de recuperación cuentan con
+  evidencia local archivada. La evaluación humana de usabilidad permanece pendiente.
+- Se incorporan los deltas aceptados de recuperación de Movilidad y Salud,
+  lecturas dirigidas por ID de Autos y Salud y respuestas documentales del asesor.
+- B1 conserva la ingesta vigente del checkout. La edición y vigencia del brochure
+  local siguen sin confirmar.
+
+[Estado de ejecución y límites de evidencia](../docs/operations/execution-state.md)
