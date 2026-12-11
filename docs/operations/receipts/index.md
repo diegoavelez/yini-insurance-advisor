@@ -249,3 +249,14 @@ Historical receipts are intentionally not backfilled.
   four-turn comparison reference: [SHA-256 `96f7e7e4b9bb9d7fe64f1081ee4ba023e92617f8f0208a7caf3b931bd6727688`](../execution-state.md#gradio-four-turns-receipt-2026-12-09)
   independent review reference: [PASS, SHA-256 `91c7f5119fdf75199e58249244e63caa7552ad944fe4b0dd9d19194b8cbb34ab`](../execution-state.md#gradio-four-turns-review-2026-12-09)
   retention/access: `UNAVAILABLE`
+
+<a id="yini-c1-publication-close-2026-12-11"></a>
+- receipt_id: `YINI-C1-PUBLICATION-CLOSE-2026-12-11`
+  date: `2026-12-11`
+  work unit: `YINI-CONCILIADO-C1-PUBLICATION`
+  terminal class: `external-publication`
+  evidence ceiling: publicación Git aceptada de 35 rutas mediante un único push normal sin forzar y relectura independiente puntual de `refs/heads/main`
+  receipt pointer: [Resumen saneado del cierre](../execution-state.md#yini-c1-publication-close-2026-12-11)
+  durable evidence reference: [Manifiesto SHA-256 `df850be0cdb6f16b6b36db4275ca4596d81cbcc72c03d120934d12d121827b10`](../execution-state.md#yini-c1-publication-receipt-2026-12-11)
+  public commit: [GitHub](https://github.com/diegoavelez/yini-insurance-advisor/commit/be5c8786265ff1ab8528d469b193149788dc76d2)
+  retention/access: `UNAVAILABLE`
