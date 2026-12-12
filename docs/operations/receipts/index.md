@@ -260,3 +260,15 @@ Historical receipts are intentionally not backfilled.
   durable evidence reference: [Manifiesto SHA-256 `df850be0cdb6f16b6b36db4275ca4596d81cbcc72c03d120934d12d121827b10`](../execution-state.md#yini-c1-publication-receipt-2026-12-11)
   public commit: [GitHub](https://github.com/diegoavelez/yini-insurance-advisor/commit/be5c8786265ff1ab8528d469b193149788dc76d2)
   retention/access: `UNAVAILABLE`
+
+<a id="yini-lote-documental-v3-c1-publication-close-2026-12-12"></a>
+- receipt_id: `YINI-LOTE-DOCUMENTAL-V3-C1-PUBLICATION-CLOSE-2026-12-12`
+  date: `2026-12-12`
+  work unit: `YINI-LOTE-DOCUMENTAL-V3-C1-PUBLICATION`
+  terminal class: `external-publication`
+  evidence ceiling: publicación Git del 11 de diciembre aceptada el 12 de diciembre, con un único push normal sin forzar y relectura independiente puntual de `refs/heads/main`. Seis rutas de la skill `yini-lote-documental`, sus precedentes y los controles V3 de modo físico `0600` y nombre exacto `.DS_Store`
+  receipt pointer: [Recibo saneado de publicación](../execution-state.md#yini-lote-documental-v3-c1-publication-receipt-2026-12-11)
+  execution-state summary: [Aceptación del dueño](../execution-state.md#yini-lote-documental-v3-c1-publication-close-2026-12-12)
+  durable evidence reference: [Manifiesto SHA-256 `d6f3b2b0ab83693288040da004d1c037b533f2474f4c768bd72dd47083884e79`](../execution-state.md#yini-lote-documental-v3-c1-publication-receipt-2026-12-11)
+  public commit: [GitHub](https://github.com/diegoavelez/yini-insurance-advisor/commit/4c9810ebf331d16aba40272ac402cdccc3931d2b)
+  retention/access: `UNAVAILABLE`
