@@ -365,14 +365,18 @@ def v3_outputs(value):
     if value["extension_worktree_config"] is not None:
         config[0] += b"extensions.worktreeConfig\0"
         config.append(b"true\n" if value["extension_worktree_config"] else b"false\n")
-    return config + legacy[:4] + legacy[5:]
+    tracked = b"".join((row["xy"] + " " + row["path"] + "\0").encode()
+                       for row in value["delta"] if row["xy"] != "??")
+    untracked = b"".join((row["path"] + "\0").encode()
+                         for row in value["delta"] if row["xy"] == "??")
+    return config + legacy[:4] + legacy[5:7] + [tracked, untracked] + legacy[8:]
 
 
 def v3_steps(value):
     labels = ["config.names", "config.format"]
     if value["extension_worktree_config"] is not None:
         labels.append("config.worktree")
-    labels += ["root", "common", "branch", "head", "shared", "entries", "status", "staged"]
+    labels += ["root", "common", "branch", "head", "shared", "entries", "status", "untracked", "staged"]
     labels += ["blob.%03d" % number for number in range(len(value["staged"]))]
     return [phase + "." + label for phase in ("before", "after") for label in labels]
 
@@ -393,19 +397,22 @@ class V3ObservationTests(Isolated):
         value = v3_contract(positive_contract())
         baseline = v3_outputs(value) * 2
         cases = [(8, baseline[8] * 2, "OBSERVATION_MISMATCH"), (8, baseline[8][:-1], "OBSERVATION_MISMATCH"),
-                 (9, b"?? extra.txt\0", "OBSERVATION_MISMATCH"), (10, b"", "OBSERVATION_MISMATCH"),
-                 (7, b"shared-index\n", "STATE_UNSUPPORTED"), (11, b"wrong blob", "OBSERVATION_MISMATCH")]
+                 (9, b"?? extra.txt\0", "OBSERVATION_MISMATCH"), (11, b"", "OBSERVATION_MISMATCH"),
+                 (7, b"shared-index\n", "STATE_UNSUPPORTED"), (12, b"wrong blob", "OBSERVATION_MISMATCH")]
+        for output in (b"extra.txt\0", b"extra.txt", b"extra.txt\0extra.txt\0",
+                       b"docs/.DS_Store\0", b"docs/.DS_Store/hidden\0"):
+            cases.append((10, output, "OBSERVATION_MISMATCH"))
         for stage in (b"1", b"2", b"3"):
             cases.append((8, baseline[8].replace(b" 0\t", b" " + stage + b"\t"), "STATE_UNSUPPORTED"))
         for tag in (b"h", b"S", b"s", b"M"):
             cases.append((8, tag + baseline[8][1:], "STATE_UNSUPPORTED"))
-        for mode in (b"120000", b"160000", b"040000"):
+        for mode in (b"100600", b"120000", b"160000", b"040000"):
             cases.append((8, baseline[8].replace(b"100644", mode), "STATE_UNSUPPORTED"))
         cases.append((8, baseline[8].replace(b"c" * 40, b"0" * 40), "STATE_UNSUPPORTED"))
         for xy in (b" D", b"D ", b"R ", b"C ", b"UU", b" A"):
             cases.append((9, xy + baseline[9][2:], "STATE_UNSUPPORTED"))
         for change in (b"D", b"R100", b"C100"):
-            cases.append((10, baseline[10].replace(b" M\0", b" " + change + b"\0"), "STATE_UNSUPPORTED"))
+            cases.append((11, baseline[11].replace(b" M\0", b" " + change + b"\0"), "STATE_UNSUPPORTED"))
         for seam in ("verify", "main"):
             for offset, payload, reason in cases:
                 with self.subTest(seam=seam, offset=offset, reason=reason), PhysicalFixture() as fixture:
@@ -427,7 +434,7 @@ class V3ObservationTests(Isolated):
                     rows.sort(key=lambda row: row["path"].encode("utf-8"))
                     value["index_tree_sha256"] = hashlib.sha256(encode(rows)).hexdigest()
                     streams = v3_outputs(value) * 2
-                    streams[8] = streams[20] = b"".join(("H {mode} {oid} 0\t{path}\0".format(**row)).encode() for row in rows)
+                    streams[8] = streams[21] = b"".join(("H {mode} {oid} 0\t{path}\0".format(**row)).encode() for row in rows)
                     result, launched, _, code = invoke_seam(value, seam, streams)
                     self.assertEqual((result["reason"], result["failed_step"], code, len(launched)),
                                      ("OBSERVATION_MISMATCH", "before.entries", 3, 9))
@@ -486,6 +493,11 @@ class V3ObservationTests(Isolated):
                                  ("yini-readonly-preflight/result-v1", "CONTRACT_INVALID", 2))
                 result, _, code = public_call(dict(v1, staged=["docs/case.txt"]), seam, entry=legacy)
                 self.assertEqual((result["reason"], code), ("CONTRACT_INVALID", 2))
+                private_delta = [delta_row(xy=" M", mode="600")]
+                for entry, value in ((legacy, v1), (observer, contract())):
+                    result, _, code = public_call(dict(value, delta=private_delta), seam, entry=entry)
+                    self.assertEqual((result["reason"], result["failed_step"], code),
+                                     ("CONTRACT_INVALID", "input", 2))
                 popen.assert_not_called()
 
     def test_v3_absent_false_true_empty_partial_and_mode_only(self):
@@ -503,7 +515,7 @@ class V3ObservationTests(Isolated):
                         self.assertEqual(delivered, encode(v3_expected(value, streams)))
                         self.assertIs(result["fingerprint"]["extension_worktree_config"], extension)
                         self.assertIs(type(result["fingerprint"]["repository_format_version"]), int)
-                        self.assertEqual(len(launched), 20 + 2 * (extension is not None) + 2 * len(value["staged"]))
+                        self.assertEqual(len(launched), 22 + 2 * (extension is not None) + 2 * len(value["staged"]))
                         self.assertEqual(sum("--type=bool" in argv for argv, _ in launched), 0 if extension is None else 2)
 
     def test_v3_thirty_two_paths_never_deduplicate_blobs(self):
@@ -520,7 +532,7 @@ class V3ObservationTests(Isolated):
                     streams = v3_outputs(value) * 2
                     result, launched, delivered, code = invoke_seam(value, seam, streams)
                     self.assertEqual((result, delivered, code), (v3_expected(value, streams), encode(v3_expected(value, streams)), 0))
-                    self.assertEqual(len(launched), 84 if extension is None else 86)
+                    self.assertEqual(len(launched), 86 if extension is None else 88)
                     self.assertEqual(sum("cat-file" in argv for argv, _ in launched), 64)
 
     def test_v3_config_name_cardinality_and_exclusions_precede_values(self):
@@ -572,7 +584,7 @@ class V3ObservationTests(Isolated):
 
     def test_v3_typed_format_and_boolean_first_failure(self):
         for seam in ("verify", "main"):
-            for phase, start in (("before", 0), ("after", 12)):
+            for phase, start in (("before", 0), ("after", 13)):
                 cases = [(1, b"1\n", "STATE_UNSUPPORTED", 4), (1, b"-1\n", "STATE_UNSUPPORTED", 4),
                          (1, b"0", "OBSERVATION_MISMATCH", 3), (1, b"00\n", "OBSERVATION_MISMATCH", 3),
                          (1, b"0\n0\n", "OBSERVATION_MISMATCH", 3), (1, b"bad\n", "OBSERVATION_MISMATCH", 3),
@@ -608,20 +620,20 @@ class V3ObservationTests(Isolated):
                     value["config_sha256"] = hashlib.sha256(body).hexdigest()
                     streams = v3_outputs(value) * 2
                     streams[0] = b"CORE.RepositoryFormatVersion\0extensions.WorktreeConfig\0core.filemode\0core.filemode\0"
-                    streams[12] = b"core.filemode\0extensions.WorktreeConfig\0core.filemode\0CORE.RepositoryFormatVersion\0"
-                    streams[2] = streams[14] = canonical
+                    streams[13] = b"core.filemode\0extensions.WorktreeConfig\0core.filemode\0CORE.RepositoryFormatVersion\0"
+                    streams[2] = streams[15] = canonical
                     result, launched, _, code = invoke_seam(value, seam, streams)
-                    self.assertEqual((result["reason"], code, len(launched)), ("MATCH", 0, 24))
-                    streams[12] += b"core.filemode\0"
+                    self.assertEqual((result["reason"], code, len(launched)), ("MATCH", 0, 26))
+                    streams[13] += b"core.filemode\0"
                     result, launched, _, code = invoke_seam(value, seam, streams)
                     self.assertEqual((result["reason"], result["failed_step"], code, len(launched)),
-                                     ("OBSERVATION_DRIFT", "after.config.names", 3, 13))
+                                     ("OBSERVATION_DRIFT", "after.config.names", 3, 14))
 
     def test_v3_later_common_config_symlink_is_drift(self):
         value = v3_contract(positive_contract())
         streams = v3_outputs(value) * 2
         for seam in ("verify", "main"):
-            for when, step in ((3, "before.config.guard"), (12, "after.paths"), (24, "final.files")):
+            for when, step in ((3, "before.config.guard"), (13, "after.paths"), (26, "final.files")):
                 with self.subTest(seam=seam, when=when), PhysicalFixture() as fixture:
                     def mutate(count):
                         if count == when:
@@ -645,7 +657,8 @@ class V3ObservationTests(Isolated):
                     ("rev-parse", "--show-toplevel"), ("rev-parse", "--path-format=absolute", "--git-common-dir"),
                     ("symbolic-ref", "--quiet", "--short", "HEAD"), ("rev-parse", "--verify", "HEAD^{commit}"),
                     ("rev-parse", "--shared-index-path"), ("ls-files", "--stage", "-v", "--sparse", "-z"),
-                    ("status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none"),
+                    ("status", "--porcelain=v1", "-z", "--untracked-files=no", "--ignore-submodules=none"),
+                    ("-c", "core.ignorecase=false", "ls-files", "--others", "--exclude-standard", "--exclude=.DS_Store", "-z"),
                     ("diff", "--cached", "--raw", "-z", "--no-abbrev", "--no-renames", "--no-ext-diff",
                      "--no-textconv", "--ignore-submodules=none", "HEAD", "--"), ("cat-file", "blob", "c" * 40)] * 2
         for seam in ("verify", "main"):
@@ -666,6 +679,98 @@ class V3ObservationTests(Isolated):
 
 
 class V3PhysicalTests(Isolated):
+    def test_v3_ignores_metadata_without_access_and_detects_other_drift(self):
+        value = v3_contract(positive_contract())
+        streams = v3_outputs(value) * 2
+        ignored_names = (".DS_Store", "docs/.DS_Store", ".git/.DS_Store",
+                         ".git/info/.DS_Store", ".git/objects/.DS_Store",
+                         ".git/objects/pack/.DS_Store", ".git/objects/ab/.DS_Store",
+                         ".git/info/custody/deep/.DS_Store")
+        for seam in ("verify", "main"):
+            for near_name in (None, ".DS_Store.bak", ".git/info/.ds_store",
+                              ".git/objects/ab/foreign-object", ".git/info/custody/deep/.DS_Store.bak"):
+                with self.subTest(seam=seam, near_name=near_name), PhysicalFixture() as fixture:
+                    (fixture.root / ".git/objects/ab").mkdir()
+                    (fixture.root / ".git/info/custody/deep").mkdir(parents=True)
+                    seen = []
+
+                    def lstat(candidate):
+                        seen.append(str(candidate))
+                        return fixture.lstat(candidate)
+
+                    def mutate(count):
+                        if count == 1:
+                            for name in ignored_names:
+                                (fixture.root / name).symlink_to("invented-absent")
+                            if near_name:
+                                (fixture.root / near_name).touch()
+                        if count == 14:
+                            for name in ignored_names:
+                                (fixture.root / name).unlink()
+
+                    def scandir(candidate):
+                        seen.append(str(candidate))
+                        return fixture.scandir(candidate)
+
+                    with mock.patch("os.lstat", side_effect=lstat), mock.patch("os.scandir", side_effect=scandir):
+                        result, _, _, code = invoke_seam(value, seam, streams, mutate)
+                    self.assertEqual((result["reason"], code),
+                                     ("OBSERVATION_DRIFT", 3) if near_name else ("MATCH", 0))
+                    self.assertFalse(any(".DS_Store" in name.split("/")
+                                         for name in seen + fixture.opened))
+
+    def test_v3_recursive_storage_rejects_unsafe_depth_and_link(self):
+        for kind, reason, expected_code in (("depth", "STATE_UNSUPPORTED", 4), ("symlink", "PATH_UNSAFE", 2)):
+            with self.subTest(kind=kind), PhysicalFixture() as fixture:
+                parent = fixture.root / ".git/info/custody/deep"
+                parent.mkdir(parents=True)
+                if kind == "depth":
+                    (parent / "/".join(["inventory"] * 15)).mkdir(parents=True)
+                else:
+                    (parent / "indirection").symlink_to("invented-target")
+                value = v3_contract(positive_contract())
+                result, launched, _, code = invoke_seam(value, "verify", v3_outputs(value) * 2)
+                self.assertEqual((result["reason"], result["failed_step"], code), (reason, "paths", expected_code))
+                self.assertEqual(launched, [])
+                self.assertEqual(fixture.opened, [])
+
+    def test_v3_rejects_excluded_bound_and_tracked_paths(self):
+        for name in (".DS_Store", "docs/.DS_Store", "docs/.DS_Store/child"):
+            with self.subTest(name=name), mock.patch("subprocess.Popen") as popen:
+                result = checked(v3_contract(contract(absent=[name])))
+                self.assertEqual((result["reason"], result["failed_step"]), ("PATH_UNSAFE", "input"))
+                popen.assert_not_called()
+        with PhysicalFixture():
+            value = v3_contract()
+            streams = v3_outputs(value) * 2
+            streams[8] = b"H 100644 " + b"c" * 40 + b" 0\tdocs/.DS_Store\0"
+            result, _, _, code = invoke_seam(value, "verify", streams)
+            self.assertEqual((result["reason"], result["failed_step"], code),
+                             ("STATE_UNSUPPORTED", "before.entries", 4))
+
+    def test_v3_mode_only_transitions_and_legacy_rejection(self):
+        for wire, physical in (("600", 0o644), ("644", 0o600),
+                               ("600", 0o400), ("600", 0o700), ("600", 0o640)):
+            with self.subTest(wire=wire, physical=physical), PhysicalFixture() as fixture:
+                (fixture.root / "docs/case.txt").chmod(physical)
+                value = v3_contract(contract(delta=[delta_row(xy=" M", mode=wire)]), extension=None)
+                value["index_tree_sha256"] = hashlib.sha256(encode([{"path": "docs/case.txt", "mode": "100644", "oid": "c" * 40}])).hexdigest()
+                result, launched, _, code = invoke_seam(value, "main", v3_outputs(value) * 2)
+                self.assertEqual((result["reason"], result["failed_step"], code),
+                                 ("OBSERVATION_MISMATCH", "before.index", 3))
+                self.assertEqual(launched, [])
+        for old, new in ((0o600, 0o644), (0o644, 0o600)):
+            with self.subTest(old=old, new=new), PhysicalFixture() as fixture:
+                case = fixture.root / "docs/case.txt"
+                case.chmod(old)
+                value = v3_contract(contract(delta=[delta_row(xy=" M", mode=format(old, "o"))]), extension=None)
+                value["index_tree_sha256"] = hashlib.sha256(encode([{"path": "docs/case.txt", "mode": "100644", "oid": "c" * 40}])).hexdigest()
+                result, _, _, code = invoke_seam(value, "verify", v3_outputs(value) * 2,
+                                                 lambda count: case.chmod(new) if count == 11 else None)
+                self.assertEqual((result["reason"], result["failed_step"], code),
+                                 ("OBSERVATION_DRIFT", "after.index", 3))
+
+
     def test_v3_initial_unsafe_config_ancestors_and_storage(self):
         cases = ("common-symlink", "common-file", "config-symlink", "config-hardlink", "index-hardlink",
                  "objects-symlink", "alternate", "http-alternate", "promisor", "shallow", "grafts")
@@ -707,7 +812,7 @@ class V3PhysicalTests(Isolated):
                 fixture.opened.clear()
                 value = v3_contract(positive_contract())
                 result, launched, _, code = invoke_seam(value, seam, v3_outputs(value) * 2)
-                self.assertEqual((result["reason"], code, len(launched)), ("MATCH", 0, 24))
+                self.assertEqual((result["reason"], code, len(launched)), ("MATCH", 0, 26))
                 self.assertFalse(any("/worktrees/" in name for name in fixture.opened))
 
     def test_v3_physical_drift_and_guard_stop_before_dependent_child(self):
@@ -715,8 +820,8 @@ class V3PhysicalTests(Isolated):
         streams = v3_outputs(value) * 2
         for seam in ("verify", "main"):
             for target in ("worktree-empty", "worktree-symlink", "config-content", "config-mode", "config-inode", "config-mtime", "config-hardlink", "config-missing"):
-                for when, step, count in ((1, "before.config.guard", 3), (12, "after.paths" if target.startswith("worktree") or target in ("config-hardlink", "config-missing") else "after.index", 12),
-                                         (15, "after.config.guard", 15), (24, "final.files", 24)):
+                for when, step, count in ((1, "before.config.guard", 3), (13, "after.paths" if target.startswith("worktree") or target in ("config-hardlink", "config-missing") else "after.index", 13),
+                                         (16, "after.config.guard", 16), (26, "final.files", 26)):
                     with self.subTest(seam=seam, target=target, when=when), PhysicalFixture() as fixture:
                         def mutate(number):
                             if number != when:
@@ -771,7 +876,7 @@ class V3PhysicalTests(Isolated):
                             mock.patch("os.fstat", side_effect=lambda fd: transform(original_fstat(fd))):
                         result, launched, _, code = invoke_seam(value, seam, v3_outputs(value) * 2, mutate)
                     self.assertEqual((result["reason"], code, len(launched)),
-                                     ("MATCH", 0, 24) if change == "atime" else ("OBSERVATION_DRIFT", 3, 3))
+                                     ("MATCH", 0, 26) if change == "atime" else ("OBSERVATION_DRIFT", 3, 3))
                     if change != "atime":
                         self.assertEqual(result["failed_step"], "before.config.guard")
 
@@ -877,7 +982,7 @@ class V3FailureTests(Isolated):
         cases = [(0, b"x" * 262145, "CAPTURE_LIMIT", "before.config.names"),
                  (0, (b"", b"x" * 262145, 0), "CAPTURE_LIMIT", "before.config.names"),
                  (8, b"x" * (2 * 1024 * 1024 + 1), "CAPTURE_LIMIT", "before.entries"),
-                 (11, b"x" * (16 * 1024 * 1024 + 1), "CAPTURE_LIMIT", "before.blob.000"),
+                 (12, b"x" * (16 * 1024 * 1024 + 1), "CAPTURE_LIMIT", "before.blob.000"),
                  (8, b"".join(("H 100644 " + "c" * 40 + " 0\tp%04d\0" % n).encode() for n in range(8193)), "STATE_UNSUPPORTED", "before.entries")]
         for seam in ("verify", "main"):
             for offset, payload, reason, step in cases:
@@ -902,10 +1007,10 @@ class V3FailureTests(Isolated):
                 many["index_tree_sha256"] = hashlib.sha256(encode([
                     {"path": row["path"], "mode": "100644", "oid": "c" * 40} for row in many["staged"]])).hexdigest()
                 streams = v3_outputs(many) * 2
-                streams[11:16] = [payload] * 5
+                streams[12:17] = [payload] * 5
                 result, launched, delivered, code = invoke_seam(many, seam, streams)
-                self.assert_stop(result, delivered, code, "CAPTURE_LIMIT", "before.blob.004", 125, 16)
-                self.assertEqual(len(launched), 16)
+                self.assert_stop(result, delivered, code, "CAPTURE_LIMIT", "before.blob.004", 125, 17)
+                self.assertEqual(len(launched), 17)
                 self.assertEqual(result["observations"][-1]["stdout_bytes"], 1)
 
     def test_v3_three_full_two_config_scans_exact_224_mib_ceiling(self):
@@ -930,7 +1035,7 @@ class V3FailureTests(Isolated):
                     return chunk
                 with mock.patch("os.read", side_effect=read):
                     result, launched, _, code = invoke_seam(value, seam, v3_outputs(value) * 2)
-                self.assertEqual((result["reason"], code, len(launched)), ("MATCH", 0, 24))
+                self.assertEqual((result["reason"], code, len(launched)), ("MATCH", 0, 26))
                 self.assertEqual(captured, {".git/config": 5 * size, ".git/index": 3 * size, "git-tool": 3 * size, "docs/case.txt": 3 * size})
                 self.assertEqual(sum(captured.values()), 224 * 1024 * 1024)
                 (fixture.root / "docs/extra.txt").write_bytes(b"x")
@@ -978,7 +1083,7 @@ class V3FailureTests(Isolated):
                         self.assertGreater(len(encode(expected)), 262144)
                         expected.update(outcome="STOP", reason="INTERNAL_DEFECT", exit_code=70, failed_step="result", fingerprint=None)
                     result, launched, delivered, code = invoke_seam(value, seam, streams)
-                    self.assertEqual((result, delivered, code, len(launched)), (expected, encode(expected), 70 if large else 0, 24))
+                    self.assertEqual((result, delivered, code, len(launched)), (expected, encode(expected), 70 if large else 0, 26))
                     self.assertLessEqual(len(delivered), 262144)
                     second, _, second_bytes, second_code = invoke_seam(value, seam, streams)
                     self.assertEqual((second, second_bytes, second_code), (result, delivered, code))

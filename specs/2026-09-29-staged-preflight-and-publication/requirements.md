@@ -253,8 +253,8 @@ disposition. Internal PASS is not acceptance.
 
 Amendment candidate dated 2026-09-30; W1–W4 apply only to proposed v3.
 R1–R7 continue to define v2. All v2 constraints carry into v3 except the
-explicit schema, selective extension guard, process order/count and fingerprint
-changes below. V1/result-v1 and v2/result-v2 remain unchanged.
+explicit schema, physical worktree modes, desktop metadata exclusion, selective
+extension guard, process order/count and fingerprint changes below. V1/result-v1 and v2/result-v2 remain unchanged.
 
 V3 uses the same verify/main signatures and CLI verb as R1, selected from the
 validated input schema before subprocess. There is no version-probing loop.
@@ -274,6 +274,13 @@ before Git, as do unsupported version/shape/type combinations. R2 raw
 config_sha256 still binds the complete common config bytes. The special
 config_worktree absence is checked separately from governed absent[]:
 R2's prohibition on putting .git paths in absent/delta/staged remains intact.
+
+For v3, regular `delta[].mode` accepts exactly `"600"`, `"644"` or
+`"755"`. The string `"600"` binds physical permission bits `0600`.
+Matching file bytes with a different physical mode stop at `before.index`
+with OBSERVATION_MISMATCH/3 before the first Git child. A later change stops
+with OBSERVATION_DRIFT/3. The fingerprint carries the exact wire mode. Git
+HEAD and index modes and the v1/v2 schema retain their existing constraints.
 
 ## W2 — Selective configuration and physical guards
 
@@ -321,6 +328,29 @@ Process evidence remains only digest/byte-count/exit/completeness. This narrow
 value parsing is a versioned exception to v2's names-only rule, not permission
 to dump config or inspect arbitrary values.
 
+### V3 desktop metadata exclusion
+
+Exclude the exact basename `.DS_Store` before recording, inspecting or
+descending into an enumerated entry. V3 status supplies tracked changes
+only. Enumerate untracked names with `git -c core.ignorecase=false ls-files
+--others --exclude-standard --exclude=.DS_Store -z`. The case-sensitive
+command-line exclusion takes precedence over nested ignore negations and
+prunes an excluded directory. Other ignore rules retain their normal
+meaning. Both observations compare exactly against their part of the bound
+delta; unexpected output for the excluded name fails closed. An excluded
+segment in a bound path is invalid. A tracked entry with an excluded
+segment is unsupported at the index listing before either worktree probe.
+
+Compare stable directory identity and filtered membership at the checkout
+root and common-dir. Under common-dir `objects` and `info`, recurse over
+nonexcluded subdirectories and compare the same stable identity plus their
+visible membership. Compare non-directory entry identities in full. Keep
+device, inode, mode, owner and group for directories. A timestamp-only change
+of a directory with unchanged identity and inventory does not itself stop.
+Never open object files or follow links. Keep the 8192-entry cap per
+enumeration, a combined cap of 32768 nonexcluded storage entries per scan,
+and a depth limit of 16 below each storage root.
+
 ## W3 — Drift, guard order and fixed budgets
 
 [The v3 process plan](plan.md#v3-candidate-process-plan) is normative.
@@ -336,13 +366,14 @@ input, stream, directory, blob, timeout and output-envelope caps remain fixed.
 The between/final full scans also check principal absence. Initial expected
 absence mismatch follows W2; later appearance/disappearance, type/identity/
 mode/content changes or config hash/metadata change is OBSERVATION_DRIFT/3,
-without opening a newly present config.worktree. Compare only explicit
-dev/inode/mode/nlink/size/mtime_ns/ctime_ns tuples in memory; never atime or a
+without opening a newly present config.worktree. Compare explicit
+dev/inode/mode/nlink/size/mtime_ns/ctime_ns tuples for files, and use the W2
+identity rules for directory inventories; never atime or a
 global stat_result. Preserve integer nanoseconds, not floating-point transport.
 Unsafe initial config fails before dependent reads; drift never rebinds inputs.
 
-Two successful observations have 10+B+N children each: B is 0 for bound null,
-1 for a bound boolean; N is len(staged). Total is 20+2B+2N, at most 86.
+Two successful observations have 11+B+N children each: B is 0 for bound null,
+1 for a bound boolean; N is len(staged). Total is 22+2B+2N, at most 88.
 No child is skipped except the declared absent-key boolean probe; no duplicate
 blob is deduplicated. Existing first-failure and no-successor rules apply.
 Config name/state mismatch prevents later probes; a changed second canonical
@@ -361,7 +392,7 @@ schema_version with `yini-readonly-preflight/result-v3`. On MATCH the closed
 fingerprint is exactly the v2 fingerprint plus repository_format_version,
 extension_worktree_config and config_worktree, strictly equal to verified
 input. Require exit 0, MATCH reason/outcome, null failed_step/child_returncode,
-20+2B+2N complete ordered exit-0 records and successor_authority=false.
+22+2B+2N complete ordered exit-0 records and successor_authority=false.
 STOP always has fingerprint null; preserve all preceding/incomplete process
 records and existing reason/exit pairs. New step IDs are only those in plan.md.
 No timestamps, durations, raw values or silent result-v2 substitution.

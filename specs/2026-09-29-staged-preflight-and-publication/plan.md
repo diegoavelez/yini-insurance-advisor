@@ -203,11 +203,11 @@ and --no-includes, not effective/global/worktree config lookup.
 | before.config.format | config --file CONFIG --no-includes --type=int --get-all core.repositoryformatversion |
 | before.config.worktree | Only B=1: config --file CONFIG --no-includes --type=bool --get-all extensions.worktreeConfig |
 | before.config.guard | No child: recheck bound common-config bytes/metadata and principal absence against initial scan |
-| before.root, common, branch, head, shared, entries, status, staged | Same eight suffixes and parsers as the v2 plan, in that order; omit its old config probe |
+| before.root, common, branch, head, shared, entries, status, untracked, staged | Apply the W2 index guard. Use status with `--untracked-files=no` and then `-c core.ignorecase=false ls-files --others --exclude-standard --exclude=.DS_Store -z`. Other dependent probes retain the v2 order. |
 | before.blob.000 through before.blob.031 | N bound blob probes exactly as v2 |
 | after.paths, after.index | Second complete physical scan, including principal absence |
 | after.config.names, format, worktree, guard | Same config probes/guard and conditional B as before; compare names/state with input and first pass immediately |
-| after.root through after.blob.NNN | Same eight dependent probes then N blob probes |
+| after.root through after.blob.NNN | Same nine dependent probes with the W2 index, status and untracked rules, then N blob probes |
 | final.files | Third complete physical scan including config identity and principal absence |
 | result | Exact result-v3 validation, bound output size, canonical JSON plus LF and real exit |
 
@@ -219,7 +219,7 @@ null mismatch also stops there. Typed probes use LF scalar framing, not NUL;
 only name listing uses NUL. Full normalized state comparison precedes
 config.guard. W2 owns classifications; W3 owns drift and resource ceilings.
 The result records only children, never physical guard pseudo-records:
-20+2B+2N <= 86. First failure cancels all later steps.
+22+2B+2N <= 88. First failure cancels all later steps.
 
 Physical path/common-config guards precede all config probes; every
 configuration-dependent repository observation follows those probes and the

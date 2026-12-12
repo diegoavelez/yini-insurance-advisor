@@ -24,6 +24,7 @@ SEGMENT = re.compile(r"[A-Za-z0-9._ -]+\Z")
 FORBIDDEN = {".git", ".venv", "data", "corpus"}
 FIELDS = {"schema_version", "work_unit_id", "repository_id", "root", "common_dir", "branch", "head", "index_sha256", "staged", "delta", "absent", "ignored_inputs", "git", "config_sha256", "index_tree_sha256", "state_kind"}
 V3_FIELDS = {"repository_format_version", "extension_worktree_config", "config_worktree"}
+EXCLUDED_BASENAME = ".DS_Store"
 ROW_FIELDS = {"path", "xy", "kind", "mode", "sha256"}
 ENV = {
     "PATH": "/usr/bin:/bin", "LC_ALL": "C", "LANG": "C", "TZ": "UTC",
@@ -155,12 +156,13 @@ def _schema(raw, expected, result):
     git = data["git"]
     if not isinstance(git["path"], str) or not git["path"].startswith("/") or not _is_hex(git["sha256"], HEX64):
         raise Stop("CONTRACT_INVALID", "input")
+    worktree_modes = ("600", "644", "755") if v3 else ("644", "755")
     staged_fields = {"path", "change", "head_mode", "head_oid", "index_mode", "index_oid", "blob_sha256"}
     for row in data["delta"]:
         if not isinstance(row, dict) or set(row) != ROW_FIELDS:
             raise Stop("CONTRACT_INVALID", "input")
         if (row["xy"] not in (" M", "??", "M ", "MM", "A ", "AM")
-                or row["kind"] != "regular" or row["mode"] not in ("644", "755")
+                or row["kind"] != "regular" or row["mode"] not in worktree_modes
                 or not _is_hex(row["sha256"], HEX64)):
             raise Stop("CONTRACT_INVALID", "input")
     for row in data["staged"]:
@@ -178,7 +180,8 @@ def _schema(raw, expected, result):
             raise Stop("CONTRACT_INVALID", "input")
     groups = [[row["path"] for row in data["delta"]],
               [row["path"] for row in data["staged"]], data["absent"]]
-    if not all(_safe_path(name) for group in groups for name in group):
+    if (not all(_safe_path(name) for group in groups for name in group)
+            or (v3 and any(_excluded_path(name) for group in groups + [[git["path"]]] for name in group))):
         raise Stop("PATH_UNSAFE", "input")
     if not all(_ordered(group) for group in groups):
         raise Stop("CONTRACT_INVALID", "input")
@@ -260,6 +263,87 @@ def _identity(info):
             info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+def _excluded_path(name):
+    return EXCLUDED_BASENAME in name.split("/")
+
+
+def _directory_identity(info):
+    # Directory timestamps and size can change solely from an excluded leaf.
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _v3_directory(candidate, step, read_entry):
+    def inventory():
+        records = {}
+        try:
+            with os.scandir(candidate) as iterator:
+                for entry in iterator:
+                    if entry.name == EXCLUDED_BASENAME:
+                        continue
+                    if len(records) == 8192:
+                        raise Stop("STATE_UNSUPPORTED", step)
+                    records[entry.name] = read_entry(entry)
+        except OSError:
+            raise Stop("FILESYSTEM_ERROR", step) from None
+        return records
+
+    initial = _components(candidate, step)
+    if initial is None or not stat.S_ISDIR(initial.st_mode):
+        raise Stop("STATE_UNSUPPORTED", step)
+    identity = _directory_identity(initial)
+    records = inventory()
+    final = _components(candidate, step)
+    if final is None or identity != _directory_identity(final):
+        raise Stop("OBSERVATION_DRIFT", step)
+    if _identity(initial) != _identity(final):
+        repeated = inventory()
+        confirmed = _components(candidate, step)
+        if (confirmed is None or identity != _directory_identity(confirmed)
+                or records != repeated):
+            raise Stop("OBSERVATION_DRIFT", step)
+    return identity, records
+
+
+def _v3_storage(step):
+    _storage_exclusions(step)
+    records = {}
+    pending = [(COMMON + "/objects", 0, None), (COMMON + "/info", 0, None)]
+    entries = 0
+    while pending:
+        candidate, depth, expected_identity = pending.pop()
+        if depth > 16:
+            raise Stop("STATE_UNSUPPORTED", step)
+
+        def read_entry(entry):
+            if candidate == COMMON + "/objects/pack" and entry.name.endswith(".promisor"):
+                raise Stop("STATE_UNSUPPORTED", step)
+            info = _components(candidate + "/" + entry.name, step)
+            if info is None:
+                raise Stop("OBSERVATION_DRIFT", step)
+            directory = stat.S_ISDIR(info.st_mode)
+            return directory, _directory_identity(info) if directory else _identity(info)
+
+        identity, listing = _v3_directory(candidate, step, read_entry)
+        if expected_identity is not None and identity != expected_identity:
+            raise Stop("OBSERVATION_DRIFT", step)
+        entries += len(listing)
+        if entries > 32768:
+            raise Stop("STATE_UNSUPPORTED", step)
+        records[candidate] = (identity, listing)
+        pending.extend((candidate + "/" + name, depth + 1, child_identity)
+                       for name, (directory, child_identity) in listing.items() if directory)
+    if any(COMMON + suffix not in records for suffix in ("/objects/info", "/objects/pack")):
+        raise Stop("STATE_UNSUPPORTED", step)
+    _storage_exclusions(step)
+    return records
+
+
+def _storage_exclusions(step):
+    for suffix in ("/objects/info/alternates", "/objects/info/http-alternates", "/shallow", "/info/grafts"):
+        if _components(COMMON + suffix, step) is not None:
+            raise Stop("STATE_UNSUPPORTED", step)
+
+
 def _storage(step):
     identities = []
     for name in ("/objects", "/objects/info", "/objects/pack", "/info"):
@@ -286,9 +370,7 @@ def _storage(step):
         if final is None or _identity(initial) != _identity(final):
             raise Stop("OBSERVATION_DRIFT", step)
         identities.append((_identity(initial), sorted(records)))
-    for suffix in ("/objects/info/alternates", "/objects/info/http-alternates", "/shallow", "/info/grafts"):
-        if _components(COMMON + suffix, step) is not None:
-            raise Stop("STATE_UNSUPPORTED", step)
+    _storage_exclusions(step)
     return identities
 
 
@@ -313,8 +395,12 @@ def _scan(data, step, first=None, path_step=None):
         raise Stop("CHECKOUT_UNSUPPORTED", path_step)
     if data["schema_version"] == "yini-readonly-preflight/contract-v3":
         _worktree_absent(path_step, first is not None)
+        namespace = tuple(_v3_directory(directory, path_step, lambda entry: entry.inode())
+                          for directory in (ROOT, COMMON))
+        identities = [namespace, _v3_storage(path_step)]
+    else:
+        identities = [(_identity(root), _identity(common)), _storage(path_step)]
     total = 0
-    identities = [(_identity(root), _identity(common)), _storage(path_step)]
     items = [(COMMON + "/index", data["index_sha256"], None, False),
              (COMMON + "/config", data["config_sha256"], None, False),
              (data["git"]["path"], data["git"]["sha256"], None, True)]
@@ -459,6 +545,13 @@ PROBES = (
 )
 
 
+V3_WORKTREE_PROBES = (
+    ("status", ("status", "--porcelain=v1", "-z", "--untracked-files=no", "--ignore-submodules=none")),
+    ("untracked", ("-c", "core.ignorecase=false", "ls-files", "--others", "--exclude-standard",
+                   "--exclude=" + EXCLUDED_BASENAME, "-z")),
+)
+
+
 def _canonical(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
@@ -513,6 +606,16 @@ def _status_map(raw, step):
             raise ValueError("invalid or duplicate status path")
         observed[name] = xy
     return observed
+
+
+def _untracked_paths(raw):
+    names = set()
+    for record in _nul_records(raw):
+        name = record.decode("utf-8")
+        if not _safe_path(name) or _excluded_path(name) or name in names:
+            raise ValueError("invalid or duplicate untracked path")
+        names.add(name)
+    return names
 
 
 def _staged_map(raw, step):
@@ -612,9 +715,11 @@ def _observation(data, result, phase, initial=None, before=None):
     mismatch = "OBSERVATION_MISMATCH" if phase == "before" else "OBSERVATION_DRIFT"
     maps = {}
     probes = PROBES
-    if data["schema_version"] == "yini-readonly-preflight/contract-v3":
+    v3 = data["schema_version"] == "yini-readonly-preflight/contract-v3"
+    if v3:
         maps = _configuration(data, result, phase, initial, before)
-        probes = tuple(probe for probe in PROBES if probe[0] != "config")
+        probes = tuple(probe for probe in PROBES if probe[0] not in ("config", "status", "staged"))
+        probes += V3_WORKTREE_PROBES + (PROBES[-1],)
     for label, suffix in probes:
         step = phase + "." + label
         raw = _run(data, result, step, suffix,
@@ -632,6 +737,9 @@ def _observation(data, result, phase, initial=None, before=None):
                 maps[label] = sorted(_config_names(raw, step))
             elif label == "entries":
                 rows = _entries(raw, step)
+                if v3 and any(_excluded_path(name) for name in rows):
+                    # Tracked desktop metadata is outside the supported contract.
+                    raise Stop("STATE_UNSUPPORTED", step)
                 ordered = sorted(rows.values(), key=lambda row: row["path"].encode("utf-8"))
                 if hashlib.sha256(_canonical(ordered)).hexdigest() != data["index_tree_sha256"]:
                     raise Stop(mismatch, step)
@@ -641,9 +749,15 @@ def _observation(data, result, phase, initial=None, before=None):
                 maps[label] = rows
             elif label == "status":
                 rows = _status_map(raw, step)
-                if rows != {row["path"]: row["xy"] for row in data["delta"]}:
+                if rows != {row["path"]: row["xy"] for row in data["delta"]
+                            if not v3 or row["xy"] != "??"}:
                     raise Stop(mismatch, step)
                 maps[label] = rows
+            elif label == "untracked":
+                names = _untracked_paths(raw)
+                if names != {row["path"] for row in data["delta"] if row["xy"] == "??"}:
+                    raise Stop(mismatch, step)
+                maps[label] = names
             else:
                 rows = _staged_map(raw, step)
                 expected_rows = {row["path"]: {key: value for key, value in row.items() if key != "blob_sha256"}
@@ -685,7 +799,7 @@ def verify(contract_bytes: bytes, expected_sha256: str) -> dict:
         count = 18 + 2 * len(data["staged"])
         if data["schema_version"] == "yini-readonly-preflight/contract-v3":
             fingerprint_keys += ("repository_format_version", "extension_worktree_config", "config_worktree")
-            count = 20 + 2 * (data["extension_worktree_config"] is not None) + 2 * len(data["staged"])
+            count = 22 + 2 * (data["extension_worktree_config"] is not None) + 2 * len(data["staged"])
         result.update(outcome="MATCH", reason="MATCH", exit_code=0,
                       fingerprint={key: data[key] for key in fingerprint_keys})
         if len(_canonical(result)) > INPUT_LIMIT:
