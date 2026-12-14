@@ -437,9 +437,12 @@ transient retries before target mutation, one invocation/environment-only
 harness repair with unchanged oracle and governed inputs, and two executor
 semantic correction cycles after first complete candidate validation. A
 changed assertion, fixture meaning, oracle, acceptance criterion, or tested
-semantics is semantic correction, never harness repair. Run affected checks
-after edits and at most one declared final proportional local suite; a focused
-PASS on unchanged candidate needs no ceremonial broad rerun.
+semantics is semantic correction, never harness repair. Reuse validation
+evidence only when the candidate, governed inputs, executable, configuration,
+environment, and oracle remain traceably unchanged. A relevant change
+invalidates affected evidence. Run affected checks after edits and whenever
+affected evidence is invalidated, under current validation authority, with at
+most one declared final proportional local suite.
 
 Unknown or unrelated mutation, incomplete state coverage, deterministic repeat
 failure, unsafe test, denied permission, network, dependency acquisition, Git,
@@ -450,6 +453,12 @@ The plugin owns the detailed transition rules; this local pointer creates no
 default or retroactive grant.
 
 ### Objective Preparation and Continuation — F2-O Adoption Candidate
+
+**Adopted 2026-10-02.** The [received acceptance](../operations/execution-state.md#evidence-available)
+activates the canonical transport pointer below for eligible v1 requests after
+independent NARROW_DELTA_PASS. The 2026-10-01 candidate wording is retained as
+history. V2 and v3 follow their separately selected contracts, and each
+invocation still requires exact owner-bound dispatch.
 
 CANDIDATE, 2026-10-01. This carries the F2-D guidance into a canonical
 adoption candidate under the
@@ -506,10 +515,11 @@ are documentary examples, not a policy engine or runtime enforcement:
 | Drift, unknown mutation, denial, sensitive data, unsafe test, scope conflict, expiry or exhausted balance | Terminal; preserve state and return owner decision, never restart the terminal bundle |
 | Candidate complete under selected checks | Return READY_FOR_INDEPENDENT_REVIEW at the observed rung; no self-review, acceptance, Git or external action |
 
-The 2/1/2 balances are independent and cannot transfer. A focused PASS on an
-unchanged candidate adds no repeated broad suite. Retained read-only capture
-may complete a missing authorized range without replaying its originating
-operation. Literal/transcription correction is not newly eligible here;
+The 2/1/2 balances are independent and cannot transfer. Reuse of a focused PASS
+and required affected checks follow
+[Local Objective Continuity](#local-objective-continuity). Retained read-only
+capture may complete a missing authorized range without replaying its
+originating operation. Literal/transcription correction is not newly eligible here;
 F4's proposed clarification needs its own future disposition. No per-tool
 receipt store, counter registry, automatic gate transition or efficiency claim
 is introduced.
@@ -536,8 +546,12 @@ This is continuation of the same read-only inspection, not a retry grant,
 new task, or renewed authority. Never replay an originating mutation to
 recover its output. An expected `rg` no-match exit or documented no-index
 diff result is not automatically a tool failure; inspect output and command
-semantics. Real state drift, write failure, unexpected non-capture tool error,
-secret exposure risk, or scope conflict still stops under the original grant.
+semantics. A proven invocation failure before observer launch is classified
+under [Execution Rules, item 9](#execution-rules). Any continuation requires
+its own still-current grant and eligibility under Local Objective Continuity.
+Drift, write failure, secret exposure risk, scope conflict, and other unexpected
+non-capture tool errors still stop under the original grant. The selected
+observer's terminal rules remain in force after launch.
 
 An exact source list distinguishes required from optional sources before the
 read. A verified optional absence or no-match may be recorded and pruned from
@@ -635,10 +649,13 @@ An executor must:
 8. avoid credentials, providers, deployment, network, Git mutation, and other
    excluded actions unless separately authorized;
 9. stop on drift, undeclared foreign/generated state, sensitive-data risk,
-   conflicts, invalid routing, unexpected non-capture failure, or material
-   ambiguity; a harness defect may continue only under a still-current,
-   expressly selected objective bundle after its unchanged-oracle guard passes;
-   complete recoverable read-only capture as above;
+   conflicts, invalid routing, or material ambiguity. Classify an unexpected
+   failure before declaring it terminal under
+   [Local Objective Continuity](#local-objective-continuity). Continue only if
+   the existing bundle, exact predecessor, guards, and balances permit the
+   affected action. Harness repair requires the unchanged-oracle guard.
+   Complete recoverable read-only capture as above. The terminal rules of the
+   selected deterministic observer still apply;
 10. avoid opening the next slice or making portfolio decisions.
 
 ## Return Contract

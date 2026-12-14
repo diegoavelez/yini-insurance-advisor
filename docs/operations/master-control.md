@@ -167,22 +167,16 @@ named canonical-freeze, differential-review, staging, commit, and push grants.
 Every contained action retains its task identity, fixed-point or successor
 precondition, scope, stop conditions, consumption, and terminal result.
 
-The standard local objective bundle for new explicitly authorized local
-implementation covers one executor objective with separate implementation and
-validation grants. Its finite local correction, retry, and harness budgets do not change the
-legacy two-task conditional retry or prior literal grants. Independent review
-may be separately named alongside it; owner acceptance, Git, provider, and
-external actions require their own authority.
-
-For a new explicitly authorized local implementation, the standard proposal is
-one local objective bundle with complete bindings under the installed authority
-contract. It separately names implementation and validation; analysis, an accepted
-spec, and a desired result grant neither. A narrower or previously issued grant
-keeps its literal terms. The baseline above describes the normal ungrouped
-cadence; the owner may expressly grant V1 review up front in the same decision
-as the local objective. Once granted, dispatch that fresh review when its pinned
-candidate and all conditions match without requesting duplicate owner approval.
-This does not waive spec acceptance, final acceptance, or external-rung decisions.
+For new explicitly authorized local implementation, propose one local objective
+bundle with complete bindings under the installed authority contract and
+separately named implementation and validation grants. Analysis, an accepted
+spec, and a desired result supply neither grant. A narrower or previously issued
+grant keeps its literal terms, including the legacy two-task conditional retry
+when expressly selected. The gate budget above describes the ungrouped
+cadence. The owner may separately authorize fresh V1 review in the same
+decision. Dispatch it when its pinned candidate and all preconditions match
+without requesting duplicate approval. Spec and final acceptance, Git,
+providers, and other external actions retain their separate authority.
 
 Master control may administratively dispatch only already-authorized visible
 tasks. Dispatch realizes a current exact grant; it is not an additional owner
@@ -221,7 +215,10 @@ Return the decision to the owner when:
 - truth sources conflict or a pointer is stale or incomplete;
 - classification, routing, ownership, fixed point, or scope is ambiguous;
 - evidence is missing, contradictory, or below the requested claim;
-- a visible task, required route, or explicit authority is unavailable;
-- work would cross into implementation, review, validation, Git, publication,
-  providers, deployment, pilot, production, or external action;
+- a required visible task or route is unavailable, or a required precondition fails;
+- the next action requires explicit authority that is missing or no longer
+  current, including a transition to implementation, review, validation, Git,
+  publication, providers, deployment, pilot, production, or external action;
+- the objective reaches a material boundary or an ineligible or exhausted
+  contingency;
 - the current unit closes without an authorized next gate.
