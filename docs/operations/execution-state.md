@@ -178,6 +178,27 @@
 - **Publicación de la skill documental y V3 C1 aceptada (2026-12-12).** Diego aceptó la publicación de seis rutas. El cambio restaura la skill `yini-lote-documental` y sus precedentes, y añade a V3 la comprobación exacta del modo físico `0600` y la exclusión del nombre exacto `.DS_Store` en las superficies observadas. El recibo del 11 de diciembre acredita el transporte Git y la relectura puntual de la referencia. [Commit publicado](https://github.com/diegoavelez/yini-insurance-advisor/commit/4c9810ebf331d16aba40272ac402cdccc3931d2b) · [Recibo saneado](#yini-lote-documental-v3-c1-publication-receipt-2026-12-11) · [Entrada del índice](receipts/index.md#yini-lote-documental-v3-c1-publication-close-2026-12-12).
 <a id="yini-lote-documental-v3-c1-publication-receipt-2026-12-11"></a>
 - **Recibo de publicación del 2026-12-11.** El padre único y la lectura previa directa de `refs/heads/main` coincidieron en `27e0eab211ed3579a19f9e4bb4b1a558d24fb5df`. Un único push normal y sin forzar a esa referencia terminó con código cero. Una consulta independiente con `git ls-remote` terminó con código cero y confirmó `4c9810ebf331d16aba40272ac402cdccc3931d2b`. El recibo y la verificación estructurada se preservan en custodia privada por SHA-256 `6dc9658d387a001c64c7744c83d7c902a6b9f200822774bb65f3d0e159178320` y `b0b995d7ca4f7c1820881fb2577ccf9897ee848d13665960c5d0f97a31407ac5`, respectivamente. Manifiesto de 15 archivos, SHA-256 `d6f3b2b0ab83693288040da004d1c037b533f2474f4c768bd72dd47083884e79`. Política de retención/acceso `UNAVAILABLE`.
+<a id="yini-aops-016-001-publication-close-2026-12-14"></a>
+- **Cierre documental de YINI-AOPS-016-001 (2026-12-14).** Diego aceptó C1 de
+  gobernanza de continuidad de AgentOps tras el `NARROW_DELTA_PASS` independiente.
+  El cambio publicado comprende `docs/agents/executor-workflow.md` y
+  `docs/operations/master-control.md`. Su validación previa registró 119 pruebas
+  locales aprobadas. [Commit publicado](https://github.com/diegoavelez/yini-insurance-advisor/commit/73647a1a735897f97f6e2c1fc357633e5aabe3a9) ·
+  [Recibo saneado](#yini-aops-016-001-publication-receipt-2026-12-14) ·
+  [Entrada del índice](receipts/index.md#yini-aops-016-001-publication-close-2026-12-14).
+<a id="yini-aops-016-001-publication-receipt-2026-12-14"></a>
+- **Publicación observada.** El V3 P3 obtuvo `MATCH`, código 0 y 28 observaciones
+  completas. La lectura directa previa de `refs/heads/main` coincidió con el
+  padre único `797cf8b1f6c64a31603f82e9f9150f34980c3563`. El único push normal
+  sin forzar y la relectura independiente posterior terminaron con código 0.
+  La relectura confirmó el commit enlazado arriba. La evidencia acredita
+  validación local, transporte Git y una observación puntual de la referencia.
+  La preparación del cierre no repitió pruebas ni consultó el remoto. Proveedores,
+  despliegue y producción quedan fuera del alcance. Sin autoridad sucesora.
+- **Custodia privada por SHA-256.** Recibo de publicación `1db632a486d526647516cb29019548306e639b139508f3269d4a106269135214`.
+  Resultado V3 P3 `b3c793bf4e1ea4a9654910833bdaaa0ec5ebbf7f5dc8b083e93522cf5f808a18`.
+  Manifiesto de dos archivos `8e78d1f70dcdcbb9e5e79a11e28304a111c3265652742d4f8c6507edf675b102`.
+  Política de retención/acceso `UNAVAILABLE`.
 - **Siguiente decisión.** Tras el cierre documental, el dueño debe seleccionar
   el próximo lote. Su ejecución requiere una autorización separada.
 

@@ -272,3 +272,15 @@ Historical receipts are intentionally not backfilled.
   durable evidence reference: [Manifiesto SHA-256 `d6f3b2b0ab83693288040da004d1c037b533f2474f4c768bd72dd47083884e79`](../execution-state.md#yini-lote-documental-v3-c1-publication-receipt-2026-12-11)
   public commit: [GitHub](https://github.com/diegoavelez/yini-insurance-advisor/commit/4c9810ebf331d16aba40272ac402cdccc3931d2b)
   retention/access: `UNAVAILABLE`
+
+<a id="yini-aops-016-001-publication-close-2026-12-14"></a>
+- receipt_id: `YINI-AOPS-016-001-PUBLICATION-CLOSE-2026-12-14`
+  date: `2026-12-14`
+  work unit: `YINI-AOPS-016-001`
+  terminal class: `external-publication`
+  evidence ceiling: dos documentos de gobernanza aceptados y publicados; V3 P3 observado, transporte Git por un único push normal y relectura independiente puntual de `refs/heads/main`
+  receipt pointer: [Recibo saneado](../execution-state.md#yini-aops-016-001-publication-receipt-2026-12-14)
+  execution-state summary: [Cierre documental](../execution-state.md#yini-aops-016-001-publication-close-2026-12-14)
+  durable evidence reference: [Manifiesto SHA-256 `8e78d1f70dcdcbb9e5e79a11e28304a111c3265652742d4f8c6507edf675b102`](../execution-state.md#yini-aops-016-001-publication-receipt-2026-12-14)
+  public commit: [GitHub](https://github.com/diegoavelez/yini-insurance-advisor/commit/73647a1a735897f97f6e2c1fc357633e5aabe3a9)
+  retention/access: `UNAVAILABLE`
