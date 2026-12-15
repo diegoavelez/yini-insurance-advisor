@@ -110,9 +110,14 @@ stop without corrective `cd`, contractual enforcement limits, and continued
 read-only pagination for incomplete capture. Reading recovery neither creates
 a new task nor renews any mutation authority; true failures retain their stops.
 
-Internal subagents may support only at least two independent, bounded,
-non-mutating analysis workstreams when additional coverage or wall time
-justifies them. They never replace a visible lifecycle task.
+A single bounded, non-mutating analysis may receive internal subagent support
+only with explicit authorization and when specialization, focused context, or
+coverage materially justifies it. Bound the readable inputs and returned
+findings. Use only invented, public, or explicitly authorized data and exclude
+secrets and unnecessary sensitive data. Support grants no writes or additional
+permissions. Run support in parallel only for independent workstreams. The
+executor owns the result. Support never replaces a visible task, required
+validation, or independent review.
 
 ## Outcome-Based Proposals
 

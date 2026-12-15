@@ -204,10 +204,15 @@ another executable, helper, or contract as a post-STOP fallback.
 
 ## Internal Subagents
 
-An internal subagent is support, not a visible task. It may be used only for at
-least two independent, bounded, non-mutating analysis workstreams when focused
-coverage or wall time justifies it. It never substitutes for a lifecycle task,
-retry, implementation, correction, review, Git action, or external action.
+A single bounded, non-mutating analysis may receive internal subagent support
+only with explicit authorization and when specialization, focused context, or
+coverage materially justifies it. Define the readable inputs and returned
+findings before use. Use only invented, public, or explicitly authorized data
+and exclude secrets and unnecessary sensitive data. Support grants no writes
+or additional permissions. Run support in parallel only for independent
+workstreams. The executor owns the result. Support never replaces a visible
+task, required validation, independent review, retry, implementation,
+correction, Git action, or external action.
 
 ## Handoff Contract
 
